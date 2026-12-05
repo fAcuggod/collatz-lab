@@ -10,14 +10,30 @@ Numerical experiments on the Collatz map quickly break under fixed-width integer
 
 The laboratory implements the three standard formulations of the Collatz dynamical system:
 
-1. **Standard map ($C$):**
-   $$C(n) = \begin{cases} n / 2 & \text{if } n \text{ is even} \\ 3n + 1 & \text{if } n \text{ is odd} \end{cases}$$
+1. **Standard map** ($C$):
 
-2. **Accelerated / Terras map ($T$):**
-   $$T(n) = \begin{cases} n / 2 & \text{if } n \text{ is even} \\ (3n + 1) / 2 & \text{if } n \text{ is odd} \end{cases}$$
+   ```math
+   C(n) = \begin{cases}
+   n / 2 & \text{if } n \text{ is even} \\
+   3n + 1 & \text{if } n \text{ is odd}
+   \end{cases}
+   ```
 
-3. **Syracuse map ($S$, odd-to-odd):**
-   $$S(m) = \frac{3m + 1}{2^{v_2(3m + 1)}}$$
+2. **Accelerated / Terras map** ($T$):
+
+   ```math
+   T(n) = \begin{cases}
+   n / 2 & \text{if } n \text{ is even} \\
+   (3n + 1) / 2 & \text{if } n \text{ is odd}
+   \end{cases}
+   ```
+
+3. **Syracuse map** ($S$, odd-to-odd):
+
+   ```math
+   S(m) = \frac{3m + 1}{2^{v_2(3m + 1)}}
+   ```
+
    where $v_2(x)$ is the $2$-adic valuation of $x$ (the count of trailing zero bits in $|x|$).
 
 ## Repository Architecture
