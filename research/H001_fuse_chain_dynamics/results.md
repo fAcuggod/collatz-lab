@@ -25,7 +25,7 @@
 
 - **Verified Range (`[EMPIRICAL]`):** Every Syracuse fuse chain with Terras bit-length $2 \le B \le 16$ (`16,384` chains total) was enumerated and verified via `syracuse_transition` and `trailing_ones`.
 - **Failures:** `0 / 16,384`.
-- **Mod-3 Symmetry (`[EMPIRICAL]`):** Across the `16,384` minimal residues $r(w) \bmod 2^B$, residues modulo $3$ distribute nearly uniformly (`{0: 5467, 1: 5488, 2: 5429}`). Every chain with $3 \mid r(w)$ was verified to take $r(w) + 2^B$ as its minimal positive non-multiple-of-3 witness.
+- **Mod-3 Symmetry (`[EMPIRICAL]`):** Across the `16,384` minimal residues $r(w) \bmod 2^B$, residues mod $3$ distribute nearly uniformly (`{0: 5467, 1: 5488, 2: 5429}`). Every chain with $3 \mid r(w)$ was verified to take $r(w) + 2^B$ as its minimal positive non-multiple-of-3 witness.
 - **Canonical Witness Check (`[PROVEN]`):** `FuseChain((2, 5), (2,))` (`27 -> 41 -> 31 -> ...`) yields $w = (1, 1, 0, 1, 1, 1, 1, 1, 0)$ ($B = 9$), $r(w) = 27 \pmod{512}$ ($3 \mid 27$), and minimal non-multiple-of-3 witness `539` (`539 % 3 == 2`). Omitting the final `0` yields $27 \pmod{256}$, admitting $283$ which extends $t_2$ to $6$.
 
 ---
@@ -106,4 +106,4 @@ An adversarial `pro` critic reviewed `HYPOTHESIS.md`, `experiment.py`, `test_exp
 ## 4. Limitations & Next Steps (`H002` Candidates)
 
 - **Stopping-condition gap in MC:** The MC control uses multiplicative stopping $3^M < 2^K$ (omitting $+1$ affine terms $C > 0$ and the 18-bit ceiling). Future work at larger $b$-bit bands (e.g. $b \in \{32, 48, 64\}$ via random sampling) eliminates upward orbit merging (`shared_fraction -> 0`) and $+1/m$ effects simultaneously.
-- **Natural follow-ups:** Pivoting to **Frente 1** (exact modular DP for $C(v) \bmod p$ around $\log_2 3$ convergents) or **Frente 3** (joint `mod 2^k * 3^r` coalescent sieving) avoids small-integer upward-merging overlap altogether.
+- **Natural follow-ups:** Pivoting to **Front 1** (exact modular DP for $C(v) \bmod p$ around $\log_2 3$ convergents) or **Front 3** (joint `mod 2^k * 3^r` coalescent sieving) avoids small-integer upward-merging overlap altogether.
