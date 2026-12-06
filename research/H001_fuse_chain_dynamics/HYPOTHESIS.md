@@ -48,7 +48,11 @@ $$\Delta_i = \alpha\, t_i - u_i.$$
 ### Dual Null References
 1. **Raw $\mathbb{Z}_2$:** $t \sim \mathrm{Geom}(1/2)$, $u \sim \mathrm{Geom}(1/2)$ independent ($E[t] = 2$, $E[u] = 2$, drift $\mu(0) = 2\alpha - 2 \approx -0.830075$).
 2. **1-Parameter Cramér-Tilted $\mathbb{Z}_2$:** Exponential tilting with parameter $\lambda \in (-\ln 2, \ln 2 / \alpha)$ yields independent geometric laws
-   $$p_t(\lambda) = 1 - \frac{1}{2} e^{\alpha \lambda}, \qquad p_u(\lambda) = 1 - \frac{1}{2} e^{-\lambda}, \qquad \mu(\lambda) = \frac{\alpha}{p_t(\lambda)} - \frac{1}{p_u(\lambda)}.$$
+
+   ```math
+   p_t(\lambda) = 1 - \frac{1}{2} e^{\alpha \lambda}, \qquad p_u(\lambda) = 1 - \frac{1}{2} e^{-\lambda}, \qquad \mu(\lambda) = \frac{\alpha}{p_t(\lambda)} - \frac{1}{p_u(\lambda)}.
+   ```
+
    For any cohort with observed mean drift $\hat{\mu} = \alpha \bar{t} - \bar{u}$, $\lambda^*$ is uniquely determined by $\mu(\lambda^*) = \hat{\mu}$, fixing both marginals with a single degree of freedom consumed.
 3. **Finite-Walk Barrier Monte Carlo Control:** `200,000` simulated i.i.d. $\mathbb{Z}_2$ walks starting with $m \equiv 3 \pmod 4$ (`seed = 20260401`, equivalent to `400,000` odd integers) conditioned on surviving above the exact multiplicative Terras barrier ($3^M \ge 2^K$), separating finite-horizon barrier effects from genuine `3m + 1` arithmetic structure.
 
@@ -62,4 +66,4 @@ $$\Delta_i = \alpha\, t_i - u_i.$$
 
 1. **Track 1** is falsified if any fuse chain with total vector length $B \le 16$ produces a witness $r(w)$ or $r(w) + 2^B$ failing `verify_chain_on_start`, or if the `non_mult3` element returned by `minimal_witness` fails to be the minimal positive congruent witness coprime to $3$.
 2. **H001-a** is falsified on `odd m in [3, 199_999]` if `regenerated_interior` cycles of the extreme cohorts reject the 1-parameter Cramér prediction at $p < 10^{-3}$ in goodness-of-fit $\chi^2$ (tail-binned with expected count $\ge 5$ per bin), *and* comparison against the finite-walk MC barrier control confirms the discrepancy comes from `3m + 1` arithmetic rather than finite-barrier asymptotics.
-3. **H001-b** is falsified if lag-1 correlation satisfies $|\mathrm{corr}| > 3 / \sqrt{N_{\text{pairs}}}$ persistently across extreme/typical cohorts and persists after restricting to interior steps with $t_i \le \lfloor \text{bit\_length}(x) / 2 \rfloor$.
+3. **H001-b** is falsified if lag-1 correlation satisfies $|\mathrm{corr}| > 3 / \sqrt{N_{\text{pairs}}}$ persistently across extreme/typical cohorts and persists after restricting to interior steps with $t_i \le \lfloor \text{bits}(x) / 2 \rfloor$.
