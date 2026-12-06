@@ -44,6 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
+├── research/                   # Hypothesis-driven research log (H001, ...)
+│   ├── INDEX.md                # Master index of hypotheses & verdicts
+│   └── H001_fuse_chain_dynamics/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -132,11 +135,28 @@ print(is_dead_leaf(15), syracuse_children(15, 3))        # True []
 * **Exact rational cycles:** Every non-empty parity vector `v` yields a unique periodic orbit `n = C(v) / (2^k - 3^m)` in the 2-adic localization `Z_(2)`.
 * **Laser-thin positive cycle window:** Any non-trivial positive cycle with minimum element `n_min > 2^71` (David Barina's computational bound) must satisfy `log2(3) < k / m <= log2(3 + 1 / n_min)`, a window of width `~2.04e-22`.
 
+## Research Log
+
+Formal investigations are tracked in [research/INDEX.md](research/INDEX.md) with explicit falsification criteria, exact-arithmetic checks, unit tests, and adversarial reviews.
+
+### [H001 — Fuse-Chain Congruence Algebra & Glide Large-Deviation Dynamics](research/H001_fuse_chain_dynamics/results.md) (`CLOSED`)
+
+* **What we tested:** (1) The exact bijection between Syracuse fuse-drop chains $(t_1 \xrightarrow{v_1} \cdots \xrightarrow{v_{L-1}} t_L)$ and Terras parity vectors $w$ mod $2^B$ up to $B \le 16$, and (2) regenerated interior glide cycles ($i \ge 2$, excluding initial and censored exit cycles) across all `99,999` odd integers $m \in [3, 199\,999]$, benchmarked against raw $\mathbb{Z}_2$, 1-parameter Cramér exponential tilting, and a `200,000`-walk finite-horizon i.i.d. $\mathbb{Z}_2$ barrier Monte Carlo control.
+* **What was proven (`PROVEN`):** `[PROVEN]` + `[EMPIRICAL]` Track 1 verified all `16,384 / 16,384` chains ($B \le 16$) with `0` failures and exact mod-3 non-dead-leaf witness construction (`r` if $3 \nmid r$, else `r + 2^B`).
+* **What remained inconclusive (`INCONCLUSIVE`):** `H001-a` — both deterministic Collatz and pure i.i.d. $\mathbb{Z}_2$ barrier walks reject the *asymptotic* 1D Cramér curve due to finite-barrier survivorship truncation. After deduplicating `52.8%–63.8%` upward-merged interior states, 2-sample $\chi^2$ tests match the i.i.d. $\mathbb{Z}_2$ MC control across all 5 cohorts ($p \in [0.334, 0.996]$), showing no detectable $3m+1$ departure in this range.
+* **What was refuted (`REFUTED`):** `H001-b` — lag-1 correlations ($|z| > 3$) persist even under $t_i \le \lfloor \text{bits}/2 \rfloor$, diagnosed as Berkson survivorship coupling ($r(t, u) \approx +0.165$ Collatz vs. $+0.169$ MC) and Simpson's paradox in `peak_top1pct` (pre-peak $+0.060$, post-peak $+0.080$, pooled $-0.072$), mirroring pure i.i.d. MC rather than $3m+1$ carry memory.
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H001_fuse_chain_dynamics/HYPOTHESIS.md), [results.md](research/H001_fuse_chain_dynamics/results.md), [figure](research/H001_fuse_chain_dynamics/figures/h001_fuse_vs_cramer.png).
+
+```bash
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H001_fuse_chain_dynamics/experiment.py
+PYTHONPATH=src python3 -m unittest discover -s research/H001_fuse_chain_dynamics -p "test_*.py" -v
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)`.
-* Statistical analysis of trailing-ones fuse regeneration frequencies across large Syracuse orbits.
-* Multi-agent parallel hypothesis screening under a future `research/` workspace.
+* Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
+* **Queued (`H002`):** Joint modular sieving $\bmod\ 2^k \cdot 3^r$ with algebraic coalescence and Pareto memory/elimination characterization.
 
 ## License
 
