@@ -15,7 +15,7 @@
 
 | Sub-Track | Pre-Registered Verdict | Evidence Classification | Core Scientific Finding |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Fuse-Chain Lemma** | `PROVEN` | `[PROVEN]` + `[EMPIRICAL]` (`B <= 16`) | Exact bijection `(t_1 ->[v_1] ... -> t_L) <-> 1^{t_1}0^{v_1-1}...1^{t_L}0` verified across all `16,384` chains (`0` failures); mod-3 witness rule verified. |
+| **Track 1 — Fuse-Chain Lemma** | `PROVEN` | `[PROVEN]` + `[EMPIRICAL]` ($B \le 16$) | Exact bijection $(t_1 \xrightarrow{v_1} \cdots \xrightarrow{v_{L-1}} t_L) \leftrightarrow 1^{t_1} 0^{v_1-1} \cdots 1^{t_L} 0$ verified across all `16,384` chains (`0` failures); mod-3 witness rule verified. |
 | **H001-a — Cramér Form vs. $3m+1$ Bias** | `INCONCLUSIVE` | `[EMPIRICAL]` (`odd m <= 199,999`) | Both Collatz and pure i.i.d. $\mathbb{Z}_2$ MC barrier walks strongly reject the *asymptotic* 1D Cramér curve due to finite-barrier survivorship truncation. Deduplicating `~53–64%` upward-merged interior states yields strong 2-sample agreement with i.i.d. $\mathbb{Z}_2$ MC ($p \in [0.33, 0.996]$). |
 | **H001-b — Cycle-to-Cycle Independence** | `REFUTED` | `[EMPIRICAL]` (`odd m <= 199,999`) | Significant lag-1 correlations (`|z| > 3`) persist in `typical` (`z = -5.06`) and `peak` (`z = -6.97`, `-5.69`) even under `t_i <= bits // 2` truncation control. **Mechanism diagnosed:** identical correlations appear in pure i.i.d. $\mathbb{Z}_2$ MC walks via barrier conditioning and Simpson's paradox, not `3m+1` carry memory. |
 
