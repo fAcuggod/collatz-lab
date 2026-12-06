@@ -21,9 +21,17 @@
 
 ### Statement
 Let a finite Syracuse fuse chain of $L \ge 1$ fuses and $L - 1$ intermediate drops be denoted
-$$(t_1 \xrightarrow{v_1} t_2 \xrightarrow{v_2} \cdots \xrightarrow{v_{L-1}} t_L), \qquad t_j \ge 1,\; v_j \ge 2.$$
+
+```math
+(t_1 \xrightarrow{v_1} t_2 \xrightarrow{v_2} \cdots \xrightarrow{v_{L-1}} t_L), \qquad t_j \ge 1,\; v_j \ge 2.
+```
+
 This chain corresponds bijectively to the Terras run-length parity vector
-$$w = 1^{t_1}\, 0^{v_1 - 1}\, 1^{t_2}\, 0^{v_2 - 1}\, \cdots\, 1^{t_{L-1}}\, 0^{v_{L-1} - 1}\, 1^{t_L}\, 0$$
+
+```math
+w = 1^{t_1}\, 0^{v_1 - 1}\, 1^{t_2}\, 0^{v_2 - 1}\, \cdots\, 1^{t_{L-1}}\, 0^{v_{L-1} - 1}\, 1^{t_L}\, 0
+```
+
 of bit-length $B = \sum_{j=1}^L t_j + \sum_{j=1}^{L-1}(v_j - 1) + 1 \ge 2$.
 
 ### Proof Sketch
@@ -39,25 +47,34 @@ of bit-length $B = \sum_{j=1}^L t_j + \sum_{j=1}^{L-1}(v_j - 1) + 1 \ge 2$.
 **Domain:** All odd integers $m \in [3, 199\,999]$ (`99,999` starting values).
 
 For each odd $m \ge 3$, we trace the exact Syracuse orbit strictly until its first descent below $m$ (the **glide**) and decompose it into fuse-drop cycles $(t_i, v_i)$ for $i = 1, \dots, K$, recording `glide_peak` as the maximum odd Syracuse iterate visited before dropping below $m$ (e.g., `3077` for $m = 27$, corresponding to standard Collatz peak `3 * 3077 + 1 = 9232`). Defining $u_i = v_i - 1 \ge 1$ and $\alpha = \log_2(3) - 1 \approx 0.5849625$, each cycle changes $\log_2 x$ by approximately
-$$\Delta_i = \alpha\, t_i - u_i.$$
+
+```math
+\Delta_i = \alpha\, t_i - u_i.
+```
 
 ### Anti-Bias Slice Protocol
 - **Primary clean sample (`regenerated_interior`):** Cycles `cycles[1:-1]` ($2 \le i \le K - 1$). Excludes $i = 1$ (since every non-trivial glide has $m \equiv 3 \pmod 4$, forcing $t_1 \ge 2$ and excluding $t_1 = 1$) and excludes $i = K$ (the exit cycle, which crosses below $m$ and inflates $v_K$ by censoring).
 - **Secondary diagnostic slices (reported separately):** `all_interior` (`cycles[:-1]`), `initial_cycle` (`cycles[0:1]`), and `exit_cycle` (`cycles[-1:]`).
 
 ### Dual Null References
-1. **Raw $\mathbb{Z}_2$:** $t \sim \mathrm{Geom}(1/2)$, $u \sim \mathrm{Geom}(1/2)$ independent ($E[t] = 2$, $E[u] = 2$, drift $\mu(0) = 2\alpha - 2 \approx -0.830075$).
-2. **1-Parameter Cramér-Tilted $\mathbb{Z}_2$:** Exponential tilting with parameter $\lambda \in (-\ln 2, \ln 2 / \alpha)$ yields independent geometric laws
 
-   ```math
-   p_t(\lambda) = 1 - \frac{1}{2} e^{\alpha \lambda}, \qquad p_u(\lambda) = 1 - \frac{1}{2} e^{-\lambda}, \qquad \mu(\lambda) = \frac{\alpha}{p_t(\lambda)} - \frac{1}{p_u(\lambda)}.
-   ```
+#### 1. Raw $\mathbb{Z}_2$
+$t \sim \mathrm{Geom}(1/2)$, $u \sim \mathrm{Geom}(1/2)$ independent ($E[t] = 2$, $E[u] = 2$, drift $\mu(0) = 2\alpha - 2 \approx -0.830075$).
 
-   For any cohort with observed mean drift $\hat{\mu} = \alpha \bar{t} - \bar{u}$, $\lambda^*$ is uniquely determined by $\mu(\lambda^*) = \hat{\mu}$, fixing both marginals with a single degree of freedom consumed.
-3. **Finite-Walk Barrier Monte Carlo Control:** `200,000` simulated i.i.d. $\mathbb{Z}_2$ walks starting with $m \equiv 3 \pmod 4$ (`seed = 20260401`, equivalent to `400,000` odd integers) conditioned on surviving above the exact multiplicative Terras barrier ($3^M \ge 2^K$), separating finite-horizon barrier effects from genuine `3m + 1` arithmetic structure.
+#### 2. 1-Parameter Cramér-Tilted $\mathbb{Z}_2$
+Exponential tilting with parameter $\lambda \in (-\ln 2, \ln 2 / \alpha)$ yields independent geometric laws
+
+```math
+p_t(\lambda) = 1 - \frac{1}{2} e^{\alpha \lambda}, \qquad p_u(\lambda) = 1 - \frac{1}{2} e^{-\lambda}, \qquad \mu(\lambda) = \frac{\alpha}{p_t(\lambda)} - \frac{1}{p_u(\lambda)}.
+```
+
+For any cohort with observed mean drift $\hat{\mu} = \alpha \bar{t} - \bar{u}$, $\lambda^{\ast}$ is uniquely determined by $\mu(\lambda^{\ast}) = \hat{\mu}$, fixing both marginals with a single degree of freedom consumed.
+
+#### 3. Finite-Walk Barrier Monte Carlo Control
+`200,000` simulated i.i.d. $\mathbb{Z}_2$ walks starting with $m \equiv 3 \pmod 4$ (`seed = 20260401`, equivalent to `400,000` odd integers) conditioned on surviving above the exact multiplicative Terras barrier ($3^M \ge 2^K$), separating finite-horizon barrier effects from genuine `3m + 1` arithmetic structure.
 
 ### Sub-Hypotheses
-- **H001-a (Geometric Form & Fuse/Drop Balance):** On `regenerated_interior` cycles of extreme glide-length and extreme peak-ratio (`glide_peak / m`) cohorts (Top 1% and Top 0.1%), the empirical marginals of $t$ and $u = v_2 - 1$ follow the 1-parameter Cramér-tilted geometric pair $(p_t(\lambda^*), p_u(\lambda^*))$ (with any minor departure matched by the finite-walk MC barrier control rather than `3m + 1` arithmetic bias).
+- **H001-a (Geometric Form & Fuse/Drop Balance):** On `regenerated_interior` cycles of extreme glide-length and extreme peak-ratio (`glide_peak / m`) cohorts (Top 1% and Top 0.1%), the empirical marginals of $t$ and $u = v_2 - 1$ follow the 1-parameter Cramér-tilted geometric pair $(p_t(\lambda^{\ast}), p_u(\lambda^{\ast}))$ (with any minor departure matched by the finite-walk MC barrier control rather than `3m + 1` arithmetic bias).
 - **H001-b (Cycle-to-Cycle Independence):** Across `regenerated_interior` consecutive pairs $(t_i, u_i) \to t_{i+1}$ strictly within the same orbit, lag-1 correlations $\mathrm{corr}(t_i, t_{i+1})$ and $\mathrm{corr}(u_i, t_{i+1})$ are statistically indistinguishable from zero once finite bit-length boundary effects (`M3`) are controlled.
 
 ---

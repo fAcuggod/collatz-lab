@@ -36,9 +36,9 @@
 
 ### 2.1 Primary Sample: Regenerated Interior Cycles ($i \ge 2$, excluding exit cycle)
 
-*(Note: `chi2_t` and `chi2_u` compare each cohort against the 1-parameter asymptotic Cramér geometric pair $(p_t(\lambda^*), p_u(\lambda^*))$ with conservative `fitted_params=1` df deduction.)*
+*(Note: `chi2_t` and `chi2_u` compare each cohort against the 1-parameter asymptotic Cramér geometric pair $(p_t(\lambda^{\ast}), p_u(\lambda^{\ast}))$ with conservative `fitted_params=1` df deduction.)*
 
-| Cohort | $N_{\text{orb}} / N_{\text{cohort}}$ | $N_{\text{cyc}}$ | $E[t] \pm \text{SE}$ | $E[u] \pm \text{SE}$ | $\lambda^*$ | $\chi^2_t\ (p)$ | $\chi^2_u\ (p)$ | $r(t_i, t_{i+1})\ (z)$ | $r(u_i, t_{i+1})\ (z)$ |
+| Cohort | $N_{\text{orb}} / N_{\text{cohort}}$ | $N_{\text{cyc}}$ | $E[t] \pm \text{SE}$ | $E[u] \pm \text{SE}$ | $\lambda^{\ast}$ | $\chi^2_t\ (p)$ | $\chi^2_u\ (p)$ | $r(t_i, t_{i+1})\ (z)$ | $r(u_i, t_{i+1})\ (z)$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `typical` | `13997 / 13997` | `45339` | `2.3255 ± 0.0074` | `1.4259 ± 0.0035` | `0.3341` | `1129.27 (2.2e-230)` | `919.12 (3.6e-194)` | `-0.031 (-5.5)` | `+0.016 (+2.8)` |
 | `glide_top1pct` | `999 / 999` | `11874` | `2.5743 ± 0.0174` | `1.5389 ± 0.0080` | `0.3487` | `69.44 (1.0e-09)` | `26.83 (1.6e-04)` | `-0.008 (-0.8)` | `+0.002 (+0.2)` |
@@ -54,10 +54,10 @@
 ### 2.2 Bit-Length Stratification (`M3` Finite-Bit Ceiling Check)
 
 Across bit-length bands of `typical` Collatz orbits (`regenerated_interior`), means and drift remain virtually invariant:
-- `10–13 bits` (`538` orbits, `1706` cycles): `E[t] = 2.3095 ± 0.0378`, `E[u] = 1.4144 ± 0.0181`, $\lambda^* = 0.3351$
-- `14–15 bits` (`1715` orbits, `5486` cycles): `E[t] = 2.3301 ± 0.0214`, `E[u] = 1.4280 ± 0.0099`, $\lambda^* = 0.3344$
-- `16–17 bits` (`6874` orbits, `22228` cycles): `E[t] = 2.3262 ± 0.0107`, `E[u] = 1.4286 ± 0.0050`, $\lambda^* = 0.3331$
-- `18 bits` (`4832` orbits, `15761` cycles): `E[t] = 2.3229 ± 0.0126`, `E[u] = 1.4222 ± 0.0060`, $\lambda^* = 0.3351$
+- `10–13 bits` (`538` orbits, `1706` cycles): `E[t] = 2.3095 ± 0.0378`, `E[u] = 1.4144 ± 0.0181`, $\lambda^{\ast} = 0.3351$
+- `14–15 bits` (`1715` orbits, `5486` cycles): `E[t] = 2.3301 ± 0.0214`, `E[u] = 1.4280 ± 0.0099`, $\lambda^{\ast} = 0.3344$
+- `16–17 bits` (`6874` orbits, `22228` cycles): `E[t] = 2.3262 ± 0.0107`, `E[u] = 1.4286 ± 0.0050`, $\lambda^{\ast} = 0.3331$
+- `18 bits` (`4832` orbits, `15761` cycles): `E[t] = 2.3229 ± 0.0126`, `E[u] = 1.4222 ± 0.0060`, $\lambda^{\ast} = 0.3351$
 
 ### 2.3 Upward Orbit-Merging Deduplication & 2-Sample Collatz vs. Finite-MC Comparison
 
