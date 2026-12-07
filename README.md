@@ -44,9 +44,10 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── research/                   # Hypothesis-driven research log (H001, ...)
+├── research/                   # Hypothesis-driven research log (H001, H002, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
-│   └── H001_fuse_chain_dynamics/
+│   ├── H001_fuse_chain_dynamics/
+│   └── H002_cycle_modular_obstructions/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -152,11 +153,24 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H001_fuse_chain_dyn
 PYTHONPATH=src python3 -m unittest discover -s research/H001_fuse_chain_dynamics -p "test_*.py" -v
 ```
 
+### [H002 — Exact Modular Cycle Obstructions, Spectral Decay & CRT Independence](research/H002_cycle_modular_obstructions/results.md) (`CLOSED`)
+
+* **What we tested:** Exact $O(k \cdot m \cdot d)$ DP counts $N_0(k, m; d)$ across `40` upper pairs ($m \le 41$ minimal upper pairs plus CF convergents and semiconvergents $k \le 65$, `72` prime evaluations $p \le 3000$, `31` square-free composite pairs $p_1 p_2 \le 3000$), fixed-prime relation lattices ($k \le 120$), and mean-zero subspace ($V_0$) spectral envelopes.
+* **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` 3-way equivalence (brute force, exact DP, affine-operator trace), exact cyclic divisibility $k \mid N_0$ when $\gcd(k, m) = 1$, $H_d$-orbit invariance, and positive cycle detection on the negative integer cycle $n = -17$ (`N_0(11, 7; 139) = 11`).
+* **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H002-a` — `0` dense single-prime obstructions ($\text{dens} \ge 20$) and `5` sparse obstructions (`(5,3) p=5`, `(7,4) p=47`, `(8,5) p=13`, `(12,7) p=83`, `(13,8) p=233`). Enumeration-free DP at `(65, 41)` ($\binom{65}{41} = 397{,}370{,}533{,}061{,}665{,}800$) gives $\delta = 1.796 \times 10^{-9}$ (`p=19`) and $5.742 \times 10^{-9}$ (`p=29`). All `7` fixed primes decay exponentially below the complex Cauchy contour bound $\rho_{\text{cauchy}}^k$ (catching off-axis complex saddles at $p = 13$ where $\rho_{\text{cauchy}} = 0.7702 > \rho_{\text{saddle}} = 0.6969$).
+* **What remained inconclusive (`INCONCLUSIVE`):** `H002-b` — discovered **1 genuine composite CRT obstruction** (`(10, 6) mod 295 = 5 * 59`: `N_0(5) = 60, N_0(59) = 10`, yet `N_0(295) = 0`, ruling out cycles in $\mathbb{Z}_{(590)}$ purely modularly). Under the literal `dens >= 20` cutoff, `(20, 12) mod 295` (`0.0772`) and `(26, 16) mod 1631` (`0.1092`) exceed `|R - 1| = 0.05` before spectral mixing completes; for $k \ge 27$, all `26` remaining dense pairs satisfy `|R - 1| <= 7.89e-3`, reaching `1.020e-7` at `(65, 41) mod 551`.
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H002_cycle_modular_obstructions/HYPOTHESIS.md), [results.md](research/H002_cycle_modular_obstructions/results.md), [figure](research/H002_cycle_modular_obstructions/figures/h002_modular_spectrum.png).
+
+```bash
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H002_cycle_modular_obstructions/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H002_cycle_modular_obstructions -p "test_*.py" -v
+```
+
 ## Open Directions & Future Research
 
-* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)`.
+* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` at larger composite moduli (`d > 3000`) via meet-in-the-middle or lattice methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H002`):** Joint modular sieving $\bmod\ 2^k \cdot 3^r$ with algebraic coalescence and Pareto memory/elimination characterization.
+* **Queued (`H003`):** Joint modular sieving $\bmod\ 2^k \cdot 3^r$ with algebraic coalescence and Pareto memory/elimination characterization.
 
 ## License
 
