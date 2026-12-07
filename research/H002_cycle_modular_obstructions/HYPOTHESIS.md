@@ -22,7 +22,7 @@ In `collatz_lab` (`src/collatz_lab/cycles/equation.py`), **$k$** denotes the tot
 - **Barina `[EMPIRICAL]`:** Exhaustive convergence verification up to $2^{71}$.
 - **Transfer-matrix formulations mod $d$ (`[PROVEN]`):** Expressing the Terras branches $A_0(x) = x/2$ and $A_1(x) = (3x+1)/2$ as permutations mod $d$ and extracting cycle counts via traces / DP is known in algebraic cycle literature.
 - **Honest Novelty Statement:** `H002` does not compete with Baker-type bounds for positive cycles in $\mathbb{Z}^+$. Its genuine, verifiable contributions are:
-  1. **Non-Archimedean Modular Certificates:** Proving $N_0(k, m; d) = 0$ for a divisor $d \mid (2^k - 3^m)$ ($m \ge 1$) rules out cycles of shape $(k, m)$ in $\mathbb{Z}$ and in the localized rational ring $\mathbb{Z}_{(2d)} = \mathbb{Z}_{(2)} \cap \mathbb{Z}_{(d)}$ (all rationals with denominator coprime to $2d$, which have well-defined 2-adic parity and mod-$d$ reduction), independently of Barina's bound or Baker's theorem. (Since $C(v) > 0$ for $m \ge 1$, upper pairs with $2^k > 3^m$ only admit positive rational cycles, not $\mathbb{Z}^-$.)
+  1. **Non-Archimedean Modular Certificates:** Proving $N_0(k, m; d) = 0$ for a divisor $d \mid (2^k - 3^m)$ ($m \ge 1$) rules out cycles of shape $(k, m)$ in $\mathbb{Z}$ and in the localized rational ring $\mathbb{Z}_{(2d)} = \mathbb{Z}_{(2)} \cap \mathbb{Z}_{(d)}$ (all rationals with denominator coprime to $2d$, which have well-defined 2-adic parity and reduction mod $d$), independently of Barina's bound or Baker's theorem. (Since $C(v) > 0$ for $m \ge 1$, upper pairs with $2^k > 3^m$ only admit positive rational cycles, not $\mathbb{Z}^-$.)
   2. **Exact Enumeration-Free Counting at Scale:** Computing exact counts $N_0(k, m; p)$ and $N_0(k, m; p_1 p_2)$ over combinatorially inaccessible spaces such as $\binom{65}{41} \approx 3.9 \times 10^{17}$ in $O(k \cdot m \cdot d)$ time with zero sampling error.
   3. **Quantitative Spectral & CRT Testing:** Testing whether empirical relative deviations decay at the saddle-point spectral rate $\rho(M_\theta|_{V_0})$ ($\theta = m/k \approx 1/\log_2 3$) and whether distinct prime divisors satisfy asymptotic CRT independence ($R \to 1$).
 
@@ -33,21 +33,25 @@ In `collatz_lab` (`src/collatz_lab/cycles/equation.py`), **$k$** denotes the tot
 For any $k \ge 1$, $1 \le m \le k$, and positive integer $d \mid (2^k - 3^m)$ (hence $\gcd(d, 6) = 1$ since $2^k \equiv 3^m \pmod{d}$ forbids $2 \mid d$ and $3 \mid d$), define
 
 ```math
-N_r(k, m; d) = \#\big\{v \in \{0, 1\}^k : \textstyle\sum_{i=0}^{k-1} v_i = m,\;\; C(v) \equiv r \pmod{d}\big\}.
+N_r(k, m; d) = \#\big\{v \in \{0, 1\}^k : \sum_{i=0}^{k-1} v_i = m,\;\; C(v) \equiv r \pmod{d}\big\}.
 ```
 
 ### Proof Sketches
-1. **Translation & Trace Identity:** Because $3^m \equiv 2^k \pmod{d}$, composing the Terras affine maps along $v$ gives $F_v(x) = (3^m x + C(v))/2^k \equiv x + 2^{-k} C(v) \pmod{d}$, a pure translation on $\mathbb{Z}/d\mathbb{Z}$. Hence $F_v$ has $d$ fixed points if $d \mid C(v)$ and $0$ fixed points otherwise. Summing over all weight-$m$ words yields
+
+#### 1. Translation & Trace Identity
+Because $3^m \equiv 2^k \pmod{d}$, composing the Terras affine maps along $v$ gives $F_v(x) = (3^m x + C(v))/2^k \equiv x + 2^{-k} C(v) \pmod{d}$, a pure translation on $\mathbb{Z}/d\mathbb{Z}$. Hence $F_v$ has $d$ fixed points if $d \mid C(v)$ and $0$ fixed points otherwise. Summing over all words of weight $m$ yields
 
 ```math
-N_0(k, m; d) = \frac{1}{d} [z^m] \operatorname{Tr}\!\big((P_0 + z P_1)^k\big), \qquad N_0(k, m; d) - \frac{1}{d}\binom{k}{m} = \frac{1}{d} [z^m] \operatorname{Tr}_{V_0}\!\big((P_0 + z P_1)^k\big),
+N_0(k, m; d) = \frac{1}{d} [z^m] \mathrm{Tr}\!\big((P_0 + z P_1)^k\big), \qquad N_0(k, m; d) - \frac{1}{d}\binom{k}{m} = \frac{1}{d} [z^m] \mathrm{Tr}_{V_0}\!\big((P_0 + z P_1)^k\big),
 ```
 
 where $P_0, P_1$ are the permutation matrices of $x \mapsto x/2$ and $x \mapsto (3x+1)/2 \bmod d$, and $V_0 \subset \mathbb{C}^d$ is the $(d-1)$-dimensional mean-zero orthogonal subspace.
 
-2. **Exact Cyclic Divisibility ($\gcd(k, m) = 1$):** Rotating $v$ one position left ($\sigma(v) = (v_1, \dots, v_{k-1}, v_0)$) shifts the cycle start by one Terras step: $C(\sigma(v)) \equiv 2^{-1} C(v) \pmod{d}$ if $v_0 = 0$, and $C(\sigma(v)) \equiv 2^{-1}(3 C(v) + (2^k - 3^m)) \equiv 3 \cdot 2^{-1} C(v) \pmod{d}$ if $v_0 = 1$. Since $\gcd(d, 6) = 1$, $d \mid C(v) \iff d \mid C(\sigma(v))$. Whenever $\gcd(k, m) = 1$, every weight-$m$ vector has exact cyclic period $k$, forcing $k \mid N_0(k, m; d)$. *(Caveat: when $\gcd(k, m) > 1$, periodic vectors have smaller orbits; e.g. $(4, 2)$ with $D = 7$ contains the two rotations of the trivial cycle `[1, 0, 1, 0]`, giving $N_0(4, 2; 7) \ge 2$ where $4 \nmid N_0$. At minimal upper pairs `k = (3**m).bit_length()` with $m \ge 3$, $k < 2m$ excludes the trivial cycle.)*
+#### 2. Exact Cyclic Divisibility ($\gcd(k, m) = 1$)
+Rotating $v$ one position left ($\sigma(v) = (v_1, \dots, v_{k-1}, v_0)$) shifts the cycle start by one Terras step: $C(\sigma(v)) \equiv 2^{-1} C(v) \pmod{d}$ if $v_0 = 0$, and $C(\sigma(v)) \equiv 2^{-1}(3 C(v) + (2^k - 3^m)) \equiv 3 \cdot 2^{-1} C(v) \pmod{d}$ if $v_0 = 1$. Since $\gcd(d, 6) = 1$, $d \mid C(v) \iff d \mid C(\sigma(v))$. Whenever $\gcd(k, m) = 1$, every vector of weight $m$ has exact cyclic period $k$, forcing $k \mid N_0(k, m; d)$. *(Caveat: when $\gcd(k, m) > 1$, periodic vectors have smaller orbits; e.g. $(4, 2)$ with $D = 7$ contains the two rotations of the trivial cycle `[1, 0, 1, 0]`, giving $N_0(4, 2; 7) \ge 2$ where $4 \nmid N_0$. At minimal upper pairs `k = (3**m).bit_length()` with $m \ge 3$, $k < 2m$ excludes the trivial cycle.)*
 
-3. **Orbit Action on Non-Zero Residues:** Under cyclic rotation $\sigma$, $0 \bmod d$ is fixed, while non-zero residues $C(v) \bmod d$ move within orbits of the multiplicative subgroup $H_d = \langle 2, 3 \rangle \le (\mathbb{Z}/d\mathbb{Z})^\times$ acting on $\mathbb{Z}/d\mathbb{Z}$ (cosets of $H_d$ when $d$ is prime or $\gcd(C(v), d) = 1$). *(Note: for a proper prime divisor $p < D$, $N_0(k, m; p) > 0$ is only a necessary mod-$p$ condition; for $m \ge 1$, $C(v) > 0$ always.)*
+#### 3. Orbit Action on Non-Zero Residues
+Under cyclic rotation $\sigma$, $0 \bmod d$ is fixed, while non-zero residues $C(v) \bmod d$ move within orbits of the multiplicative subgroup $H_d = \langle 2, 3 \rangle \le (\mathbb{Z}/d\mathbb{Z})^\times$ acting on $\mathbb{Z}/d\mathbb{Z}$ (cosets of $H_d$ when $d$ is prime or $\gcd(C(v), d) = 1$). *(Note: for a proper prime divisor $p < D$, $N_0(k, m; p) > 0$ is only a necessary condition mod $p$; for $m \ge 1$, $C(v) > 0$ always.)*
 
 ---
 
