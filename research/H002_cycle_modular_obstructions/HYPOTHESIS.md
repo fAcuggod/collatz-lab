@@ -8,7 +8,7 @@
 
 ## Notation Convention
 
-In `collatz_lab` (`src/collatz_lab/cycles/equation.py`), **$k$** denotes the total Terras parity-vector length and **$m$** denotes the count of odd steps ($\sum v_i = m$), yielding the exact rational cycle solution $n = C(v) / (2^k - 3^m)$. Literature on cycle lower bounds (Simons & de Weger 2005; Hercher 2023) refers to the number of ascent blocks (local minima) as "$m$-cycles"; to avoid notation collisions, this study denotes the number of ascent blocks by **$q$** and retains $(k, m)$ for parity-vector parameters.
+In `collatz_lab` (`src/collatz_lab/cycles/equation.py`), **$k$** denotes the total Terras parity-vector length and **$m$** denotes the count of odd steps ($\sum v_i = m$), yielding the exact rational cycle solution $n = C(v) / (2^k - 3^m)$. Literature on cycle lower bounds (Simons & de Weger 2005; Hercher 2023) refers to the number of ascent blocks (local minima) as $m$-cycles; to avoid notation collisions, this study denotes the number of ascent blocks by **$q$** and retains $(k, m)$ for parity-vector parameters.
 
 ---
 
@@ -22,7 +22,7 @@ In `collatz_lab` (`src/collatz_lab/cycles/equation.py`), **$k$** denotes the tot
 - **Barina `[EMPIRICAL]`:** Exhaustive convergence verification up to $2^{71}$.
 - **Transfer-matrix formulations mod $d$ (`[PROVEN]`):** Expressing the Terras branches $A_0(x) = x/2$ and $A_1(x) = (3x+1)/2$ as permutations mod $d$ and extracting cycle counts via traces / DP is known in algebraic cycle literature.
 - **Honest Novelty Statement:** `H002` does not compete with Baker-type bounds for positive cycles in $\mathbb{Z}^+$. Its genuine, verifiable contributions are:
-  1. **Non-Archimedean Modular Certificates:** Proving $N_0(k, m; d) = 0$ for a divisor $d \mid (2^k - 3^m)$ ($m \ge 1$) rules out cycles of shape $(k, m)$ in $\mathbb{Z}$ and in the localized rational ring $\mathbb{Z}_{(2d)} = \mathbb{Z}_{(2)} \cap \mathbb{Z}_{(d)}$ (all rationals with denominator coprime to $2d$, which have well-defined 2-adic parity and reduction mod $d$), independently of Barina's bound or Baker's theorem. (Since $C(v) > 0$ for $m \ge 1$, upper pairs with $2^k > 3^m$ only admit positive rational cycles, not $\mathbb{Z}^-$.)
+  1. **Non-Archimedean Modular Certificates:** Proving $N_0(k, m; d) = 0$ for a divisor $d \mid (2^k - 3^m)$ ($m \ge 1$) rules out cycles of shape $(k, m)$ in $\mathbb{Z}$ and in the localized rational ring $`\mathbb{Z}_{(2d)} = \mathbb{Z}_{(2)} \cap \mathbb{Z}_{(d)}`$ (all rationals with denominator coprime to $2d$, which have well-defined 2-adic parity and reduction mod $d$), independently of Barina's bound or Baker's theorem. (Since $C(v) > 0$ for $m \ge 1$, upper pairs with $2^k > 3^m$ only admit positive rational cycles, not $\mathbb{Z}^-$.)
   2. **Exact Enumeration-Free Counting at Scale:** Computing exact counts $N_0(k, m; p)$ and $N_0(k, m; p_1 p_2)$ over combinatorially inaccessible spaces such as $\binom{65}{41} \approx 3.9 \times 10^{17}$ in $O(k \cdot m \cdot d)$ time with zero sampling error.
   3. **Quantitative Spectral & CRT Testing:** Testing whether empirical relative deviations decay at the saddle-point spectral rate $\rho(M_\theta|_{V_0})$ ($\theta = m/k \approx 1/\log_2 3$) and whether distinct prime divisors satisfy asymptotic CRT independence ($R \to 1$).
 
@@ -64,7 +64,13 @@ Across all minimal upper pairs `k = (3**m).bit_length()` ($m \in [2, 41]$) plus 
 \delta(k, m; p) = \frac{\big|N_0(k, m; p) - \binom{k}{m}/p\big|}{\binom{k}{m}/p}.
 ```
 
-We hypothesize that exact single-prime obstructions ($N_0(k, m; p) = 0$) occur exclusively in the sparse regime where $\binom{k}{m}/(k \cdot p)$ is small, whereas in the dense regime $\delta(k, m; p)$ decays exponentially with $k$ governed by the Cauchy contour spectral radius $\rho_{\text{cauchy}} = \max_\phi \rho\!\big((1-\theta) P_0 + \theta e^{i\phi} P_1\big|_{V_0}\big)$ ($\theta = m/k \approx 1/\log_2 3$), which reduces to $\rho_{\text{saddle}}$ at $\phi = 0$ only when no off-axis complex saddle dominates.
+We hypothesize that exact single-prime obstructions ($N_0(k, m; p) = 0$) occur exclusively in the sparse regime where $\binom{k}{m}/(k \cdot p)$ is small, whereas in the dense regime $\delta(k, m; p)$ decays exponentially with $k$ governed by the Cauchy contour spectral radius
+
+```math
+\rho_{\text{cauchy}} = \max_\phi \rho\!\big((1-\theta) P_0 + \theta e^{i\phi} P_1\big|_{V_0}\big), \qquad \theta = \frac{m}{k} \approx \frac{1}{\log_2 3},
+```
+
+which reduces to $\rho_{\text{saddle}}$ at $\phi = 0$ only when no off-axis complex saddle dominates.
 
 #### H002-b: Composite CRT Obstructions & Prime Independence
 For square-free composite divisors $d = p_1 p_2 \mid (2^k - 3^m)$ ($p_1 < p_2$, $d \le d_{\max}$), we compute the exact rational CRT independence ratio
