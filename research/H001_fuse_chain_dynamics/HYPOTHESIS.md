@@ -9,7 +9,7 @@
 ## Stage 0 — Literature Screening & Novelty Assessment
 
 - **Terras (1976) / Everett (1977) `[PROVEN]`:** The parity-vector map $n \bmod 2^k \mapsto v_k(n)$ is a bijection on $\mathbb{Z}/2^k\mathbb{Z}$. Under the uniform 2-adic Haar measure on $\mathbb{Z}_2$, parity steps are i.i.d. $\mathrm{Bernoulli}(1/2)$, and almost all positive integers have a finite stopping time.
-- **Lagarias & Weiss (1992) `[PROVEN]` for stochastic models / `[HEURISTIC]` for deterministic Collatz:** *"The $3x+1$ Problem: Two Stochastic Models"*, *Annals of Applied Probability* 2(1), pp. 229–261. Formulates random-walk models of the Syracuse/Terras dynamics and applies Cramér / Chernoff large-deviation theory to predict the asymptotic distribution of stopping times and maximal glide excursions.
+- **Lagarias & Weiss (1992) `[PROVEN]` for stochastic models / `[HEURISTIC]` for deterministic Collatz:** *"The 3x+1 Problem: Two Stochastic Models"*, *Annals of Applied Probability* 2(1), pp. 229–261. Formulates random-walk models of the Syracuse/Terras dynamics and applies Cramér / Chernoff large-deviation theory to predict the asymptotic distribution of stopping times and maximal glide excursions.
 - **Tao (2019) `[PROVEN]`:** Almost all orbits attain almost-bounded values in logarithmic density using 2-adic and large-deviation estimates.
 - **Honest Novelty Statement:** Neither the Terras bijection mod $2^k$ nor the general large-deviation framework is new. The concrete, verifiable contributions of `H001` are:
   1. Formulating and exhaustively verifying the exact Syracuse run-length fuse-chain bijection (`t_1 ->[v_1] t_2 -> ... -> t_L`) with minimal non-multiple-of-3 witness construction (`mod 2^B` and `mod 3`).

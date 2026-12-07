@@ -36,7 +36,7 @@
 
 ### 2.1 Primary Sample: Regenerated Interior Cycles ($i \ge 2$, excluding exit cycle)
 
-*(Note: `chi2_t` and `chi2_u` compare each cohort against the 1-parameter asymptotic Cramér geometric pair $(p_t(\lambda^{\ast}), p_u(\lambda^{\ast}))$ with conservative `fitted_params=1` df deduction.)*
+**Note:** `chi2_t` and `chi2_u` compare each cohort against the 1-parameter asymptotic Cramér geometric pair $(p_t(\lambda^{\ast}), p_u(\lambda^{\ast}))$ with conservative `fitted_params=1` df deduction.
 
 | Cohort | $N_{\text{orb}} / N_{\text{cohort}}$ | $N_{\text{cyc}}$ | $E[t] \pm \text{SE}$ | $E[u] \pm \text{SE}$ | $\lambda^{\ast}$ | $\chi^2_t\ (p)$ | $\chi^2_u\ (p)$ | $r(t_i, t_{i+1})\ (z)$ | $r(u_i, t_{i+1})\ (z)$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
