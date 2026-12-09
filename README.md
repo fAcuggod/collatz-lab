@@ -44,10 +44,11 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── research/                   # Hypothesis-driven research log (H001, H002, ...)
+├── research/                   # Hypothesis-driven research log (H001, H002, H003, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── H001_fuse_chain_dynamics/
-│   └── H002_cycle_modular_obstructions/
+│   ├── H002_cycle_modular_obstructions/
+│   └── H003_joint_modular_sieve/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -166,11 +167,23 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H002_cycle_modular_
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H002_cycle_modular_obstructions -p "test_*.py" -v
 ```
 
+### [H003 — Joint Modular Sieving (`mod 2^k · 3^r`), Algebraic Coalescence & Pareto Frontier](research/H003_joint_modular_sieve/results.md) (`CLOSED`)
+
+* **What we tested:** Five exact sieving regimes — pure descent `A(k)` (`sieve_mod_2k`), free `mod 2^k` coalescence `B(k)` ($1 \le k \le 16$), pure ternary preimage sieving `pre(r)` ($0 \le r \le 8$), factored CRT combinations `C(k, r)` and `BC(k, r)`, and fully coupled sieving `D(k, r)` across `67` pairs ($M = 2^k \cdot 3^r \le 65\,536$) — under exact single-table (`2^k * 3^r`) and factored two-bitset (`2^k + 3^r`) memory Pareto frontiers.
+* **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` exact modularity (`b <= m + r`), exhaustive integer branch-and-bound pruning `(1 << (a + m + r)) <= (3**r) << j`, strict exclusion of trivial backtracking ($A = Q, B = 0$), strong-induction soundness (`0` failures across `step_terras` replay through `(6, 4)`, `[1, 2000]` sweep, and unpruned BFS equivalence through $r = 4$), and the $j = 0$ dead-leaf floor $S_{\mathrm{pre}}(r) \ge 1/3$.
+* **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H003-a` — free `mod 2^k` coalescence `B(k)` strictly beats `A(k)` for every $6 \le k \le 16$ (up to `40.60%` relative reduction at $k = 14$; `35.53%` at $k = 16$ with unchanged `thr = 24`), whereas pure coupling `D` adds `0.00%` over `BC` for $r \in \{1, 2, 3\}$ and activates only at $r \ge 4$ (`0.51%–2.68%`, rescuing multiples of $3$ such as $n = 1275 \mapsto 1007$ at `(4, 4)`). (**Sub-claim surprise:** `pre(r)` plateaus at `1174/2187 = 53.6808%`, not toward `1/3`.) `H003-b` — under $M = 2^k \cdot 3^r \le 65\,536$, $r = 0$ wins $6/10$ points for $M \le 512$, and $r^{\ast}(M)$ saturates strictly in $\{1, 2\}$ across $768 \le M \le 49\,152$ (`BC(14, 1)` = `1.77409%` vs `B(16, 0)` = `2.0798%`, with all $r \ge 4$ `D` points Pareto-dominated); under factored `2^k + 3^r`, $r^{\ast}$ climbs to `r = 7` (`BC(16, 7)` = `1.11644%`).
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H003_joint_modular_sieve/HYPOTHESIS.md), [results.md](research/H003_joint_modular_sieve/results.md), [figure](research/H003_joint_modular_sieve/figures/h003_joint_sieve_pareto.png).
+
+```bash
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H003_joint_modular_sieve/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H003_joint_modular_sieve -p "test_*.py" -v
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` at larger composite moduli (`d > 3000`) via meet-in-the-middle or lattice methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H003`):** Joint modular sieving $\bmod\ 2^k \cdot 3^r$ with algebraic coalescence and Pareto memory/elimination characterization.
+* **Queued (`H004`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure.
 
 ## License
 
