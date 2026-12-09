@@ -128,3 +128,4 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s test
 
 - `experiment.py` runtime: `2.051s` (generated [h003_joint_sieve_pareto.png](figures/h003_joint_sieve_pareto.png)).
 - Test suites after final code/doc edits: `44/44` core + `14/14` `H001` + `8/8` `H002` + `10/10` `H003` = **`76/76` passing**.
+- **Native Rust Scaling Follow-up (`[PROVEN]` / `[EMPIRICAL]`):** Scaled `pre(r)` to $r = 20$ ($3^{20} \approx 3.49 \times 10^9$ classes, revealing active drops continue slowly past `53.68%` down to `53.227301%` via an exact Plateau Theorem), `A(k)`/`B(k)` to $k = 24$, bottom-up lookahead, and a `100M`-integer CPU benchmark in [SCALING_RESULTS.md](SCALING_RESULTS.md).

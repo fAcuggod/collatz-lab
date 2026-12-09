@@ -44,8 +44,11 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h003-sieve)
 ├── research/                   # Hypothesis-driven research log (H001, H002, H003, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
+│   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
+│   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
 │   ├── H001_fuse_chain_dynamics/
 │   ├── H002_cycle_modular_obstructions/
 │   └── H003_joint_modular_sieve/
@@ -139,7 +142,7 @@ print(is_dead_leaf(15), syracuse_children(15, 3))        # True []
 
 ## Research Log
 
-Formal investigations are tracked in [research/INDEX.md](research/INDEX.md) with explicit falsification criteria, exact-arithmetic checks, unit tests, and adversarial reviews.
+Formal investigations are tracked in [research/INDEX.md](research/INDEX.md) under [Workflow v2](research/WORKFLOW.md) and our [Roadmap](research/ROADMAP.md) with explicit falsification criteria, exact-arithmetic checks, unit tests, and adversarial reviews.
 
 ### [H001 — Fuse-Chain Congruence Algebra & Glide Large-Deviation Dynamics](research/H001_fuse_chain_dynamics/results.md) (`CLOSED`)
 
@@ -172,11 +175,14 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s rese
 * **What we tested:** Five exact sieving regimes — pure descent `A(k)` (`sieve_mod_2k`), free `mod 2^k` coalescence `B(k)` ($1 \le k \le 16$), pure ternary preimage sieving `pre(r)` ($0 \le r \le 8$), factored CRT combinations `C(k, r)` and `BC(k, r)`, and fully coupled sieving `D(k, r)` across `67` pairs ($M = 2^k \cdot 3^r \le 65\,536$) — under exact single-table (`2^k * 3^r`) and factored two-bitset (`2^k + 3^r`) memory Pareto frontiers.
 * **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` exact modularity (`b <= m + r`), exhaustive integer branch-and-bound pruning `(1 << (a + m + r)) <= (3**r) << j`, strict exclusion of trivial backtracking ($A = Q, B = 0$), strong-induction soundness (`0` failures across `step_terras` replay through `(6, 4)`, `[1, 2000]` sweep, and unpruned BFS equivalence through $r = 4$), and the $j = 0$ dead-leaf floor $S_{\mathrm{pre}}(r) \ge 1/3$.
 * **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H003-a` — free `mod 2^k` coalescence `B(k)` strictly beats `A(k)` for every $6 \le k \le 16$ (up to `40.60%` relative reduction at $k = 14$; `35.53%` at $k = 16$ with unchanged `thr = 24`), whereas pure coupling `D` adds `0.00%` over `BC` for $r \in \{1, 2, 3\}$ and activates only at $r \ge 4$ (`0.51%–2.68%`, rescuing multiples of $3$ such as $n = 1275 \mapsto 1007$ at `(4, 4)`). (**Sub-claim surprise:** `pre(r)` plateaus at `1174/2187 = 53.6808%`, not toward `1/3`.) `H003-b` — under $M = 2^k \cdot 3^r \le 65\,536$, $r = 0$ wins $6/10$ points for $M \le 512$, and $r^{\ast}(M)$ saturates strictly in $\{1, 2\}$ across $768 \le M \le 49\,152$ (`BC(14, 1)` = `1.77409%` vs `B(16, 0)` = `2.0798%`, with all $r \ge 4$ `D` points Pareto-dominated); under factored `2^k + 3^r`, $r^{\ast}$ climbs to `r = 7` (`BC(16, 7)` = `1.11644%`).
-* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H003_joint_modular_sieve/HYPOTHESIS.md), [results.md](research/H003_joint_modular_sieve/results.md), [figure](research/H003_joint_modular_sieve/figures/h003_joint_sieve_pareto.png).
+* **Native Rust scaling (`native/crates/h003-sieve`):** Proved the exact `pre(r)` **Plateau Theorem** ($a_{\max}(r) = \lfloor r \log_2(3/2) \rfloor$) and scaled `pre(r)` to $r = 20$ ($3^{20} = 3\,486\,784\,401$ classes -> **`53.227301%`** surviving, proving `53.68%` at $r = 7, 8$ was not yet a permanent asymptote) plus `A`/`B` to $k = 24$ (`B(24)` = **`1.0304%`**, `-39.68%` vs `A(24)`, `thr = 27`, `0` slope-1 hits). Across `{A, B, C, BC}` up to $M \le 2^{24}$, Pareto-optimal `r` stays strictly in `{1, 2}` (`BC(22, 1)` = **`0.82932%`**). In a `100M`-integer single-thread CPU benchmark ($n \ge 10^6$), short-circuited **`BC(20, 2)`** hits **`1.69 ns/int`** (**`3.83x` speedup** vs `6.48 ns/int`), whereas monolithic `BC_flat(14, 1)` (`dyn %49152`) drops to `6.02 ns/int`.
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H003_joint_modular_sieve/HYPOTHESIS.md), [results.md](research/H003_joint_modular_sieve/results.md), [SCALING_RESULTS.md](research/H003_joint_modular_sieve/SCALING_RESULTS.md), [Pareto figure](research/H003_joint_modular_sieve/figures/h003_joint_sieve_pareto.png), [Rust scaling figure](research/H003_joint_modular_sieve/figures/h003_rust_scaling.png).
 
 ```bash
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H003_joint_modular_sieve/experiment.py
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H003_joint_modular_sieve -p "test_*.py" -v
+cargo test --manifest-path native/Cargo.toml --release
+cargo run --manifest-path native/Cargo.toml --release --bin h003-sieve -- --threads 8 --max-r 20 --max-k 24 --bench-n 100000000
 ```
 
 ## Open Directions & Future Research

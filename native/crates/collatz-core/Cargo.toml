@@ -1,0 +1,8 @@
+[package]
+name = "collatz-core"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency exact arithmetic primitives and bitsets for collatz-lab native scaling."
+license = "MIT"
+
+[dependencies]

@@ -1,0 +1,9 @@
+[package]
+name = "h003-sieve"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Rust scaling of H003 joint modular sieves (mod 2^k and mod 3^r)."
+license = "MIT"
+
+[dependencies]
+collatz-core = { path = "../collatz-core" }

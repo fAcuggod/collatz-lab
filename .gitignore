@@ -22,3 +22,8 @@ env/
 .DS_Store
 .vscode/
 .idea/
+
+# Native Rust & Lean 4 build artifacts
+native/target/
+formal/.lake/
+formal/build/
