@@ -45,14 +45,15 @@ collatz-lab/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 formal verification pilot (H003 soundness & Plateau Theorem, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve)
-├── research/                   # Hypothesis-driven research log (H001, H002, H003, ...)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm)
+├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
 │   ├── H001_fuse_chain_dynamics/
 │   ├── H002_cycle_modular_obstructions/
-│   └── H003_joint_modular_sieve/
+│   ├── H003_joint_modular_sieve/
+│   └── H004_mitm_generalized_affine_cycles/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -190,11 +191,25 @@ cargo run --manifest-path native/Cargo.toml --release --bin h003-sieve -- --thre
 lake --dir formal build
 ```
 
+### [H004 — Modulus-Independent Meet-in-the-Middle & Generalized Affine Cycles ($T_{a, c}$)](research/H004_mitm_generalized_affine_cycles/results.md) (`CLOSED`)
+
+* **What we tested:** Zero-dependency native Rust Meet-in-the-Middle engine (`native/crates/h004-mitm`, `O(binom(k/2, m/2))` space with `1024`-bucket L2 radix partitioning, `8` threads, `75.121s`) scaling exact $N_0^{(a)}(k, m; d)$ counts up to $k \le 53$ across `45` divisors $d > 10^6$ of $3n + 1$, `44` modular valves $3n + c$ ($k \le 31$ plus non-squarefree `(42, 26)` at $c \in \{5, 25\}$), full spectra of $5n + 1$ (`22` pairs) and $7n + 1$ (`18` pairs) through $k \le 53$, and `68` dense ($\lambda \ge 20$) prime divisors for $a \in \{5, 7\}$ ($k \le 48$), cross-checked against an independent pure-Python oracle ([experiment.py](research/H004_mitm_generalized_affine_cycles/experiment.py)).
+* **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` exact coprimality $\gcd(D_a, 2a) = 1$, universal $N_0 = \frac{k}{m} N_{0, v_0 = 1}$ pinning valid for all $\gcd(k, m) \ge 1$, weight-split MitM identity, and commuting double-primitivity formula (scale inclusion-exclusion + Möbius period inversion), verified with `0` discrepancies across `73/73` upper pairs, `100` MitM evaluations ($k \le 35$), `28` valves ($k \le 26$), `49` generalized pairs ($k \le 35$), and `129` step-by-step replayed integer orbits.
+* **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H004-a` — resolved all `9` previously untested `H002` certified prime cofactors $> 10^6$ in $k \le 53$, discovering `3` new single-prime obstructions up to **47 bits** (`(35, 22) p = 425,525,537`, `(51, 32) p = 5,462,734,586,759`, and `(53, 33) p = 118,901,334,075,361`, where DP would need `~490 TB`), `3` proper composite obstructions $> 10^6$ (`(26, 16)` and `(31, 19)`), and `0 / 13` obstructions across all dense ($\lambda \ge 20$) divisors $> 10^6$ (`2` primes + `11` 2-prime composites through $k \le 48$). `H004-b` — classified `44` `3n + c` valves into `8` `Obstructed` (including non-squarefree `(42, 26) c = 25`), `5` `RepetitionMirage` (e.g. `(20, 12) c = 59` with `N_0 = 60` yet `N_prim = 0`), and `31` `PrimitiveUnlocked` (e.g. `(27, 17) c = 5` at `n_min = 187, 347` and `(24, 15) c = 13` at `n_min = 131`). For $c = 1$ through $k \le 53$, zero primitive cycles appeared at $\lambda < 10^{-2}$ (filtering `(49, 21)` in $5n + 1$, where `total_n0 = 14` yet `period_primitive_n0 = 0`), and `0 / 68` dense prime divisors of $a \in \{5, 7\}$ were obstructed.
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H004_mitm_generalized_affine_cycles/HYPOTHESIS.md), [results.md](research/H004_mitm_generalized_affine_cycles/results.md), [native_results.json](research/H004_mitm_generalized_affine_cycles/native_results.json), [figure](research/H004_mitm_generalized_affine_cycles/figures/h004_mitm_and_affine_cycles.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml --release
+cargo run --manifest-path native/Cargo.toml --release --bin h004-mitm -- --threads 8 --max-k 53 --valve-max-k 31 --json research/H004_mitm_generalized_affine_cycles/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H004_mitm_generalized_affine_cycles/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H004_mitm_generalized_affine_cycles/test_experiment.py -v
+```
+
 ## Open Directions & Future Research
 
-* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` at larger composite and prime moduli (`d > 10^6`, including the `21` certified prime cofactors `> 10^6` and `13` unfactored cofactors) via meet-in-the-middle or lattice methods.
+* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H004`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure.
+* **Queued (`H005+`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure.
 
 ## License
 

@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/collatz-core",
-    "crates/h003-sieve",
     "crates/h002-cycles",
+    "crates/h003-sieve",
+    "crates/h004-mitm",
 ]
