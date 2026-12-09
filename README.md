@@ -44,16 +44,17 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 formal verification pilot (H003 soundness & Plateau Theorem, Init-only)
+├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival, Init-only)
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm)
-├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, ...)
+├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, H005, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
 │   ├── H001_fuse_chain_dynamics/
 │   ├── H002_cycle_modular_obstructions/
 │   ├── H003_joint_modular_sieve/
-│   └── H004_mitm_generalized_affine_cycles/
+│   ├── H004_mitm_generalized_affine_cycles/
+│   └── H005_spectral_modular_survival/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -205,11 +206,27 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H004_mitm_generaliz
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H004_mitm_generalized_affine_cycles/test_experiment.py -v
 ```
 
+### [H005 — Spectral Modular Cycle Survival (`N_0 > 0`), Rational PF Certificates & Complex `Q*` Barriers](research/H005_spectral_modular_survival/results.md) (`CLOSED`)
+
+* **What we proved (`PROVEN`, Track 1 `H005-a`):**
+  * **Theorem 1 — Unconditional Subexponential Modular Survival:** Using a permuted orthonormal Fourier basis $\psi_z(x) = e^{2\pi i (4z)x/d}/\sqrt{d}$ on $V_0$, 2-step phase interference $|\omega^{2z} + \omega^z| = 2|\cos(\pi z/d)|$, and a deterministic 2-adic escape lemma valid for **arbitrary odd composite** $d$ (without external Bourgain–Gamburd black boxes), proved $N_0^{(a)}(k, m; d) > 0$ for every odd divisor $d \mid (2^k - a^m)$ with $d \le \exp(C\sqrt{k})$ and $k \ge k_0$ inside compact density windows ($a = 3$: $C = 0.0364, k_0 = 105\,443$; $a = 5$: $C = 0.0167, k_0 = 649\,972$; $a = 7$: $C = 0.0088, k_0 = 2\,718\,259$).
+  * **Theorem 2 — Exact Matching $1/\log d$ Barrier for $Q^{\ast}$:** Cyclic ballot paths anchored at $z_0 = 4^{K-R}$ stay in $|z_t|_d \le d/k$, forcing $\sqrt{\rho(Q^{\ast}_{\theta, d})} \ge 1 - O(\log\log d / \log d)$ along $d = 2^k - a^m$ (`log^2 log d / log d` unconditionally via Laurent–Mignotte–Nesterenko). Hence $\exp(C\sqrt{k})$ is strictly tight for phase-forgetting majorants, and reaching $\exp(c k)$ requires genuine multi-step complex phase cancellation in $M_{\theta, \phi}$.
+  * **Theorem 3 — Infinite-Horizon Rational PF + Exact DP Classifications (`27 / 27` moduli):** Using exact `Fraction` Perron–Frobenius quadratic interval envelopes over $[\theta_-, \theta_+]$ together with finite exact DP across both minimal-upper/CF trajectories and all divisible in-window pairs for $2 \le k < k_0$, proved complete $\forall k \ge 2$ obstruction classifications for `14` moduli for $a = 3$ ($5 \le d \le 1909$, up to $k_0 = 354$), `7` for $a = 5$ ($3 \le d \le 29$), and `6` for $a = 7$ ($3 \le d \le 19$).
+* **What was empirically supported (`SUPPORTED_EMPIRICALLY`, `H005-b`):** Across `13` sample primes ($5 \le p \le 503$, quadrature $N_\phi = 36$) and `9` cycle denominators $D_3(k, m)$ ($k = 5 .. 18$), true complex phase cancellation keeps $\rho_{\mathrm{cauchy}}(\theta; d) \approx 0.71\text{--}0.77$ uniformly bounded away from `1`, well below $\sqrt{\rho(Q^{\ast})} \approx 0.90\text{--}0.95$.
+* **Pure Lean 4 verification (`formal/CollatzLab/H005Spectral.lean`, `Init`-only):** Zero `sorry`/`axiom`/`native_decide`/`unsafe`, compiled cleanly in `12` jobs alongside `H003` (`telescoping_2adic_contraction`, `binomial_central_lower_bound`, `pf_cert_rowsum_bound`, `checkEnvelopePf_sound`, plus axiom-free `decide` witnesses `witness_exact_log_brackets` and `witness_pf_p5`/`p7`/`p13`). Full verification suite across the repository stands at `89` Python unit tests (`44` core + `14` `H001` + `8` `H002` + `10` `H003` + `5` `H004` + `8` `H005`) and `23` Rust unit tests (`0` failures).
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H005_spectral_modular_survival/HYPOTHESIS.md), [results.md](research/H005_spectral_modular_survival/results.md), [formal/H005Spectral.lean](formal/CollatzLab/H005Spectral.lean), [formal/README.md](formal/README.md), [figure](research/H005_spectral_modular_survival/figures/h005_spectral_survival.png).
+
+```bash
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H005_spectral_modular_survival/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H005_spectral_modular_survival/test_experiment.py -v
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H005+`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure.
+* **Queued (`H006+`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure; multi-step complex phase cancellation to close the `H005-b` spectral gap toward $\exp(c k)$.
 
 ## License
 
