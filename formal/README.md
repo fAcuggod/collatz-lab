@@ -88,15 +88,15 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 
 | Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
 | :--- | :--- | :--- |
-| `deterministic_2adic_escape` | Any path of length $T$ inside $S = \{z \neq 0 : (a^2 + 4)\lvert z \rvert_d < d\}$ forces $(a^2 + 4)\cdot 4^T < d$ (for all odd $a, d$, including composite $d$ with $\gcd(z_0, d) > 1$) | `[propext, Classical.choice, Quot.sound]` |
+| `deterministic_2adic_escape` | Any path of length $T$ inside $`S = \{z \neq 0 : (a^2 + 4)\lvert z \rvert_d < d\}`$ forces $(a^2 + 4)\cdot 4^T < d$ for all odd $a, d$, including composite $d$ with $`\gcd(z_0, d) > 1`$ | `[propext, Classical.choice, Quot.sound]` |
 | `no_escape_path_of_le` | Contrapositive: $d \le (a^2 + 4)\cdot 4^T$ forbids any trajectory of length $T$ remaining inside $S$ | `[propext, Classical.choice, Quot.sound]` |
-| `telescoping_contraction` | Pure `Nat` algebraic telescoping: if $Q_S^T = 0$ and macro rows satisfy $\le D - p_{\mathrm{kill}}$, then row sums of $Q^{T+1}$ satisfy $\le D^T (D - p_{\mathrm{kill}})$ | `[propext, Quot.sound]` |
-| `telescoping_2adic_contraction` | End-to-end Theorem 1 core bridge: composes `no_escape_path_of_le` with `telescoping_contraction` under $d \le (a^2 + 4)\cdot 4^T$ to prove uniform row-sum contraction on $Q^{T+1}$ | `[propext, Classical.choice, Quot.sound]` |
+| `telescoping_contraction` | Pure `Nat` algebraic telescoping: if $`Q_S^T = 0`$ and macro rows satisfy $`\le D - p_{\mathrm{kill}}`$, then row sums of $`Q^{T+1}`$ satisfy $`\le D^T (D - p_{\mathrm{kill}})`$ | `[propext, Quot.sound]` |
+| `telescoping_2adic_contraction` | End-to-end Theorem 1 core bridge: composes `no_escape_path_of_le` with `telescoping_contraction` under $d \le (a^2 + 4)\cdot 4^T$ to prove uniform row-sum contraction on $`Q^{T+1}`$ | `[propext, Classical.choice, Quot.sound]` |
 | `binomial_central_lower_bound` | Elementary mode bound: $k^k \le (k + 1)\binom{k}{m} m^m (k - m)^{k - m}$ for all $m \le k$ via self-contained binomial theorem | `[propext, Quot.sound]` |
 | `pf_cert_iterated_bound`, `pf_cert_rowsum_bound` | Positive integer Perron–Frobenius vector $Q h \le \lambda h$ propagates across all iterations $t \ge 0$ to uniform row-sum contraction | `[propext, Quot.sound]` |
-| `checkEnvelopePf_sound` | Monotonic rational quadratic PF soundness on $[\theta_-, \theta_+]$ ($\theta_- \ge 1/2$): a `true` check implies `pf_cert_rowsum_bound` for every rational $\theta \in [\theta_-, \theta_+]$ (conditional on $314159/100000 < \pi$ implied by the Taylor majorant `c`) | `[propext, Classical.choice, Quot.sound]` |
-| `witness_exact_log_brackets` | Exact integer density brackets for $a \in \{3, 5, 7\}$ ($3^{41} < 2^{65} < 2^{84} < 3^{53}$, $5^{31} < 2^{72}$, $2^{65} < 5^{28}$, $7^{26} < 2^{73}$, $2^{87} < 7^{31}$) | **None** (`[]`) |
-| `witness_pf_p5`, `witness_pf_p7`, `witness_pf_p13` | Kernel `decide` verification of `checkEnvelopePf` over $[4059/6500, 53/84]$ for $p \in \{5, 7, 13\}$ ($\lambda \in \{78/100, 84/100, 90/100\}$) | **None** (`[]`) |
+| `checkEnvelopePf_sound` | Monotonic rational quadratic PF soundness on $`[\theta_-, \theta_+]`$ ($`\theta_- \ge 1/2`$): a `true` check implies `pf_cert_rowsum_bound` for every rational $`\theta \in [\theta_-, \theta_+]`$ (conditional on $314159/100000 < \pi$ implied by the Taylor majorant `c`) | `[propext, Classical.choice, Quot.sound]` |
+| `witness_exact_log_brackets` | Exact integer density brackets for $`a \in \{3, 5, 7\}`$ ($3^{41} < 2^{65} < 2^{84} < 3^{53}$, $5^{31} < 2^{72}$, $2^{65} < 5^{28}$, $7^{26} < 2^{73}$, $2^{87} < 7^{31}$) | **None** (`[]`) |
+| `witness_pf_p5`, `witness_pf_p7`, `witness_pf_p13` | Kernel `decide` verification of `checkEnvelopePf` over `[4059/6500, 53/84]` for $`p \in \{5, 7, 13\}`$ with $`\lambda \in \{78/100, 84/100, 90/100\}`$ | **None** (`[]`) |
 
 ---
 
