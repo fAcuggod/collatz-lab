@@ -1,0 +1,9 @@
+[package]
+name = "h002-cycles"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Rust scaling of H002 cycle modular obstructions and CRT independence."
+license = "MIT"
+
+[dependencies]
+collatz-core = { path = "../collatz-core" }

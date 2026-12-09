@@ -176,6 +176,74 @@ impl BitSet {
     pub fn words(&self) -> &[u64] {
         &self.words
     }
+
+    /// Mutable underlying packed `u64` words slice (crate-internal to preserve clean tail invariant).
+    #[inline]
+    fn words_mut(&mut self) -> &mut [u64] {
+        &mut self.words
+    }
+
+    /// Clear all bits to zero without reallocating.
+    pub fn clear(&mut self) {
+        self.words.fill(0);
+    }
+}
+
+/// OR a contiguous range of `bit_len` bits from `src[src_start..]` into `dst[dst_start..]`.
+#[inline]
+fn or_copy_bits(
+    src: &[u64],
+    dst: &mut [u64],
+    src_start: usize,
+    dst_start: usize,
+    bit_len: usize,
+) {
+    let mut pos = 0usize;
+    while pos < bit_len {
+        let take = (bit_len - pos).min(64);
+        let s_idx = src_start + pos;
+        let sw = s_idx >> 6;
+        let sb = s_idx & 63;
+        let mut chunk = src[sw] >> sb;
+        if sb != 0 && take > 64 - sb {
+            chunk |= src[sw + 1] << (64 - sb);
+        }
+        if take < 64 {
+            chunk &= (1u64 << take) - 1;
+        }
+        if chunk != 0 {
+            let d_idx = dst_start + pos;
+            let dw = d_idx >> 6;
+            let db = d_idx & 63;
+            dst[dw] |= chunk << db;
+            if db != 0 {
+                let hi = chunk >> (64 - db);
+                if hi != 0 {
+                    dst[dw + 1] |= hi;
+                }
+            }
+        }
+        pos += take;
+    }
+}
+
+/// Set `dst[(r + shift) % modulus] |= src[r]` for all `0 <= r < modulus` using word-level ops.
+pub fn or_rotate_add_mod(src: &BitSet, dst: &mut BitSet, shift: usize, modulus: usize) {
+    assert_eq!(src.len(), modulus, "src length must match modulus");
+    assert_eq!(dst.len(), modulus, "dst length must match modulus");
+    if modulus == 0 {
+        return;
+    }
+    let s = shift % modulus;
+    if s == 0 {
+        for (d, &v) in dst.words_mut().iter_mut().zip(src.words().iter()) {
+            *d |= v;
+        }
+        return;
+    }
+    let len1 = modulus - s;
+    or_copy_bits(src.words(), dst.words_mut(), 0, s, len1);
+    or_copy_bits(src.words(), dst.words_mut(), len1, 0, s);
 }
 
 #[cfg(test)]
@@ -222,5 +290,32 @@ mod tests {
         assert!(bs.set(0));
         assert!(bs.set(64));
         assert_eq!(bs.count_ones(), 3);
+    }
+
+    #[test]
+    fn test_or_rotate_add_mod_exhaustive_boundaries() {
+        for &m in &[1usize, 5, 63, 64, 65, 127, 128, 129, 295] {
+            let mut src = BitSet::new_zeros(m);
+            for i in (0..m).step_by(3) {
+                src.set(i);
+            }
+            if m > 1 {
+                src.set(m - 1);
+            }
+            let step = if m <= 130 { 1 } else { 7 };
+            for shift in (0..m).step_by(step) {
+                let mut dst = BitSet::new_zeros(m);
+                let mut expected = BitSet::new_zeros(m);
+                dst.set(0);
+                expected.set(0);
+                or_rotate_add_mod(&src, &mut dst, shift, m);
+                for r in 0..m {
+                    if src.get(r) {
+                        expected.set((r + shift) % m);
+                    }
+                }
+                assert_eq!(dst, expected, "Rotation mismatch at m={m}, shift={shift}");
+            }
+        }
     }
 }

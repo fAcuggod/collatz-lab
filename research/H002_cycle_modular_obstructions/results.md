@@ -113,3 +113,5 @@ An adversarial `pro` critic audited `HYPOTHESIS.md`, `experiment.py`, `test_expe
 
 - **Computational ceiling on $d$:** Exact DP scales as $O(k \cdot m \cdot d)$, limiting single-process exploration here to $d \le 3000$. Ruling out larger full denominators $D$ at convergents like `(65, 41)` ($59$-bit $D$) requires meet-in-the-middle or polynomial/lattice methods rather than dense DP tables.
 - **Natural Next Investigation (`H003`):** Pivot to **Front 3 — Joint Modular Sieving $\bmod\ 2^k \cdot 3^r$ with Algebraic Coalescence**, measuring the exact Pareto frontier between table size, elimination fraction, and verification speedup.
+
+> **Native Rust Scaling Follow-up:** See [SCALING_RESULTS.md](SCALING_RESULTS.md) for the zero-dependency Rust extension scaling $N_0 = 0$ checks to $d \le 1,000,000$ (`3` new CRT obstructions including 3-way `(20, 12) d = 517,135`, plus `2` new single-prime obstructions) and exact CRT independence to $k = 96, d \le 50,000$.

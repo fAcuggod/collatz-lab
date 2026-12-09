@@ -7,6 +7,13 @@ name = "collatz-core"
 version = "0.1.0"
 
 [[package]]
+name = "h002-cycles"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]
+
+[[package]]
 name = "h003-sieve"
 version = "0.1.0"
 dependencies = [

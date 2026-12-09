@@ -44,7 +44,8 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h003-sieve)
+├── formal/                     # Pure Lean 4 formal verification pilot (H003 soundness & Plateau Theorem, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve)
 ├── research/                   # Hypothesis-driven research log (H001, H002, H003, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
@@ -163,11 +164,13 @@ PYTHONPATH=src python3 -m unittest discover -s research/H001_fuse_chain_dynamics
 * **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` 3-way equivalence (brute force, exact DP, affine-operator trace), exact cyclic divisibility $k \mid N_0$ when $\gcd(k, m) = 1$, $H_d$-orbit invariance, and positive cycle detection on the negative integer cycle $n = -17$ (`N_0(11, 7; 139) = 11`).
 * **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H002-a` — `0` dense single-prime obstructions ($\text{dens} \ge 20$) and `5` sparse obstructions (`(5,3) p=5`, `(7,4) p=47`, `(8,5) p=13`, `(12,7) p=83`, `(13,8) p=233`). Enumeration-free DP at `(65, 41)` ($\binom{65}{41} = 397{,}370{,}533{,}061{,}665{,}800$) gives $\delta = 1.796 \times 10^{-9}$ (`p=19`) and $5.742 \times 10^{-9}$ (`p=29`). All `7` fixed primes decay exponentially below the complex Cauchy contour bound $\rho_{\text{cauchy}}^k$ (catching off-axis complex saddles at $p = 13$ where $\rho_{\text{cauchy}} = 0.7702 > \rho_{\text{saddle}} = 0.6969$).
 * **What remained inconclusive (`INCONCLUSIVE`):** `H002-b` — discovered **1 genuine composite CRT obstruction** (`(10, 6) mod 295 = 5 * 59`: `N_0(5) = 60, N_0(59) = 10`, yet `N_0(295) = 0`, ruling out cycles in $\mathbb{Z}_{(590)}$ purely modularly). Under the literal `dens >= 20` cutoff, `(20, 12) mod 295` (`0.0772`) and `(26, 16) mod 1631` (`0.1092`) exceed `|R - 1| = 0.05` before spectral mixing completes; for $k \ge 27$, all `26` remaining dense pairs satisfy `|R - 1| <= 7.89e-3`, reaching `1.020e-7` at `(65, 41) mod 551`.
-* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H002_cycle_modular_obstructions/HYPOTHESIS.md), [results.md](research/H002_cycle_modular_obstructions/results.md), [figure](research/H002_cycle_modular_obstructions/figures/h002_modular_spectrum.png).
+* **Native Rust scaling (`native/crates/h002-cycles`):** Circular bitset-rotation DP scales $N_0 = 0$ checks to `d <= 1,000,000` (`3.111s`, `8` threads across `59` upper pairs) and exact `u128` DP to `d <= 50,000` (`84` dense composites up to `(96, 60)`). Discovered `2` new single-prime obstructions (`(18, 11) p=7,727` and full-denominator `(21, 13) p=502,829`), `2` new 2-prime CRT obstructions (`(15, 9) d=13,085` and `(16, 10) d=6,487`), and the **first 3-way CRT obstruction** at `(20, 12) D=517,135` (`5 * 59 * 1,753`, where all `6` proper 1- and 2-prime subsets satisfy $N_0 > 0$). Found a 3rd dense violation `|R - 1| > 0.05` at `(32, 20) d=6,487` (`0.0598`, `dens=1,087.7`; all three dense outliers are $2\times$ multiples of minimal obstructions, keeping `H002-b` `INCONCLUSIVE`), while exact 256-bit `exact_abs_r_minus_1` prevents IEEE-754 cancellation down to `1.055e-15` at `(96, 60) d=35`.
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H002_cycle_modular_obstructions/HYPOTHESIS.md), [results.md](research/H002_cycle_modular_obstructions/results.md), [SCALING_RESULTS.md](research/H002_cycle_modular_obstructions/SCALING_RESULTS.md), [figure](research/H002_cycle_modular_obstructions/figures/h002_modular_spectrum.png), [Rust scaling figure](research/H002_cycle_modular_obstructions/figures/h002_rust_scaling.png).
 
 ```bash
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H002_cycle_modular_obstructions/experiment.py
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H002_cycle_modular_obstructions -p "test_*.py" -v
+cargo run --manifest-path native/Cargo.toml --release --bin h002-cycles -- --threads 8 --max-m 60 --max-cf-k 120 --max-d 1000000 --max-exact-d 50000
 ```
 
 ### [H003 — Joint Modular Sieving (`mod 2^k · 3^r`), Algebraic Coalescence & Pareto Frontier](research/H003_joint_modular_sieve/results.md) (`CLOSED`)
@@ -176,18 +179,20 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s rese
 * **What was proven (`PROVEN`):** Track 1 `[PROVEN]` + `[EMPIRICAL]` exact modularity (`b <= m + r`), exhaustive integer branch-and-bound pruning `(1 << (a + m + r)) <= (3**r) << j`, strict exclusion of trivial backtracking ($A = Q, B = 0$), strong-induction soundness (`0` failures across `step_terras` replay through `(6, 4)`, `[1, 2000]` sweep, and unpruned BFS equivalence through $r = 4$), and the $j = 0$ dead-leaf floor $S_{\mathrm{pre}}(r) \ge 1/3$.
 * **What was empirically supported (`SUPPORTED_EMPIRICALLY`):** `H003-a` — free `mod 2^k` coalescence `B(k)` strictly beats `A(k)` for every $6 \le k \le 16$ (up to `40.60%` relative reduction at $k = 14$; `35.53%` at $k = 16$ with unchanged `thr = 24`), whereas pure coupling `D` adds `0.00%` over `BC` for $r \in \{1, 2, 3\}$ and activates only at $r \ge 4$ (`0.51%–2.68%`, rescuing multiples of $3$ such as $n = 1275 \mapsto 1007$ at `(4, 4)`). (**Sub-claim surprise:** `pre(r)` plateaus at `1174/2187 = 53.6808%`, not toward `1/3`.) `H003-b` — under $M = 2^k \cdot 3^r \le 65\,536$, $r = 0$ wins $6/10$ points for $M \le 512$, and $r^{\ast}(M)$ saturates strictly in $\{1, 2\}$ across $768 \le M \le 49\,152$ (`BC(14, 1)` = `1.77409%` vs `B(16, 0)` = `2.0798%`, with all $r \ge 4$ `D` points Pareto-dominated); under factored `2^k + 3^r`, $r^{\ast}$ climbs to `r = 7` (`BC(16, 7)` = `1.11644%`).
 * **Native Rust scaling (`native/crates/h003-sieve`):** Proved the exact `pre(r)` **Plateau Theorem** ($a_{\max}(r) = \lfloor r \log_2(3/2) \rfloor$) and scaled `pre(r)` to $r = 20$ ($3^{20} = 3\,486\,784\,401$ classes -> **`53.227301%`** surviving, proving `53.68%` at $r = 7, 8$ was not yet a permanent asymptote) plus `A`/`B` to $k = 24$ (`B(24)` = **`1.0304%`**, `-39.68%` vs `A(24)`, `thr = 27`, `0` slope-1 hits). Across `{A, B, C, BC}` up to $M \le 2^{24}$, Pareto-optimal `r` stays strictly in `{1, 2}` (`BC(22, 1)` = **`0.82932%`**). In a `100M`-integer single-thread CPU benchmark ($n \ge 10^6$), short-circuited **`BC(20, 2)`** hits **`1.69 ns/int`** (**`3.83x` speedup** vs `6.48 ns/int`), whereas monolithic `BC_flat(14, 1)` (`dyn %49152`) drops to `6.02 ns/int`.
-* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H003_joint_modular_sieve/HYPOTHESIS.md), [results.md](research/H003_joint_modular_sieve/results.md), [SCALING_RESULTS.md](research/H003_joint_modular_sieve/SCALING_RESULTS.md), [Pareto figure](research/H003_joint_modular_sieve/figures/h003_joint_sieve_pareto.png), [Rust scaling figure](research/H003_joint_modular_sieve/figures/h003_rust_scaling.png).
+* **Pure Lean 4 formal verification (`formal/`):** Standalone Lean `v4.36.0` package (`Init` only — zero Mathlib, zero `sorry`, `axiom`, `native_decide`, or `unsafe`). Proves end-to-end `certificate_sieve_soundness` (composing forward `mod 2^j` and backward `mod 3^b` congruence invariance, `contraction_cutoff_lt`, `slope1_translation_lt`, `applyWord_pos`, and `strong_induction_sieve`), exact residue-set `plateau_residue_set_invariant` (`CoveredByPre r x` equivalence at plateaus), plus `6` axiom-free `decide` witnesses (`witness_D44_dead_leaf_rescue`, all `8` plateaus, and all `11` active drops through `r = 20`).
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H003_joint_modular_sieve/HYPOTHESIS.md), [results.md](research/H003_joint_modular_sieve/results.md), [SCALING_RESULTS.md](research/H003_joint_modular_sieve/SCALING_RESULTS.md), [formal/README.md](formal/README.md), [Pareto figure](research/H003_joint_modular_sieve/figures/h003_joint_sieve_pareto.png), [Rust scaling figure](research/H003_joint_modular_sieve/figures/h003_rust_scaling.png).
 
 ```bash
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H003_joint_modular_sieve/experiment.py
 MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H003_joint_modular_sieve -p "test_*.py" -v
 cargo test --manifest-path native/Cargo.toml --release
 cargo run --manifest-path native/Cargo.toml --release --bin h003-sieve -- --threads 8 --max-r 20 --max-k 24 --bench-n 100000000
+lake --dir formal build
 ```
 
 ## Open Directions & Future Research
 
-* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` at larger composite moduli (`d > 3000`) via meet-in-the-middle or lattice methods.
+* Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` at larger composite and prime moduli (`d > 10^6`, including the `21` certified prime cofactors `> 10^6` and `13` unfactored cofactors) via meet-in-the-middle or lattice methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large ($64$-bit) random Syracuse orbits to eliminate small-integer upward merging.
 * **Queued (`H004`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure.
 

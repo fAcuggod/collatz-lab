@@ -1,0 +1,5 @@
+name = "collatz_lab"
+defaultTargets = ["CollatzLab"]
+
+[[lean_lib]]
+name = "CollatzLab"
