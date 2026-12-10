@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm)
-├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, H005, ...)
+├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival + H006 complex Cauchy spectrum, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum)
+├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, H005, H006, ...)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -54,7 +54,8 @@ collatz-lab/
 │   ├── H002_cycle_modular_obstructions/
 │   ├── H003_joint_modular_sieve/
 │   ├── H004_mitm_generalized_affine_cycles/
-│   └── H005_spectral_modular_survival/
+│   ├── H005_spectral_modular_survival/
+│   └── H006_complex_cauchy_spectrum/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -222,11 +223,32 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H005_spectral_modul
 lake --dir formal build
 ```
 
+### [H006 — Complex Cauchy Spectrum on $`V_0`$, Universal $`L^2`$ Norm Barriers & Denominator Ballot–KL Resonance](research/H006_complex_cauchy_spectrum/results.md) (`CLOSED`)
+
+* **What we proved (`PROVEN`, Track 1 `H006-a`):** Directly analyzed the true complex Cauchy-twisted operator $`A_{\theta, \phi} := (M_{\theta, \phi}^{\ast}\big\rvert_{V_0})^{\mathsf{T}}`$ without dropping phases into $`Q^{\ast}`$, proving four structural/barrier theorems:
+  * **Theorem 1 — Universal Complex $`L^2`$ Wavepacket Barrier:** Fixing any $`\varepsilon \in (0, 1)`$, localized short-word wavepackets keep $`\lVert (M_{\theta, \phi}\big\rvert_{V_0})^n \rVert_2 \ge 1 - \varepsilon`$ up to $`n = c(\varepsilon)\log d`$ (per-step rate $`\ge 1 - O(1/\log d)`$) for **every** odd modulus $d$ coprime to $`2a`$ and **every** $`\phi \in [0, 2\pi)`$ (verified on $`d = 10007`$: norm rate decays from `0.995506` at $`n = 1`$ to `0.844102` at $`n = 16`$ vs. $`\rho_{\mathrm{exact}}(\phi=0) = 0.702353`$).
+  * **Theorem 2 — Exact Complex Phase-Sum Word Identity:** Complex path phases equal reversed base-$`a`$ affine evaluation $`C_a(\mathrm{rev}(w))`$ (`0` mismatches across all `792` words of `(12, 7)` mod `1909`).
+  * **Theorem 3 — Exact Hilbert–Schmidt Bulk Law & $`\phi`$-Independence:** Exact 1-step bulk RMS radius equals $`\sqrt{(1 - \theta)^2 + \theta^2}`$ (`0.7309481519` at $`a=3`$, `0.7138707721` at $`a=5`$), remaining algebraically independent of $`\phi`$ for $`t < \mathrm{ord}_p(a)`$ (confirmed on $`p = 13`$ with $`\mathrm{ord}_{13}(3) = 3`$: exact match for $`t = 1, 2`$, split at $`t = 3`$, and collision-free on $`p = 83`$ through $`t = 5`$).
+  * **Theorem 4 — Orthogonal Divisor-Stratification & $`H_d`$-Coset Decomposition:** $`A_{\theta, \phi}`$ preserves $`\gcd(z, d)`$ and $`H_d = \langle 2, a \rangle`$ cosets orthogonally, isolating $`W_{\mathrm{prim}}(m)`$ across prime powers and composite moduli.
+* **What was discovered & refuted (`SUPPORTED_EMPIRICALLY` / `OPEN`, `H006-b`):** Native Rust sparse Arnoldi / Hessenberg QR / multi-window power sweeps (`native/crates/h006-spectrum`, `248.782s`, `69` moduli up to $`D_3(27, 17) = 5{,}077{,}565`$; cross-checked against Python dense eigvals across `22` moduli $`d \le 350`$ with $`\max\lvert\Delta\rho\rvert = 1.34 \times 10^{-9}`$) refute naive extrapolation from small `H005-b` primes ($`p \le 503`$):
+  * Generic & adjacent control primes ($p$ up to `1,000,003`), Mersenne & small-order primes ($`p \ge 31`$ up to `524,287`), and primitive prime powers $`W_{\mathrm{prim}}(p^e)`$ (up to $`7^7 = 823{,}543`$) all stay locked near the `0.73` bulk band (`[0.664383, 0.771615]`).
+  * True cycle denominators $`D_3(k, m) = 2^k - 3^m`$ break upward past `0.825` (`517135 -> 0.804038`, `502829 -> 0.806303`, `2428309 -> 0.821042`, composite `3605639 -> 0.825395`, cofactor `D3(24,15)/13 = 186793 -> 0.825826`), concentrating `20%–96%` mass at small frequencies $`\lvert z \rvert_d < d/13`$ and inside $`H_d`$ (`D3(16,10) = 6487`: $`H_d`$ gives `0.790043` vs. non-identity cosets at `0.741444`). Sweeping $`\theta`$ on prime `502829` tracks Ballot–KL path resonance tuned near $`\theta = 13/21`$ before crossing back onto the bulk curve at high $`\theta`$. Whether $`\sup_{(k,m)} \rho_{\mathrm{prim}}(D_3(k, m)) < 1`$ remains **`OPEN`**.
+* **Pure Lean 4 & Verification Totals:** Added `formal/CollatzLab/H006Spectrum.lean` (`Init`-only, zero `sorry`/`axiom`/`native_decide`/`unsafe`, `14` jobs cleanly built; general theorems depend strictly on `[propext, Quot.sound]`, kernel `decide` witnesses depend on `[]` axioms including all-16-word `witness_h006_collision_free_p83`). Full repository test totals stand at `96` Python unit tests (`44` core + `14` `H001` + `8` `H002` + `10` `H003` + `5` `H004` + `8` `H005` + `7` `H006`, `0` failures/skips) and `29` Rust unit tests (`0` failures across `5` crates).
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H006_complex_cauchy_spectrum/HYPOTHESIS.md), [results.md](research/H006_complex_cauchy_spectrum/results.md), [native_results.json](research/H006_complex_cauchy_spectrum/native_results.json), [H006Spectrum.lean](formal/CollatzLab/H006Spectrum.lean), [formal/README.md](formal/README.md), [figure](research/H006_complex_cauchy_spectrum/figures/h006_complex_cauchy_spectrum.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml --release
+cargo run --manifest-path native/Cargo.toml --release --bin h006-spectrum -- --threads 8 --json research/H006_complex_cauchy_spectrum/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H006_complex_cauchy_spectrum/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H006_complex_cauchy_spectrum/test_experiment.py -v
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H006+`):** Geometry of the inverse Syracuse tree ($m \mapsto 4m + 1$), dead-leaf multiples of `3`, and branching/reachability structure; multi-step complex phase cancellation to close the `H005-b` spectral gap toward $\exp(c k)$.
+* **Queued (`H007+`):** Asymptotic behavior of Ballot–KL resonance along $`D_3(k, m) = 2^k - 3^m`$ (whether $`\sup_{(k,m)} \rho_{\mathrm{prim}}(D_3(k,m)) < 1`$ stays strictly sub-unitary or approaches $`1`$), and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
 
 ## License
 

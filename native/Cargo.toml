@@ -5,4 +5,5 @@ members = [
     "crates/h002-cycles",
     "crates/h003-sieve",
     "crates/h004-mitm",
+    "crates/h006-spectrum",
 ]
