@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival + H006 spectrum + H007 resonance, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance)
-├── research/                   # Hypothesis-driven research log (H001–H007, H008 queued)
+├── formal/                     # Pure Lean 4 verification (H003, H005, H006, H007 & H008, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance, h008-ballot-bridge)
+├── research/                   # Hypothesis-driven research log (H001–H008, H009 queued)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -56,7 +56,8 @@ collatz-lab/
 │   ├── H004_mitm_generalized_affine_cycles/
 │   ├── H005_spectral_modular_survival/
 │   ├── H006_complex_cauchy_spectrum/
-│   └── H007_resonance_mechanism_and_asymptotics/
+│   ├── H007_resonance_mechanism_and_asymptotics/
+│   └── H008_ballot_bridge_lyapunov_nogo/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -265,11 +266,25 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H007_resonance_mech
 lake --dir formal build
 ```
 
+### [H008 — Single-Bridge Ballot Spectrum, Diagonal Lyapunov No-Go & Griffiths Scaling](research/H008_ballot_bridge_lyapunov_nogo/results.md) (`CLOSED`)
+
+* **Track 1 — Exact Ballot-Bridge Spectrum & Diagonal Lyapunov No-Go (`[PROVEN]` + Lean 4):** Proved that on loose moduli $`d_k = 2^k - 3^{m_k}`$ ($`m_k = \lfloor k/\log_2 3\rfloor - 1`$, $`c_k = \lceil\log_2(9k/2)\rceil`$), the single-bridge ballot suboperator $`A_{BB}`$ has closed-form characteristic roots $`\lambda^{|B_k|-k}(\lambda^k - \mu_k)`$ invariant to $`\phi`$ and $`M(1/5)`$ phases (`max_eig_dp_diff = 1.78e-15`, `max_phi_bridge_invariance_diff = 2.55e-15` over `k = 12..24`), climbing monotonically via Raney's lemma (diamond phase $`< \pi/3`$) from `0.482553` (`k = 12`) to `0.737483` (`k = 24`), `0.849115` (`k = 50`), `0.912218` (`k = 100`), and `0.949159` (`k = 200`, Raney lower bound `0.934073`). This unconditionally refutes diagonal weighted $`\ell^p`$ $`S \oplus M`$ Lyapunov certificates (`6/6` checks on `781` and `3367`), while the exact 1-step annealed second moment equals $`r_{\mathrm{HS}}^2 = 0.534285`$ (`exact_err = 2.22e-16`). Formalized in pure `Init`-only Lean 4 ([formal/CollatzLab/H008BallotBridge.lean](formal/CollatzLab/H008BallotBridge.lean); `18` build jobs, zero `Classical.choice`, `[]` axioms on both `decide` witnesses).
+* **Track 2 — Feshbach–Schur $`R`$-Coupling & Griffiths Cylinder Scaling (`h008-ballot-bridge` + Python):** Executed zero-dependency Rust (`387.48s` with `--threads 8`, `1.0121 GiB` peak RSS across `A = 29`, `B_fixed = 12`, `B_orbit = 14`). Removing $`B_k`$ leaves `rho(A_RR)` averaging `0.8079` vs `rho_full = 0.8083` on `k >= 18` loose divisors, and `cos_alpha_r` oscillates in `[-0.2135, +0.1923]` (`-0.1154` on `5077565`, `null` on `3367`), refuting monotonic constructive $`R`$-reinforcement (`H008-a`) at `k <= 27`. Zero-Collatz primitive synthetic `(k, -m)` cylinders climb with $`N`$ at fixed `k` (`(16, 9)`: `0.7321 -> 0.8045`; `(21, 13)`: `0.7328 -> 0.7956`) but saturate in `[0.7376, 0.7919]` (`k >= 18` mean `0.7859` vs random controls `0.7259`) when $`N \sim |D_3|`$ (`H008-b`).
+* **Full Test Suite & Diagnostics:** `119` Python unit tests passed across `9` suites (`0` failures; `12` in `H008`), `47` Rust tests passed across `7` crates (`10/10` in `h008-ballot-bridge`), summarized in [research/H008_ballot_bridge_lyapunov_nogo/results.md](research/H008_ballot_bridge_lyapunov_nogo/results.md) and [h008_ballot_bridge_and_griffiths.png](research/H008_ballot_bridge_lyapunov_nogo/figures/h008_ballot_bridge_and_griffiths.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml --release --quiet
+cargo run --manifest-path native/Cargo.toml --release --bin h008-ballot-bridge -- --threads 8 --json research/H008_ballot_bridge_lyapunov_nogo/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H008_ballot_bridge_lyapunov_nogo/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H008_ballot_bridge_lyapunov_nogo/test_experiment.py -q
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H008+`):** Weighted $`S(\delta) \oplus M(\delta)`$ Lyapunov norms vs. $`S \leftrightarrow M`$ graph-return quasimodes under phase-scrambled $`M(1/5)`$ along $`D_3(k, m)`$, and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
+* **Queued (`H009+`):** Non-diagonal Feshbach–Schur $`R`$-cancellation vs. multi-bridge shifted smooth-diamond synchronization along $`D_3(k, m)`$ at larger scales (`k >= 45`), and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
 
 ## License
 
