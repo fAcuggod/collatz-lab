@@ -35,9 +35,8 @@
 \title{\textbf{Spectral Obstructions to Modular Cycle Bounds in the $3n+1$ Problem:\\
 Single-Bridge Limits, Universal Quasimodes, and Machine-Checked Algebraic Cores}}
 
-\author{[Author Name]\thanks{Code, Rust benchmarks, and Lean 4 formalizations available at \url{https://github.com/fAcuggod/collatz-lab}.} \\
-\small [Department / Institution] \\
-\small \texttt{[author@institution.edu]}}
+\author{Facundo Antelo\thanks{Code, Rust benchmarks, and Lean 4 formalizations available at \url{https://github.com/fAcuggod/collatz-lab}.} \\
+\small Computer Science, Universidad de Buenos Aires (UBA)}
 
 \date{December 2026}
 
@@ -397,6 +396,10 @@ All computational results are reproduced by zero-dependency Rust crates (\texttt
 Together, Theorems~\ref{thm:h005_qstar_barrier}, \ref{thm:h006}, \ref{thm:h007}, \ref{thm:h008_lyapunov}, and~\ref{thm:h009_tent} close off four complete proof strategies---phase-forgetting Markov majorants, unlocalized $L^2$ norm bounds, diagonal weighted $\ell^p$ Lyapunov norms over $S(\delta)\oplus M(\delta)$, and universal $O(1/\log d)$ quasimodes---leaving open a single sharply defined question: whether non-diagonal Feshbach--Schur returns $A_{SR'}(\lambda I - A_{R'R'})^{-1} A_{R'S}$ from the complement $R'_k := W_{\mathrm{prim}}(d_k) \setminus S_{\mathrm{multi}}(k)$ systematically cancel the multi-bridge growth $\rho(S_{\mathrm{multi}}) \to 1$ as $k \to \infty$, or whether $\rho_{\mathrm{prim}}(A_{\theta_3,\phi}; d_k) \to 1$.
 
 Our Component~C evidence demonstrates why resolving that final gap analytically faces a classic arithmetic obstacle. By Theorem~\ref{thm:h009_algebra}(5), no local collar of radius $\le m_k$ can constrain global cancellation; meanwhile, across $67$ loose denominators $d_k = 2^k - 3^{m_k}$, $45$ admit small-order prime factors with $\min_{p\mid d_k}\ord_p(2) \le 12$ and coset compressions down to $\eta = 1.962 \times 10^{-9}$. Both Bourgain's subgroup exponential-sum estimates~\cite{BourgainKonyagin2003,Bourgain2005} and affine mixing bounds require lower bounds on subgroup order $\ord_p(2)$ modulo factors of $2^k - 3^m$ that are unavailable without Artin-type or Baker-type breakthroughs. Consequently, rather than chasing high-rank long returns inside $R'_k$, this obstruction framework motivates pivoting to orthogonal deterministic structures such as the inverse Syracuse tree ($m \mapsto 4m+1$) and hybrid modular-branching inequalities.
+
+\section*{Acknowledgments}
+
+Computational exploration, zero-dependency Rust benchmarking, LaTeX manuscript drafting, and \texttt{Init}-only Lean~4 formalization were carried out with the assistance of \emph{Gemini 4 Neon (Extra high)} within a structured multi-agent verification workflow. All mathematical statements, formal proofs, experimental outputs, and claims in this preprint were independently verified---via machine-checked Lean~4 kernels and reproducible Rust/Python test suites---and full authorship responsibility rests solely with the human author.
 
 \bibliographystyle{plain}
 \bibliography{references}
