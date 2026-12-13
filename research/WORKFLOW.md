@@ -9,18 +9,18 @@ Authoritative scientific protocol governing hypothesis design, native Rust scali
 ### Track A — Full Track (New `H<NNN>` Hypotheses)
 Every newly proposed investigation follows all six stages with explicit Principal Investigator (`[GATE PI]`) checkpoints:
 
-1. **Stage 0 — Paper & Barrier Extraction:** Before proposing a hypothesis, identify the nearest reference papers, summarize *which algebraic or analytic technique* they use, and state **explicitly where their proof stalls** (recorded in [ROADMAP.md](ROADMAP.md)).
-2. **Stage 1 `[GATE PI]` — Formal Statement & Falsification:** State exact definitions, separate `[PROVEN]` algebraic lemmas from `[OPEN]` empirical conjectures, register strict falsification criteria, and present a zero-jargon educational bridge + code bridge + 2 criterion questions. Wait for PI approval before creating hypothesis files.
+1. **Stage 0 — Paper & Barrier Extraction:** Before proposing a hypothesis, delegate to `literature-scout` (`Model: "flash"`) to identify the nearest reference papers, summarize *which algebraic or analytic technique* they use, and state **explicitly where their proof stalls** (recorded in [ROADMAP.md](ROADMAP.md)), then optionally synthesize 2–3 falsifiable `H<NNN>` candidates via `hypothesis-theorist` (`Model: "pro"`).
+2. **Stage 1 `[GATE PI]` — Formal Statement & Falsification:** Screen candidate proposals first via `adversarial-critic` (`Model: "pro"`) for hidden assumptions or weak quantifiers; then present exact definitions, separate `[PROVEN]` algebraic lemmas from `[OPEN]` empirical conjectures, register strict falsification criteria, and include a zero-jargon educational bridge + code bridge + 2 criterion questions. Wait for PI approval before creating hypothesis files.
 3. **Stage 2 `[GATE PI]` — Experimental Architecture:** Define exact algorithms, complexity, small initial exact-arithmetic range, oracle cross-checks, and visualization plan + 2 criterion questions. Wait for PI approval before writing code.
-4. **Stage 3 — Reproducible Exact Oracle (`Python`) & Plotting:** Implement exact `int` / `fractions.Fraction` code reusing `src/collatz_lab/`, write `unittest` coverage, run experiments, and inspect generated dark-mode figures (`collatz_lab.viz._style`).
-5. **Stage 4 — Mandatory Adversarial Critic:** Delegate adversarial audit (`Model: "pro"`, capped at 20 lines with `file:line`), resolve every legitimate bug, scope gap, or overclaim, and re-run all verification suites.
-6. **Stage 5 `[GATE PI]` — Honest Verdict & Closing:** Record honest verdicts (`PROVEN`, `SUPPORTED_EMPIRICALLY`, `REFUTED`, `INCONCLUSIVE`) in `results.md`, update [INDEX.md](INDEX.md) and out-of-repo learning log, run the GitHub MathJax/CommonMark audit, and wait for PI OK before editing `README.md` or running `git commit` / `git push`.
+4. **Stage 3 — Reproducible Exact Oracle (`Python`) & Plotting:** Implement exact `int` / `fractions.Fraction` code reusing `src/collatz_lab/`, write `unittest` coverage, run experiments, and inspect generated dark-mode figures (`collatz_lab.viz._style`). (Formalize Track 1 algebraic cores via `lean-prover` in `formal/CollatzLab/` whenever scheduled.)
+5. **Stage 4 — Mandatory Adversarial Critic:** Delegate adversarial audit to `adversarial-critic` (`Model: "pro"`, capped at `<= 20` lines with `file:line`), resolve every legitimate bug, scope gap, or overclaim, and re-run verification suites (`repo-mapper-linter` quiet test + MathJax lint).
+6. **Stage 5 `[GATE PI]` — Honest Verdict & Closing:** Record honest verdicts (`PROVEN`, `SUPPORTED_EMPIRICALLY`, `REFUTED`, `INCONCLUSIVE`) in `results.md`, update [INDEX.md](INDEX.md), out-of-repo learning log, and out-of-repo `repo-map.md`, confirm `TOTAL_ISSUES: 0` via the GitHub MathJax/CommonMark audit, and wait for PI OK before editing `README.md` or running `git commit` / `git push`.
 
 ### Track B — Fast Track (Approved `H<NNN>` Rust Scaling & Lean 4 Formalization)
 Once the PI has approved a hypothesis, scaling it to native Rust or formalizing its Track 1 claims in Lean 4 runs autonomously end-to-end without intermediate `[GATE PI]` pauses:
 
-1. **Execution Manifesto:** Announce upfront *what* will be built, *why*, the exact algorithms, hardware caps, and planned subagent delegations.
-2. **Autonomous Build & Verification:** Implement zero-dependency Rust (or pure Lean 4), validate bit-for-bit against the exact Python oracle on overlapping ranges and independent brute-force checks, execute benchmarks, run the Stage 4 Adversarial Critic (`Model: "pro"`), fix any findings, re-verify all tests, and audit all Markdown docs.
+1. **Execution Manifesto:** Announce upfront *what* will be built, *why*, the exact algorithms, hardware caps, and planned subagent delegations (`rust-scaler`, `lean-prover`, `adversarial-critic`, `repo-mapper-linter`).
+2. **Autonomous Build & Verification:** Delegate zero-dependency Rust scaling (`rust-scaler`, `Workspace: "share"` if parallelized) or pure Lean 4 proofs (`lean-prover`), validate bit-for-bit against the exact Python oracle on overlapping ranges and independent brute-force checks, execute benchmarks, run the Stage 4 `adversarial-critic` (`Model: "pro"`), fix any findings, re-verify all tests, and audit all Markdown docs via `repo-mapper-linter`.
 3. **Single Final `[GATE PI]`:** Deliver verified findings, educational bridge, and **2 direct explanatory takeaways** (explaining *why* each optimization/scaling improvement occurred and *what* it implies — without re-quizzing the PI on already-approved technical mechanics), waiting for PI approval before updating `README.md` or running `git commit` / `git push`. (Interactive 2-question criterion checks remain reserved for Track A gates on newly proposed `H<NNN>` hypotheses.)
 
 ---
@@ -34,7 +34,7 @@ Once the PI has approved a hypothesis, scaling it to native Rust or formalizing 
 
 ---
 
-## 3. Resource & Subagent Caps
+## 3. Resource, Workteam & Context Hygiene Caps
 
 | Resource | Default Limit | Override Condition |
 | :--- | :--- | :--- |
@@ -43,7 +43,25 @@ Once the PI has approved a hypothesis, scaling it to native Rust or formalizing 
 | Standard Run Wall-Clock | `<= 2 min` | Escalate if exceeded |
 | Heavy Run Wall-Clock | `<= 10 min` | Explicit PI OK or `/goal` |
 
-- **Subagent Routing:** Use `flash` / `flash_lite` for file exploration, syntax checks, and duplicate searches; reserve `pro` / `inherit` for Adversarial Critic reviews, paper-barrier analysis, and Lean 4 proof audits. All subagent replies are capped at 20 lines with `file:line` citations.
+### Registered Research Workteam
+
+Session-level subagent types are registered dynamically via `define_subagent`; this table serves as the persistent cross-session specification across sessions:
+
+| Role (`TypeName`) | Default `Model` | Write / Workspace Scope | Primary Stage & Mandate |
+| :--- | :--- | :--- | :--- |
+| `literature-scout` | `"flash"` | Read-only + web search | Stage 0: locate papers, summarize algebraic/analytic methods, cite verified URLs or `file:line` |
+| `repo-mapper-linter` | `"flash_lite"` | Out-of-repo artifacts only (`repo-map.md`) | Maintain `repo-map.md`, run tests quietly (`-q` / `--quiet`), lint MathJax/CommonMark/English |
+| `hypothesis-theorist` | `"pro"` | Read-only | Stage 0/1: synthesize Stage 0 barriers into 2–3 falsifiable `H<NNN>` options + Lean feasibility |
+| `adversarial-critic` | `"pro"` | Read-only | Stage 1 pre-`[GATE PI]` and Stage 4 post-build referee (`BLOCKER`, `MAJOR`, `MINOR` with `file:line`) |
+| `lean-prover` | `"inherit"` | `formal/CollatzLab/` | Iterate `lake build` + `#print axioms` (`Init`-only; zero `sorry`/`axiom`/`native_decide`/`unsafe`) |
+| `rust-scaler` | `"inherit"` | `native/crates/` (`Workspace: "share"` if parallel) | Track B native engines (`std` + `collatz-core` only), Python bit-parity checks, `cargo test` |
+
+### Context & Token Hygiene Rules
+
+- **Consult `repo-map.md` first:** Always read the out-of-repo `<Artifact Directory Path>/repo-map.md` before scanning workspace directories or re-discovering closed hypotheses.
+- **Scoped file reading:** Read targeted `StartLine`..`EndLine` blocks (`<= 150` lines) via `grep`/`rg` anchors; avoid dumping whole large JSON/source files into coordinator context.
+- **Quiet verification output:** Run tests with `-q` / `--quiet` (or delegate full sweeps to `repo-mapper-linter`), surfacing full tracebacks only on failure.
+- **Strict `<= 20`-line subagent cap:** Every subagent reply is capped at `<= 20` lines citing exact `file:line` or verified URLs. Use `flash` / `flash_lite` for mechanical work, saving `pro` / `inherit` for proofs, criticism, and theory.
 
 ---
 
