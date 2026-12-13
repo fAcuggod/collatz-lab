@@ -1,0 +1,6 @@
+{
+  "name": "collatz-research",
+  "displayName": "Collatz Research Workteam",
+  "description": "Six-role CPT-optimized research workteam for collatz-lab (literature scout, repo mapper/linter, hypothesis theorist, adversarial critic, Lean 4 prover, and native Rust scaler).",
+  "version": "1.0.0"
+}

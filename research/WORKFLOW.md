@@ -45,7 +45,7 @@ Once the PI has approved a hypothesis, scaling it to native Rust or formalizing 
 
 ### Registered Research Workteam
 
-Session-level subagent types are registered dynamically via `define_subagent`; this table serves as the persistent cross-session specification across sessions:
+The 6 workteam roles live persistently in the workspace plugin `.agents/plugins/collatz-research/agents/` and are routed from root `AGENTS.md` (`Model` defaults and CPT hygiene rules):
 
 | Role (`TypeName`) | Default `Model` | Write / Workspace Scope | Primary Stage & Mandate |
 | :--- | :--- | :--- | :--- |
