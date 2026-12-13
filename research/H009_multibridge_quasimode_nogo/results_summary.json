@@ -1,0 +1,142 @@
+{
+  "theorem1_tent_quasimode": {
+    "dense_checks": [
+      {
+        "d": 1511,
+        "L": 2,
+        "method": "dense",
+        "exact_norm2": 36,
+        "rel_res": 0.8895919996077627,
+        "proved_bound": 1.8983445889807578,
+        "rho_generic": 0.7181985283713631
+      },
+      {
+        "d": 2503,
+        "L": 2,
+        "method": "sparse_arnoldi",
+        "exact_norm2": 36,
+        "rel_res": 0.889758043265504,
+        "proved_bound": 1.6737491222269771,
+        "rho_generic": 0.7168252712785087
+      },
+      {
+        "d": 10007,
+        "L": 2,
+        "method": "sparse_arnoldi",
+        "exact_norm2": 36,
+        "rel_res": 0.8898487437627826,
+        "proved_bound": 1.417216438856518,
+        "rho_generic": 0.7027066527892342
+      }
+    ],
+    "asymptotic_checks": [
+      {
+        "L": 2,
+        "d_bits": 15,
+        "rel_res": 0.8898534146908946,
+        "proved_bound": 1.372940831999514
+      },
+      {
+        "L": 3,
+        "d_bits": 21,
+        "rel_res": 0.6403416544186884,
+        "proved_bound": 0.9348563917830066
+      },
+      {
+        "L": 4,
+        "d_bits": 27,
+        "rel_res": 0.4937270341102497,
+        "proved_bound": 0.7057543474300204
+      },
+      {
+        "L": 6,
+        "d_bits": 39,
+        "rel_res": 0.3358257540445161,
+        "proved_bound": 0.47216127866066
+      },
+      {
+        "L": 8,
+        "d_bits": 50,
+        "rel_res": 0.253661518566408,
+        "proved_bound": 0.3543162474431788
+      },
+      {
+        "L": 10,
+        "d_bits": 61,
+        "rel_res": 0.20359863149097962,
+        "proved_bound": 0.2834335139226069
+      },
+      {
+        "L": 12,
+        "d_bits": 72,
+        "rel_res": 0.16996984732400966,
+        "proved_bound": 0.236143868695031
+      },
+      {
+        "L": 16,
+        "d_bits": 93,
+        "rel_res": 0.1277050103318684,
+        "proved_bound": 0.1770263843395268
+      }
+    ]
+  },
+  "theorem2_algebra_and_injectivity": {
+    "shadow_checks": 413,
+    "pi_flip_checks": 55222,
+    "max_mirror_conjugate_diff": 7.550332863779066e-16,
+    "max_phi_dispersion_s_multi_k12_24": 4.9960036108132044e-15,
+    "injectivity_pairs_checked": 1516
+  },
+  "rust_python_parity": {
+    "max_comp_a_h_diff": 4.0248768529149714e-07,
+    "max_comp_a_sm_diff": 4.796163466380676e-13,
+    "max_comp_a_rem_diff": 2.813138610946453e-11,
+    "k24_rho_diff": 3.1097346919750635e-13,
+    "k24_r_leak_diff": 4.2021941482062175e-14,
+    "k24_l_leak_diff": 4.1772141301521515e-14,
+    "k24_kappa_diff": 4.556355293061642e-13,
+    "comp_c_verified_k12_30": 19
+  },
+  "stats_and_scoreboard": {
+    "comp_a_k18_23_below_0795": [
+      18,
+      19,
+      20,
+      21,
+      23
+    ],
+    "comp_a_k22_h_minus_spm": 0.8009000149,
+    "comp_a_min_drop": 0.011352613952000046,
+    "comp_a_max_drop": 0.08652233556299993,
+    "corr_gap_vs_log10_wtorus": -0.8838083108487439,
+    "corr_gap_vs_log10_eta": -0.03618365681891415,
+    "corr_logdisp_vs_log10_eta": 0.5320271660788723,
+    "all_true_lt_cohbr": true,
+    "randbr_gt_true_count": 9,
+    "min_rand_bath_mean_k48_plus": 0.906828382179,
+    "max_rand_bath_all": 0.968162749858,
+    "k24_rho_true": 0.82055062767,
+    "k100_rho_true": 0.944775483922,
+    "k24_r_leak": 0.3245528311847,
+    "k100_r_leak": 0.202384557591,
+    "k24_l_leak": 0.1713210868867,
+    "k100_l_leak": 0.03865737919765,
+    "kappa_min": 4.965071156274,
+    "kappa_max": 11.6820995521,
+    "max_lam_match_err": 7.935454e-12,
+    "comp_c_total": 67,
+    "comp_c_factored": 67,
+    "comp_c_tiny_ord_le_12_count": 45,
+    "comp_c_prime_ks": [
+      14,
+      16,
+      30,
+      42,
+      51,
+      58
+    ],
+    "min_eta_k": 78,
+    "min_eta_val": 1.962292832112e-09,
+    "max_eta_val": 1.0
+  }
+}

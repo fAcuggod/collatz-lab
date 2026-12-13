@@ -47,3 +47,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h009-multibridge"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]

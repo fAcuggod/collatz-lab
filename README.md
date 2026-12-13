@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003, H005, H006, H007 & H008, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance, h008-ballot-bridge)
-├── research/                   # Hypothesis-driven research log (H001–H008, H009 queued)
+├── formal/                     # Pure Lean 4 verification (H003, H005, H006, H007, H008 & H009, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance, h008-ballot-bridge, h009-multibridge)
+├── research/                   # Hypothesis-driven research log (H001–H009, H010 pivot queued)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -57,7 +57,8 @@ collatz-lab/
 │   ├── H005_spectral_modular_survival/
 │   ├── H006_complex_cauchy_spectrum/
 │   ├── H007_resonance_mechanism_and_asymptotics/
-│   └── H008_ballot_bridge_lyapunov_nogo/
+│   ├── H008_ballot_bridge_lyapunov_nogo/
+│   └── H009_multibridge_quasimode_nogo/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -280,11 +281,25 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H008_ballot_bridge_
 lake --dir formal build
 ```
 
+### [H009 — Multi-Bridge Closure, Universal Quasimode No-Go & Artin–Bourgain–Konyagin Pivot](research/H009_multibridge_quasimode_nogo/results.md) (`CLOSED`)
+
+* **Track 1 — Universal $`O(1/\log d)`$ Quasimode No-Go & Multi-Bridge Algebra (`[PROVEN]` + Lean 4):** Constructed an explicit 2D separable tent bump on every modulus $`d > 1296`$ with $`\gcd(d, 6) = 1`$ proving relative residual $`O(1/\log d)`$ even on generic primes (`1511`, `2503`, `10007`) whose true spectral radius locks in `[0.7027, 0.7182]`, unconditionally eliminating bare $`O(1/\log d)`$ pseudospectral/Kreiss proofs. Formalized in pure `Init`-only Lean 4 ([formal/CollatzLab/H009MultiBridge.lean](formal/CollatzLab/H009MultiBridge.lean); `20` build jobs, zero `Classical.choice`, `[]` axioms on both `decide` witnesses) the five canonical multi-bridge $`S_{\mathrm{multi}}(k)`$ laws: dyadic bridge shadows, odd-residue $`\pi`$-flip parity, conjugate mirror symmetry, graded gauge $`\phi`$-invariance (`0` `h`-breaks on `k = 12..100`), and the linear cylinder injectivity radius $`m_k + 1`$.
+* **Track 2 — Crossover Survival & Artin Pivot Diagnostic (`h009-multibridge` + Python):** Native overflow-free `u128` Rust (`189.68s` with `--threads 8`, `551.44 MiB` peak RSS) confirms destructive dyadic bridge interference (`rho_true < rho_cohbr` on `10/10` runs, climbing from `0.820551` at `k = 24` to `0.944775` at `k = 100`), bounded bi-orthogonal condition number (`kappa_s` in `[4.97, 11.68]`), collapsing left leak (`0.1713 -> 0.0387`), and row-weight-conserving random-phase bath survival (`[0.9068, 0.9656]` for `k >= 48`). Exact CRT factorization of all `67/67` loose denominators (`k = 12..100`) shows `45/67` carry small-order prime factors with $`\min \mathrm{ord}_p(2) \le 12`$ (`min = 3`, $`\eta`$ down to `1.962e-9` at `k = 78`), triggering a clean scientific pivot closing the `H005–H009` spectral transfer saga.
+* **Full Test Suite & Diagnostics:** `128` Python unit tests passed across `10` suites (`0` failures; `9` in `H009` in `30.797s`), `55` Rust tests passed across `8` crates (`8/8` in `h009-multibridge`), summarized in [research/H009_multibridge_quasimode_nogo/results.md](research/H009_multibridge_quasimode_nogo/results.md) and [h009_multibridge_quasimode_artin.png](research/H009_multibridge_quasimode_nogo/figures/h009_multibridge_quasimode_artin.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml --release --quiet
+cargo run --manifest-path native/Cargo.toml --release --bin h009-multibridge -- --threads 8 --json research/H009_multibridge_quasimode_nogo/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H009_multibridge_quasimode_nogo/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H009_multibridge_quasimode_nogo/test_experiment.py -q
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H009+`):** Non-diagonal Feshbach–Schur $`R`$-cancellation vs. multi-bridge shifted smooth-diamond synchronization along $`D_3(k, m)`$ at larger scales (`k >= 45`), and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
+* **Queued (`H010+` Orthogonal Pivot):** Geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure (plus Phase 4 Lean-certified additive/combinatorial problems), pivoting away from Bourgain–Konyagin / Artin-limited modular spectral transfer after completing the `H005–H009` sequence.
 
 ## License
 

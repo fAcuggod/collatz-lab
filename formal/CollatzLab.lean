@@ -5,3 +5,4 @@ import CollatzLab.H005Spectral
 import CollatzLab.H006Spectrum
 import CollatzLab.H007Resonance
 import CollatzLab.H008BallotBridge
+import CollatzLab.H009MultiBridge

@@ -8,4 +8,5 @@ members = [
     "crates/h006-spectrum",
     "crates/h007-resonance",
     "crates/h008-ballot-bridge",
+    "crates/h009-multibridge",
 ]

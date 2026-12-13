@@ -1,6 +1,6 @@
-# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007` & `H008`)
+# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008` & `H009`)
 
-**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007` & `H008` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
+**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008` & `H009` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
 **Toolchain:** `leanprover/lean4:v4.36.0` (installed via `elan`, **pure `Init` only — zero Mathlib**, zero third-party packages)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`.
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview & Motivation
 
-This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, and **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without $`0`$-step shortcuts, and Raney cyclic counting is checked directly by Lean's type theory kernel.
+This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)**, and **`H009` (Multi-Bridge Closure, Universal Tent Quasimode No-Go & Graded Gauge Laws)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without $`0`$-step shortcuts, Raney cyclic counting, universal tent quasimode norm/difference sums, dyadic bridge-shadow coupling, $`\pi`$-flip parity, mirror symmetry, graded $`\phi`$-gauge invariance, and linear cylinder injectivity radius is checked directly by Lean's type theory kernel.
 
 ### Directory Layout
 
@@ -16,7 +16,7 @@ This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of
 formal/
 ├── lean-toolchain               # leanprover/lean4:v4.36.0
 ├── lakefile.toml                # pure Lean 4 library target CollatzLab
-├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge
+├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge
 └── CollatzLab/
     ├── Basic.lean               # Terras map T, T_iter, U0/U1 inverses, ValidWord, coalescence
     ├── H003Soundness.lean       # Congruence invariance, cutoff/slope-1 lemmas, end-to-end sieve soundness
@@ -24,14 +24,15 @@ formal/
     ├── H005Spectral.lean        # H005 2-adic escape, telescoping contraction, binomial mode inequality & PF witnesses
     ├── H006Spectrum.lean        # H006 caWord bounds/injectivity, Theorem 2 phase sum, Theorem 3/4 cores & decide witnesses
     ├── H007Resonance.lean       # H007 balLift/A_SS nilpotency core (Theorem 1), split-word anchor cancellation (Theorem 3) & witnesses
-    └── H008BallotBridge.lean    # H008 loose denominator bounds, ballot diamond budget, bridge disjointness, Raney bound & witnesses
+    ├── H008BallotBridge.lean    # H008 loose denominator bounds, ballot diamond budget, bridge disjointness, Raney bound & witnesses
+    └── H009MultiBridge.lean     # H009 tent quasimode norm/diff sums, box injectivity, bridge shadow, pi-flip, mirror, gauge, radius & witnesses
 ```
 
 ---
 
 ## 2. Verified Theorem Catalog (`#print axioms`)
 
-Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 18 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008` entirely free of `Classical.choice`).
+Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 20 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008` and `H009` entirely free of `Classical.choice`).
 
 ### Module 1 — `CollatzLab.Basic`
 
@@ -137,6 +138,20 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `raney_cyclic_rotation`, `raney_ballot_lower_bound` | Pure `Nat` multiplicative Raney cyclic theorem: for $`1 \le N`$ and $`3^M < 2^N`$, every weight $`M`$ length $`N`$ word has a cyclic rotation satisfying the prefix invariant $`3^{w_{\mathrm{pref}}} \le 2^{\mathrm{len}_{\mathrm{pref}}}`$, giving $`\binom{N}{M} \le N \cdot \mathrm{ballotCount}(N, M)`$ | `[propext, Quot.sound]` |
 | `witness_h008_d3367_loose`, `witness_h008_d45853_loose` | Kernel `decide` witnesses for $`(k,m,c) = (12,6,6)`$ ($`d = 3367`$) and $`(16,9,7)`$ ($`d = 45853`$) verifying parameter bounds, `B_0(k)` smallness & phase budget, disjointness, `j = 0..c-1` `step0` exclusion outside $`B_k`$, and Raney bounds | **None** (`[]`) |
 
+### Module 8 — `CollatzLab.H009MultiBridge`
+
+| Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
+| :--- | :--- | :--- |
+| `tent_sum_sq` | Exact 1D tent squared-norm identity $`3 \sum_{x=0}^{2L} \min(x, 2L - x)^2 = 2L^3 + L`$ for all $`L \ge 0`$ | `[propext, Quot.sound]` |
+| `tentDiff_eq_pm_one`, `tentDiffSq_eq_one`, `tentDiffSq_eq_int_sq`, `tent_diff_sq_sum` | Exact tent unit-step magnitude $`\pm 1`$ on $`[0, 2L - 1]`$ and finite-difference sum $`\sum_{x=0}^{2L-1} (T_L(x) - T_L(x+1))^2 = 2L`$ | `tentDiffSq_eq_int_sq`: `[propext]`; others: `[propext, Quot.sound]` |
+| `tent_box_injective_and_nowrap` | For odd $`d`$ coprime to $`3`$ with $`2^{2L} 3^{2L} < d`$: injectivity of $`(u, w) \in [0, 2L]^2 \mapsto 2^u 3^w \bmod d`$ and zero-wrapping evenness + exact `step0`/`step1` preimage closure on $`1 \le u, w \le 2L - 1`$ | `[propext, Quot.sound]` |
+| `dyadic_bridge_shadow`, `bridgeVert_scale` | Iterative `powMod`-based bridge vertex $`b_j^{(c)} = 2^{-j} 3^{m - c + j} \bmod d`$ satisfies $`b_j^{(c+1)} = (2^{-1} b_{j-1}^{(c)}) \bmod d`$ for all $`1 \le j \le c + 1 \le m`$ and $`\gcd(d, 6) = 1`$ | `[propext, Quot.sound]` |
+| `odd_residue_pi_flip` | For odd $`d`$ and $`1 \le z < d`$, `halfMod d z` satisfies $`2 \cdot \mathrm{halfMod}(d, z) = z`$ (even $`z`$) or $`z + d`$ (odd $`z`$) and equals $`((d+1)/2 \cdot z) \bmod d`$ | `[propext, Quot.sound]` |
+| `conjugate_mirror_steps` | Involution $`z \mapsto d - z`$ preserves `halfMod` and `step1Mod` for $`d \equiv 1 \pmod{2}`$, $`3 \nmid d`$, $`1 \le z < d`$ | `[propext, Quot.sound]` |
+| `graded_gauge_laws` | Graded integer potential $`h(x, y) := m x - k y`$ satisfies $`(k, m)`$-periodicity, $`+m`$ on `step0`, and $`+(m - k)`$ on `step1` | `[propext, Quot.sound]` |
+| `cylinder_injectivity_radius` | For loose $`d = 2^k - 3^m`$ ($`3^m < 2^{k-1}`$): $`2^a 3^b \not\equiv 1 \pmod{d}`$ for $`0 < a + b \le m`$ and $`2^a \not\equiv 3^y \pmod{d}`$ for $`a < k, y \le m, (a, y) \neq (0, 0)`$ | `[propext, Quot.sound]` |
+| `witness_h009_d3367_multi`, `witness_h009_d45853_multi` | Kernel `decide` witnesses for $`(k, m, c_{\min}, c_k) = (12, 6, 3, 6)`$ ($`d = 3367`$, $`\lvert S_{\mathrm{multi}}\rvert = 50`$) and $`(16, 9, 3, 7)`$ ($`d = 45853`$, $`\lvert S_{\mathrm{multi}}\rvert = 86`$) checking disjointness, `0` `h`-breaks, bridge shadows, and $`B_k`$ closure | **None** (`[]`) |
+
 ---
 
 ## 3. Stage 4 Adversarial Critic Resolutions
@@ -155,7 +170,7 @@ An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two
 ## 4. Reproduction
 
 ```bash
-# Build all Lean modules cleanly (zero warnings/errors, 18 jobs)
+# Build all Lean modules cleanly (zero warnings/errors, 20 jobs)
 lake --dir formal build
 
 # Verify zero sorry, axiom, native_decide, or unsafe declarations in source code
@@ -164,7 +179,7 @@ rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
 # Inspect exact axiom footprints of every exported theorem
 lake --dir formal env lean --stdin <<'EOF'
 import CollatzLab
-open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008
+open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009
 #print axioms certificate_sieve_soundness
 #print axioms plateau_residue_set_invariant
 #print axioms deterministic_2adic_escape
@@ -199,5 +214,15 @@ open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008
 #print axioms raney_ballot_lower_bound
 #print axioms witness_h008_d3367_loose
 #print axioms witness_h008_d45853_loose
+#print axioms tent_sum_sq
+#print axioms tent_diff_sq_sum
+#print axioms tent_box_injective_and_nowrap
+#print axioms dyadic_bridge_shadow
+#print axioms odd_residue_pi_flip
+#print axioms conjugate_mirror_steps
+#print axioms graded_gauge_laws
+#print axioms cylinder_injectivity_radius
+#print axioms witness_h009_d3367_multi
+#print axioms witness_h009_d45853_multi
 EOF
 ```
