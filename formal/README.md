@@ -1,6 +1,6 @@
-# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005` & `H006`)
+# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006` & `H007`)
 
-**Status:** `ACTIVE` (`H003`, `H005` & `H006` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
+**Status:** `ACTIVE` (`H003`, `H005`, `H006` & `H007` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
 **Toolchain:** `leanprover/lean4:v4.36.0` (installed via `elan`, **pure `Init` only — zero Mathlib**, zero third-party packages)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`.
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview & Motivation
 
-This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, and **`H006` (Complex Cauchy Spectrum on $`V_0`$)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, and wavepacket non-wrapping bounds is checked directly by Lean's type theory kernel.
+This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, and **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, and split-word smooth-anchor cancellation is checked directly by Lean's type theory kernel.
 
 ### Directory Layout
 
@@ -16,20 +16,21 @@ This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of
 formal/
 ├── lean-toolchain               # leanprover/lean4:v4.36.0
 ├── lakefile.toml                # pure Lean 4 library target CollatzLab
-├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum
+├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance
 └── CollatzLab/
     ├── Basic.lean               # Terras map T, T_iter, U0/U1 inverses, ValidWord, coalescence
     ├── H003Soundness.lean       # Congruence invariance, cutoff/slope-1 lemmas, end-to-end sieve soundness
     ├── H003Plateau.lean         # aMaxPre, MinimalContractPre, CoveredByPre residue-set Plateau Theorem & decide witnesses
     ├── H005Spectral.lean        # H005 2-adic escape, telescoping contraction, binomial mode inequality & PF witnesses
-    └── H006Spectrum.lean        # H006 caWord bounds/injectivity, Theorem 2 phase sum, Theorem 3/4 cores & decide witnesses
+    ├── H006Spectrum.lean        # H006 caWord bounds/injectivity, Theorem 2 phase sum, Theorem 3/4 cores & decide witnesses
+    └── H007Resonance.lean       # H007 balLift/A_SS nilpotency core (Theorem 1), split-word anchor cancellation (Theorem 3) & witnesses
 ```
 
 ---
 
 ## 2. Verified Theorem Catalog (`#print axioms`)
 
-Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 14 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound`).
+Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 16 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Module 1 — `CollatzLab.Basic`
 
@@ -112,6 +113,19 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `witness_h006_fixed_points`, `witness_h006_fixed_point_1909`, `witness_h006_fixed_point_502829` | Kernel verification of unique fixed points on $`d \in \{83, 1909, 502829\}`$ | **None** (`witness_h006_fixed_points`: `[]`; uniqueness theorems: `[propext, Quot.sound]`) |
 | `witness_h006_phase_sum`, `witness_h006_collision_free_p83` | Kernel `decide` witnesses for `phaseSumAcc = caWord rev` and zero collisions across all 16 words (`j = 0..4`) at $`t = 4`$ mod $`83`$ | **None** (`[]`) |
 
+### Module 6 — `CollatzLab.H007Resonance`
+
+| Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
+| :--- | :--- | :--- |
+| `step0_odd_exits`, `step1_odd_exits` | For odd $`d`$, odd $`a \ge 3`$, and odd small $`0 < r < d/(a+2)`$, both $`r`$ and $`d - r`$ strictly exit $`S(1/(a+2))`$ under `step0` and `step1` ($`d < (a+2)\,\mathrm{balLift}(d, \cdot)`$) | `[propext, Quot.sound]` |
+| `step0_even_halves`, `step1_even_mul` | Even small residues $`r = 2q`$ halve under `step0` ($`2q \mapsto q`$, $`d-2q \mapsto d-q`$) and map to $`a q`$ (resp. $`d - a q`$) under `step1` | `[propext, Quot.sound]` |
+| `ass_step_v2_decr`, `ass_nilpotent_walk_exact`, `ass_nilpotent_walk_bound` | Theorem 1 $`A_{SS}`$ nilpotency core: every walk $`w`$ inside $`S(1/(a+2)) \setminus \{0\}`$ strictly decrements $`v_2(\mathrm{balLift}(d, z))`$ at every step, giving $`\lvert w \rvert \le v_2(\mathrm{balLift}(d, z_0))`$, $`\lvert w \rvert < t`$ for $`\mathrm{balLift}(d, z_0) < 2^t`$, and the sharp bound $`\lvert w \rvert \le \lfloor \log_2 \mathrm{balLift}(d, z_0) \rfloor`$ (excluding length $`L_{\max} = \lfloor \log_2 \mathrm{balLift}(d, z_0) \rfloor + 1`$, i.e. $`A_{SS}^{L_{\max}} = 0`$) | `[propext, Quot.sound]` |
+| `sharpness_cycle_a_plus_2` | Universal sharpness for all odd $`a \ge 3`$: at $`d = a + 2`$ ($`(a+2)\,\mathrm{balLift}(d, 1) = d`$), $`1 \to a+1 \to 1`$ is a `step1` 2-cycle of balanced lift $`1`$ | `[propext, Quot.sound]` |
+| `witness_h007_d5_cycle` | Kernel `decide` witness verifying $`d = 5, a = 3, \mathrm{inv2} = 3`$: $`1 \to 4 \to 1`$ with $`\mathrm{balLift}(5, 1) = \mathrm{balLift}(5, 4) = 1`$ | **None** (`[]`) |
+| `witness_h007_p19_cycle` | Kernel `decide` witness verifying the 3-cycle $`5 \to 17 \to 16 \to 5 \pmod{19}`$ under $`(10 \cdot 3 z) \bmod 19`$ with $`\mathrm{balLift}(19, z) \le 5`$ (sharpness above $`1/5`$) | **None** (`[]`) |
+| `caWord_append_general`, `smooth_anchor_split_mod` | Theorem 3 split-word identity $`C_a(v_1 \mathbin{+\!+} v_2) = a^{\lvert v_2 \rvert_1} C_a(v_1) + 2^{\lvert v_1 \rvert} C_a(v_2)`$ and modular cancellation of $`a^{\lvert v_1 \rvert_1}`$ under smooth anchors $`2^{\lvert v_1 \rvert + \lvert v_2 \rvert} \equiv a^{\lvert v_1 \rvert_1 + \lvert v_2 \rvert_1} \pmod{d}`$ | `caWord_append_general`: `[propext]`; `smooth_anchor_split_mod`: `[propext, Quot.sound]` |
+| `witness_h007_anchor_243_d6487` | Kernel `decide` witness checking $`2^{16} \equiv 3^{10} \pmod{6487}`$, $`243 \cdot 3^5 \equiv 2^{16} \pmod{6487}`$, and `smooth_anchor_split_mod` on an `8+8`-bit weight-`10` word | **None** (`[]`) |
+
 ---
 
 ## 3. Stage 4 Adversarial Critic Resolutions
@@ -130,7 +144,7 @@ An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two
 ## 4. Reproduction
 
 ```bash
-# Build all Lean modules cleanly (zero warnings/errors, 14 jobs)
+# Build all Lean modules cleanly (zero warnings/errors, 16 jobs)
 lake --dir formal build
 
 # Verify zero sorry, axiom, native_decide, or unsafe declarations in source code
@@ -139,7 +153,7 @@ rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
 # Inspect exact axiom footprints of every exported theorem
 lake --dir formal env lean --stdin <<'EOF'
 import CollatzLab
-open CollatzLab CollatzLab.H005 CollatzLab.H006
+open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007
 #print axioms certificate_sieve_soundness
 #print axioms plateau_residue_set_invariant
 #print axioms deterministic_2adic_escape
@@ -154,5 +168,18 @@ open CollatzLab CollatzLab.H005 CollatzLab.H006
 #print axioms step_preserves_gcd_and_coset
 #print axioms wavepacket_distinct_and_small
 #print axioms witness_h006_collision_free_p83
+#print axioms step0_odd_exits
+#print axioms step1_odd_exits
+#print axioms step0_even_halves
+#print axioms step1_even_mul
+#print axioms ass_step_v2_decr
+#print axioms ass_nilpotent_walk_exact
+#print axioms ass_nilpotent_walk_bound
+#print axioms sharpness_cycle_a_plus_2
+#print axioms witness_h007_d5_cycle
+#print axioms witness_h007_p19_cycle
+#print axioms caWord_append_general
+#print axioms smooth_anchor_split_mod
+#print axioms witness_h007_anchor_243_d6487
 EOF
 ```

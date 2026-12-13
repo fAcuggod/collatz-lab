@@ -1,0 +1,7 @@
+[package]
+name = "h007-resonance"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+collatz-core = { path = "../collatz-core" }

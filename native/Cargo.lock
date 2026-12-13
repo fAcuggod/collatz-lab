@@ -33,3 +33,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h007-resonance"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]

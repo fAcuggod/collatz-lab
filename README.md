@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival + H006 complex Cauchy spectrum, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum)
-├── research/                   # Hypothesis-driven research log (H001, H002, H003, H004, H005, H006, ...)
+├── formal/                     # Pure Lean 4 verification (H003 soundness & Plateau + H005 spectral survival + H006 spectrum + H007 resonance, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance)
+├── research/                   # Hypothesis-driven research log (H001–H007, H008 queued)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -55,7 +55,8 @@ collatz-lab/
 │   ├── H003_joint_modular_sieve/
 │   ├── H004_mitm_generalized_affine_cycles/
 │   ├── H005_spectral_modular_survival/
-│   └── H006_complex_cauchy_spectrum/
+│   ├── H006_complex_cauchy_spectrum/
+│   └── H007_resonance_mechanism_and_asymptotics/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -244,11 +245,31 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H006_complex_cauchy
 lake --dir formal build
 ```
 
+### [H007 — Resonance Mechanism, $`A_{SS}`$ Nilpotency & Causal Phase Ablations on $`D_3(k, m)`$](research/H007_resonance_mechanism_and_asymptotics/results.md) (`CLOSED`)
+
+* **What we proved (`PROVEN`, Track 1):** Decomposed $`W_{\mathrm{prim}}(d) = S(\delta) \oplus M(\delta)`$ and proved three exact structural theorems:
+  * **Theorem 1 — Sharp Nilpotency of $`A_{SS}`$ & Feshbach–Schur Return Identity:** For every odd $`a \ge 3`$ and $`\delta \le 1/(a+2)`$ ($`\delta \le 1/5`$ for $`a=3`$), $`A_{SS}`$ is strictly nilpotent ($`\rho(A_{SS}) = 0`$, exiting in $`\le \lfloor \log_2(d/(a+2)) \rfloor`$ steps across `39 / 39` moduli). The boundary $`1/(a+2)`$ is universally sharp (`d = a + 2` has a 2-cycle $`1 \leftrightarrow a + 1`$; confirmed at `d=5, delta=0.201` and `p=19, delta=0.27` with $`\rho(A_{SS}) = 0.630930`$). Thus all non-zero eigenvalues require $`S(\delta) \to M(\delta) \to S(\delta)`$ return loops satisfying $`K_\delta(\lambda) = A_{SS} + A_{SM}(\lambda I_M - A_{MM})^{-1} A_{MS}`$ (`D3(10,6)=295` verified to $`1.23 \times 10^{-14}`$).
+  * **Theorem 2 — Parseval–$`N_0`$–$`E_{\mathrm{coll}}`$, Möbius Multi-Cycle Trace & Fixed $n$ Schur Bottleneck:** Verified Parseval moments across `40` moduli (`max parseval_err1 = 7.081e-17`, `err2 = 7.684e-14`), exact Möbius traces (`d in {13, 295}` matched to `4.80e-11`), and the rigid large $k$ $`2^{-1/n}`$ fixed $n$ trace scaling ceiling.
+  * **Theorem 3 — Split-Word & Smooth-Anchor Cancellation:** Exact $`\mathbb{N}`$ word-splitting $`C_a(v_1 \,\|\, v_2) = a^{m_2} C_a(v_1) + 2^{k_1} C_a(v_2)`$ and modular first-half cancellation at $`z_0 \equiv 2^u a^{m_1} \pmod d`$.
+* **What was discovered & refuted (`SUPPORTED_EMPIRICALLY` / `REFUTED`, `H007-a` & `H007-b`):** Parallel SSE2 Rust sweeps + Bluestein FFT (`native/crates/h007-resonance`, `560.25s`, `1.60 GiB` peak RSS across `39` A / `40` B / `12` Schur records; cross-checked against Python dense eigvals `<= 4.61e-11`, `d=6487` sparse `<= 1.50e-3`, and `DP+DFT` `<= 4.99e-11`) isolate the exact mechanism:
+  * **Two-stage causal split (`k >= 18` means):** Adjacent prime controls sit at `0.7208`, and cutting $`S(1/5)`$ (`rho_mm`) collapses every modulus to `0.6140`. Scrambling **all** phases in $`S \oplus M`$ (`rho_rand_all = 0.7819`) or only $`S`$ (`rho_rand_s = 0.7804`) preserves `~70%` of the uplift (`+0.0611`) purely from the **$`2^k \equiv 3^m \pmod{d}`$ graph topology**; scrambling only $`M(1/5)`$ (`rho_rand_m = 0.8143`) preserves the full climb (`0.8086`; peaking at **`0.834074`** on `D3(24,15) = 2,428,309`), showing $`M(1/5)`$ acts as an incoherent phase bath while $`S(1/5)`$ small-phase coherence adds the remaining `~30%` (`+0.0266`).
+  * **Fixed $`\theta_3`$ vs. tuned $`\theta = m/k`$:** Fixed $`\theta_3`$ shows $`r(\rho_{\mathrm{full}}, \gamma \mid k) = +0.1713`$ (refuting $`\gamma`$-driven dispersion vs. $`r(\rho_{\mathrm{full}}, k) = +0.9067`$), whereas tuned $`\theta = m/k`$ systematically boosts loose branches ($`r(\rho_{\mathrm{tuned}}, \gamma \mid k) = +0.6495`$). Bluestein FFT shows `37 / 37` $`D_3`$/cofactor argmaxes hit unwrapped $`\{2,3\}`$-smooth anchors inside $`H_d`$ (`0 / 3` on controls), yet `M_k` decays exponentially (`0.438 exp(-0.0506 k)`).
+* **Pure Lean 4 & Verification Totals:** Added `formal/CollatzLab/H007Resonance.lean` (`Init`-only, zero `sorry`/`axiom`/`native_decide`/`unsafe`, `27` exported theorems with zero `Classical.choice`, `[]` on `witness_h007_d5_cycle`, `witness_h007_p19_cycle`, `witness_h007_anchor_243_d6487`; `16` jobs cleanly built). Full repository test totals stand at `107` Python unit tests across `8` suites (`44` core + `14` `H001` + `8` `H002` + `10` `H003` + `5` `H004` + `8` `H005` + `7` `H006` + `11` `H007`) and `37` Rust unit tests (`0` failures across `6` crates).
+* **Artifacts & Reproduction:** [HYPOTHESIS.md](research/H007_resonance_mechanism_and_asymptotics/HYPOTHESIS.md), [results.md](research/H007_resonance_mechanism_and_asymptotics/results.md), [native_results.json](research/H007_resonance_mechanism_and_asymptotics/native_results.json), [H007Resonance.lean](formal/CollatzLab/H007Resonance.lean), [formal/README.md](formal/README.md), [figure](research/H007_resonance_mechanism_and_asymptotics/figures/h007_resonance_mechanism.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml --release --quiet
+cargo run --manifest-path native/Cargo.toml --release --bin h007-resonance -- --threads 8 --json research/H007_resonance_mechanism_and_asymptotics/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H007_resonance_mechanism_and_asymptotics/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H007_resonance_mechanism_and_asymptotics/test_experiment.py -q
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H007+`):** Asymptotic behavior of Ballot–KL resonance along $`D_3(k, m) = 2^k - 3^m`$ (whether $`\sup_{(k,m)} \rho_{\mathrm{prim}}(D_3(k,m)) < 1`$ stays strictly sub-unitary or approaches $`1`$), and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
+* **Queued (`H008+`):** Weighted $`S(\delta) \oplus M(\delta)`$ Lyapunov norms vs. $`S \leftrightarrow M`$ graph-return quasimodes under phase-scrambled $`M(1/5)`$ along $`D_3(k, m)`$, and geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure.
 
 ## License
 
