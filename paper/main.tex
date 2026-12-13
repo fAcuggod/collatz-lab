@@ -74,6 +74,7 @@ Thus a uniform spectral bound $\sup_{d,\phi}\rho_{\mathrm{prim}}(A_{\theta,\phi}
 \caption{Five-stage obstruction ladder (\texttt{H005}--\texttt{H009}) summarizing proved barriers and open transitions.}
 \label{tab:ladder}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
 Stage & Mechanism / Family Tested & Proved Result (\texttt{[PROVEN]} + Lean~4) & Remaining Obstruction \\
@@ -84,7 +85,7 @@ Stage & Mechanism / Family Tested & Proved Result (\texttt{[PROVEN]} + Lean~4) &
 \texttt{H008} & Single-bridge $A_{BB}$ & $\rho(A_{BB})\to 1$; diagonal Lyapunov no-go & $k\le 27$ masked by $R_k$; $0.7859$ Griffiths \\
 \texttt{H009} & Multi-bridge $S_{\mathrm{multi}}$ + Artin & $O(1/\log d)$ tent no-go; $m_k+1$ radius & $45/67$ $d_k$ have $\ord_p(2)\le 12$ ($\eta \ge 1.96\times 10^{-9}$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Table~\ref{tab:ladder} summarizes the resulting five-stage deduction developed across modules \texttt{H005}--\texttt{H009}. Section~\ref{sec:h005} recalls the subexponential survival theorem and why phase-forgetting Markov majorants hit a logarithmic wall. Section~\ref{sec:h006_h007} establishes the sharp nilpotency of low-frequency Fourier walks and the causal split between random-graph topology and $2^k \equiv 3^m \pmod{d}$ phase alignment. Section~\ref{sec:h008} contains full proofs of our single-bridge ballot limit $\rho(A_{BB}) \to 1$, the universal refutation of diagonal weighted $\ell^p$ Lyapunov norms, and the exact annealed second-moment identity versus finite-volume Griffiths localization. Section~\ref{sec:h009} proves the universal $O(1/\log d)$ tent quasimode no-go, the canonical multi-bridge algebraic laws, and presents 128-bit Rust evidence up to $k = 100$ together with exact Chinese Remainder Theorem (CRT) Artin compression diagnostics. Section~\ref{sec:lean} details the pure \texttt{Init}-only Lean~4 verification scope and reproducibility benchmarks, and Section~\ref{sec:open} isolates the exact Bourgain--Konyagin / Artin obstruction separating our bounds from global complement cancellation.
@@ -102,6 +103,7 @@ Fix an odd multiplier $a \ge 3$ and a compact density window $[\theta_-, \theta_
 \caption{Explicit Theorem~\ref{thm:h005_survival} constants (\texttt{H005}) and infinite-horizon $Q^*$ barrier comparison.}
 \label{tab:h005_consts}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}cccccc@{}}
 \toprule
 $a$ & $[\theta_-, \theta_+]$ & $\pkill$ (LB) & $C$ & $k_0$ & $11$-modulus $Q_S^T=0$ checks ($\|(Q^*)^{T+1}\|_\infty$) \\
@@ -110,7 +112,7 @@ $3$ & $[4059/6500,\, 53/84]$ & $0.013532$ & $0.0364$ & $105{,}443$ & $0.827237\t
 $5$ & $[341/800,\, 28/65]$ & $0.002867$ & $0.0167$ & $649{,}972$ & $0.755111\text{--}0.994530 \le 0.997129$ ($d\in\{3,7,21\}$) \\
 $7$ & $[1287/3650,\, 31/87]$ & $0.000802$ & $0.0088$ & $2{,}718{,}259$ & $0.771181\text{--}0.990000 \le 0.999196$ ($d\in\{3,5,15\}$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Combine this asymptotic estimate with exact rational Perron--Frobenius (PF) envelope checks $Q^* h \le \lambda h$ over $[\theta_-,\theta_+]$ and finite dynamic programming below $k_0$: across $27$ concrete moduli spanning $a \in \{3,5,7\}$ up to $d = 1909$ ($k_0 = 354$), every minimal-upper, upper-convergent, and in-window pair outside finitely many explicit small-$k$ obstructions satisfies $N_0^{(a)}(k,m;d) > 0$ for all $k \ge 2$. Yet replacing complex phases by absolute values encounters an intrinsic obstruction matching the $O(\sqrt{k})$ exponent.
@@ -123,7 +125,7 @@ Figure~\ref{fig:h005} illustrates this divide: while Theorem~\ref{thm:h005_qstar
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/h005_spectral_survival.png}
+\includegraphics[width=0.92\linewidth]{figures/h005_spectral_survival.png}
 \caption{Phase-forgetting $Q^*$ decay barrier vs.\ complex Cauchy spectral gaps on $5 \le p \le 503$, exact PF cutoffs $k_0(d)$ across $27$ moduli up to $d=1909$, and verified survival regions (\texttt{H005}).}
 \label{fig:h005}
 \end{figure}
@@ -132,11 +134,11 @@ Figure~\ref{fig:h005} illustrates this divide: while Theorem~\ref{thm:h005_qstar
 
 On the true complex operator $A_{\theta,\phi}|_{V_0}$, Bourgain--Gamburd and Varj\'u-style spectral gaps~\cite{BourgainGamburd2008,BourgainVarju2012,LindenstraussVarju2016} do not apply directly because the multiplicative part $H_d = \langle 2, a \rangle$ is abelian and $e^{-i\phi}$ introduces non-normal twists; likewise Eberhard--Varj\'u~\cite{EberhardVarju2021} excludes sparse arithmetic moduli $2^k - a^m$ and $\phi \neq 0$, and Chung--Diaconis--Graham mixing~\cite{ChungDiaconisGraham1987,Hildebrand2008} slows on small-order moduli. Even without phase-forgetting majorants, elementary $L^2$-norm estimates hit a logarithmic wall.
 
-\begin{theorem}[Complex Cauchy Structural & $L^2$ Barrier Laws, \texttt{H006}]\label{thm:h006}
-Let $a \ge 3$ be odd, $\gcd(d, 2a) = 1$, and $\rHS(\theta, a) := \sqrt{(1-\theta)^2 + \theta^2}$ ($\rHS(\theta_3,3) = 0.7309481519$, $\rHS(\theta_5,5) = 0.7138707721$).
+\begin{theorem}[Complex Cauchy Structural and $L^2$ Barrier Laws, \texttt{H006}]\label{thm:h006}
+Let $a \ge 3$ be odd with $\gcd(d, 2a) = 1$, and define $\rHS(\theta, a) := \sqrt{(1-\theta)^2 + \theta^2}$, so $\rHS(\theta_3,3) = 0.7309481519$ and $\rHS(\theta_5,5) = 0.7138707721$.
 \begin{enumerate}[leftmargin=1.8em]
 \item \textbf{Universal $L^2$ Wavepacket Barrier:} For every $\varepsilon \in (0,1)$, localized consecutive-frequency wavepackets supported on $2^n a^R < d$ satisfy $\|(M_{\theta,\phi}|_{V_0})^n\|_2 \ge 1 - \varepsilon$ up to $n = c(\varepsilon)\log d$, giving per-step rate $\|(M_{\theta,\phi}|_{V_0})^n\|_2^{1/n} \ge 1 - O(1/\log d)$ for every odd modulus $d$ and twist $\phi$.
-\item \textbf{Word Identity & Hilbert--Schmidt Moments:} Forward transfer phase sums reproduce the reversed affine map $C_a(\mathrm{rev}(w))$, and for $t < \ord_p(a)$ without $2$-adic collisions ($a^t \le p$), $\|(A_{\theta,\phi}|_{V_0})^t\|_{\mathrm{HS}}^2$ is strictly $\phi$-independent.
+\item \textbf{Word Identity and Hilbert--Schmidt Moments:} Forward transfer phase sums reproduce the reversed affine map $C_a(\mathrm{rev}(w))$, and for $t < \ord_p(a)$ without $2$-adic collisions ($a^t \le p$), $\|(A_{\theta,\phi}|_{V_0})^t\|_{\mathrm{HS}}^2$ is strictly $\phi$-independent.
 \item \textbf{Invariant Stratification:} $W_{\mathrm{prim}}(d)$ decomposes invariantly along multiplicative cosets of $H_d = \langle 2, a \rangle \le (\Z/d\Z)^\times$.
 \end{enumerate}
 \end{theorem}
@@ -145,7 +147,7 @@ Testing $69$ moduli up to $d = 5{,}077{,}565$ in zero-dependency Rust (\texttt{h
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/h006_complex_cauchy_spectrum.png}
+\includegraphics[width=0.92\linewidth]{figures/h006_complex_cauchy_spectrum.png}
 \caption{Spectral radius bifurcation across $69$ hostile moduli: generic primes, Mersenne/small-order primes, and prime powers cluster near $\rHS = 0.730948$, whereas $D_3(k,m)$ climbs inside $H_d$ with low-frequency localization (\texttt{H006}).}
 \label{fig:h006}
 \end{figure}
@@ -155,7 +157,7 @@ To isolate the mechanism of this climb, partition $W_{\mathrm{prim}}(d) = S(\del
 A_{\theta,\phi}\big|_{W_{\mathrm{prim}}(d)} = \begin{pmatrix} A_{SS} & A_{SM} \\ A_{MS} & A_{MM} \end{pmatrix}.
 \]
 
-\begin{theorem}[Sharp $A_{SS}$ Nilpotency & Split-Word Smooth Cancellation, \texttt{H007}]\label{thm:h007}
+\begin{theorem}[Sharp $A_{SS}$ Nilpotency and Split-Word Smooth Cancellation, \texttt{H007}]\label{thm:h007}
 Let $a \ge 3$ be odd and $\gcd(d, 2a) = 1$.
 \begin{enumerate}[leftmargin=1.8em]
 \item Whenever $0 < \delta \le 1/(a+2)$, every odd balanced lift $r$ inside $S(\delta)\setminus\{0\}$ exits $S(\delta)$ in one step on both transitions, while every surviving even balanced lift $r = 2q$ maps to $q$ or $aq$ and strictly decrements $v_2(|r|)$. Hence every walk in $S(1/(a+2))$ has length $\le \lfloor\log_2(d/(a+2))\rfloor$, forcing $\rho(A_{SS}) = 0$. The threshold $1/(a+2)$ is universally sharp: for every odd $a \ge 3$, $d = a + 2$ admits the $2$-cycle $1 \leftrightarrow a + 1$ ($0.630930$ for $a=3, d=5, \delta=0.201$).
@@ -168,7 +170,7 @@ Two-stage causal ablations across $39$ records ($9$-seed scrambles on $d \le 5{,
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/h007_resonance_mechanism.png}
+\includegraphics[width=0.92\linewidth]{figures/h007_resonance_mechanism.png}
 \caption{Causal phase ablations showing $M(1/5)$ phase-bath invariance (\texttt{rand\_m} matching full climb), $\sim 70\%$ topological uplift (\texttt{rand\_all}), tuned $\theta = m/k$ $\gamma$-correlation, and Bluestein FFT smooth-anchor decay (\texttt{H007}).}
 \label{fig:h007}
 \end{figure}
@@ -192,7 +194,7 @@ For every $k \ge 12$:
 \item \textbf{Disjointness, Unique Odd Exit, and Zero Shortcuts:} Every $z \in B_0(k)$ satisfies $1 \le z \le z_* < d_k/(3k)$ (hence $B_0(k) \subset S(1/5) \cap H_{d_k}$), distinct $(t,w)$ inject into $W_{\mathrm{prim}}(d_k)$, and $v_* := 3^{m_k - c_k}$ ($t = k - c_k$, $w = m_k - c_k$) is the unique odd vertex of $B_0(k)$. Moreover, $b_1,\dots,b_{c_k-1}$ are pairwise distinct and disjoint from $B_0(k)$, $\mathrm{step}_1(b_{c_k-1}) = z_*$, and zero $0$-step edges from $\{v_*, b_1, \dots, b_{c_k-1}\}$ land in $B_k$ ($\mathrm{step}_0(v_*) = (d_k + v_*)/2 > d_k/2$ exits $S(1/5)$ and misses $B_k$).
 \item \textbf{Closed-Form Spectrum and Twist/Bath Invariance:} Whenever $\alpha(z) = \omega^{2^{-1} z \bmod d_k}$ on $B_0(k)\setminus\{v_*\}$ and $|\alpha(z)| = 1$ elsewhere, every simple directed cycle in $B_k$ traverses the bottleneck $v_* \to b_1 \to \dots \to b_{c_k-1} \to z_*$ and has length $k$ and weight $m_k$. Thus
 \begin{equation}\label{eq:abb_det}
-\det\!\big(\lambda I - A_{BB}(\alpha,\phi)\big) = \lambda^{|B_k| - k}\big(\lambda^k - \mu_k(\alpha,\phi)\big), \qquad |\mu_k(\alpha,\phi)| = \theta_3^{m_k}(1-\theta_3)^{k-m_k} \Bigg|\sum_{v \in \mathcal{B}_{k,c_k}} e^{i\Phi_{\mathrm{diam}}(v)}\Bigg|,
+\det\!\big(\lambda I - A_{BB}(\alpha,\phi)\big) = \lambda^{|B_k| - k}\big(\lambda^k - \mu_k(\alpha,\phi)\big), \quad |\mu_k(\alpha,\phi)| = \theta_3^{m_k}(1-\theta_3)^{k-m_k} \Bigg|\sum_{v \in \mathcal{B}_{k,c_k}} e^{i\Phi_{\mathrm{diam}}(v)}\Bigg|,
 \end{equation}
 where $\mathcal{B}_{k,c_k}$ is the set of valid ballot paths from $z_*$ to $v_*$ in $B_0(k)$. Hence $\rho(A_{BB}(\alpha,\phi)) = |\mu_k|^{1/k}$ is strictly invariant under all $\phi \in [0,2\pi)$ and all unit-modulus phase choices outside $B_0(k)\setminus\{v_*\}$ (including all \texttt{rand\_m} scrambles).
 \item \textbf{Raney Lower Bound and Convergence to $1$:} Setting $N = k - c_k$ and $M = m_k - c_k$, since $3^M < 2^N$, Raney's cyclic rotation lemma gives $|\mathcal{B}_{k,c_k}| \ge \frac{1}{N}\binom{N}{M}$. Every $1$-step inside $B_0(k)\setminus\{v_*\}$ adds phase $2\pi(z/2)/d_k \le \pi/(3k)$, so over $M < k$ steps $0 \le \Phi_{\mathrm{diam}}(v) < \pi/3$ and $\RePart(e^{i\Phi_{\mathrm{diam}}(v)}) > 1/2$. Therefore
@@ -209,7 +211,7 @@ For (1), since $t - w \le k - m_k$, we have $k - c_k - t \ge m_k - c_k - w \ge 0
 \begin{theorem}[Universal Diagonal Weighted $\ell^p$ Lyapunov No-Go, \texttt{H008}]\label{thm:h008_lyapunov}
 Fix $k \ge 12$, $d_k = 2^k - 3^{m_k}$, any $p \in [1,\infty]$, any positive diagonal weight vector $w : W_{\mathrm{prim}}(d_k) \to (0,\infty)$, any $\phi \in [0,2\pi)$, and any unit-modulus $\alpha$ agreeing with Collatz on $B_0(k)\setminus\{v_*\}$. Define the weighted $\ell^p$ operator norm $\|T\|_{p,w} := \|D_w T D_w^{-1}\|_{p \to p}$ where $(D_w x)_z = w_z x_z$. Then
 \begin{equation}\label{eq:lyap_nogo}
-\|A_{\theta_3,\phi}(\alpha)\|_{p,w} \ge \|P_{B_k} A_{\theta_3,\phi}(\alpha) P_{B_k}\|_{p,w} = \|A_{BB}(\alpha,\phi)\|_{p, w|_{B_k}} \ge \rho\!\big(A_{BB}(\alpha,\phi)\big) \ge 1 - O\!\left(\frac{\log k}{k}\right) \xrightarrow{k \to \infty} 1.
+\|A_{\theta_3,\phi}(\alpha)\|_{p,w} \ge \|P_{B_k} A_{\theta_3,\phi}(\alpha) P_{B_k}\|_{p,w} = \|A_{BB}(\alpha,\phi)\|_{p, w|_{B_k}} \ge \rho\!\big(A_{BB}(\alpha,\phi)\big) \ge 1 - O\!\left(\frac{\log k}{k}\right) \to 1.
 \end{equation}
 \end{theorem}
 
@@ -247,7 +249,7 @@ Table~\ref{tab:h008_abb} confirms~\eqref{eq:abb_raney} empirically in exact arit
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/h008_ballot_bridge_and_griffiths.png}
+\includegraphics[width=0.92\linewidth]{figures/h008_ballot_bridge_and_griffiths.png}
 \caption{Exact DP scaling of $\rho(A_{BB}) \to 1$ against Raney's bound ($k \le 200$), Feshbach--Schur $R_k$ dominance for $k \le 27$, and zero-Collatz synthetic $(k,-m)$-cylinder Griffiths localization (\texttt{H008}).}
 \label{fig:h008}
 \end{figure}
@@ -315,6 +317,7 @@ By Theorem~\ref{thm:h009_algebra}(5), local collars of radius $\le m_k$ are alge
 \caption{Crossover multi-bridge scaling ($k = 24..100$), matched boundary leaks, and row-$\ell^1$ random bath (\texttt{H009}).}
 \label{tab:h009_cross}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}ccccccccc@{}}
 \toprule
 $k$ & $|S_{\mathrm{multi}}|$ & $\rho_{\mathrm{true}}$ & $\rho_{\mathrm{randbr}}$ ($5$s) & $\rho_{\mathrm{cohbr}}$ & $r_{\mathrm{leak}}$ & $l_{\mathrm{leak}}$ & $\kappa_S$ & Row-$\ell^1$ Bath ($L=2$) \\
@@ -330,7 +333,7 @@ $72$ & $1{,}609$ & $0.930928$ & $0.938765$ & $0.975709$ & $0.2097$ & $0.0584$ & 
 $84$ & $2{,}197$ & $0.939135$ & $0.946923$ & $0.977748$ & $0.2102$ & $0.0570$ & $6.95$ & --- \\
 $100$ & $3{,}093$ & $\mathbf{0.944775}$ & $0.955852$ & $0.977780$ & $0.2024$ & $\mathbf{0.0387}$ & $8.33$ & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[t]
@@ -356,20 +359,21 @@ $100$ & $7$ & $3$ & $4.206 \times 10^{-9}$ & $0.713$ & $2.945 \times 10^{19}$ \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{figures/h009_multibridge_quasimode_artin.png}
+\includegraphics[width=0.92\linewidth]{figures/h009_multibridge_quasimode_artin.png}
 \caption{Multi-bridge crossover hierarchy and mirror removal ($k = 12..100$), bounded condition number $\kappa_S$ vs.\ Theorem~\ref{thm:h009_tent} universal tent residuals, and Artin coset compression $\eta$ across $67$ factored loose denominators (\texttt{H009}).}
 \label{fig:h009}
 \end{figure}
 
 \section{Machine-Checked Lean~4 Verification and Reproducibility}\label{sec:lean}
 
-Every discrete algebraic and combinatorial core across \texttt{H005}--\texttt{H009} is verified inside Lean~4 (\texttt{leanprover/lean4:v4.36.0}) using \emph{strictly} Lean's core \texttt{Init} library---zero Mathlib, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe} extensions (\texttt{lake --dir formal build}, $20$ jobs, $0$ warnings). Table~\ref{tab:lean_scope} documents the exact theorem mapping and kernel axiom footprints via \texttt{\#print axioms}. Notably, both \texttt{H008BallotBridge} and \texttt{H009MultiBridge} eliminate \texttt{Classical.choice} entirely, and all concrete kernel \texttt{decide} witnesses depend on zero axioms (\texttt{[]}).
+Every discrete algebraic and combinatorial core across \texttt{H005}--\texttt{H009} is verified inside Lean~4 (\texttt{v4.36.0}) using \emph{strictly} Lean's core \texttt{Init} library --- zero Mathlib, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe} extensions (\texttt{lake --dir formal build}, $20$ jobs, $0$ warnings). Table~\ref{tab:lean_scope} documents the exact theorem mapping and kernel axiom footprints via \texttt{\#print axioms}. Notably, both \texttt{H008BallotBridge} and \texttt{H009MultiBridge} eliminate \texttt{Classical.choice} entirely, and all concrete kernel \texttt{decide} witnesses depend on zero axioms (\texttt{[]}).
 
 \begin{table}[t]
 \centering
 \caption{Pure \texttt{Init}-only Lean~4 verification map (\texttt{formal/CollatzLab/}) and transparency boundary.}
 \label{tab:lean_scope}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
 Module & Paper Core Formalized & Representative Lean~4 Symbols & \texttt{\#print axioms} \\
@@ -381,7 +385,7 @@ Module & Paper Core Formalized & Representative Lean~4 Symbols & \texttt{\#print
 \texttt{H009MultiBridge} & Tent sums, shadow, mirror, gauge, radius & \texttt{tent\_sum\_sq}, \texttt{tent\_box\_injective\_and\_nowrap}, \texttt{cylinder\_injectivity\_radius} & \texttt{propext, Quot.sound} (no \texttt{Choice}) \\
 Witnesses & Concrete $k \in \{12,16\}$, PF, cycles & \texttt{witness\_h008\_d3367\_loose}, \texttt{witness\_h009\_d45853\_multi} & \texttt{[]} (zero axioms) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 In the interest of strict epistemological transparency, analytic steps residing over $\C$ or transcendental bounds---specifically the Cauchy integral representation~\eqref{eq:cauchy_trace}, the phase arc inequality $|e^{ix}-1| \le |x|$, Stirling's asymptotic factor $\binom{N}{M}(1-\theta)^{N-M}\theta^M = \Theta(k^{-1/2})$ in~\eqref{eq:abb_raney}, the continuous triangle inequality in~\eqref{eq:tent_res}, and the spectral-radius operator norm bound in~\eqref{eq:lyap_nogo}---are proved on paper in Sections~\ref{sec:h005}--\ref{sec:h009} and cross-checked in Python exact arithmetic, rather than formalized inside Lean.
