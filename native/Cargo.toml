@@ -10,4 +10,5 @@ members = [
     "crates/h008-ballot-bridge",
     "crates/h009-multibridge",
     "crates/h010-transfer",
+    "crates/h011-duality",
 ]

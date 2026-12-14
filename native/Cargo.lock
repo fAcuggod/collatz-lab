@@ -61,3 +61,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h011-duality"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]

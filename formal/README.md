@@ -1,6 +1,6 @@
-# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008`, `H009` & `H010`)
+# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008`, `H009`, `H010` & `H011`)
 
-**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008`, `H009` & `H010` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
+**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008`, `H009`, `H010` & `H011` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
 **Toolchain:** `leanprover/lean4:v4.36.0` (installed via `elan`, **pure `Init` only — zero Mathlib**, zero third-party packages)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`.
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview & Motivation
 
-This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)**, **`H009` (Multi-Bridge Closure, Universal Tent Quasimode No-Go & Graded Gauge Laws)**, and **`H010` (3-Adic Spine-Folded Syracuse Transfer, `r`-Step Nilpotency, $`L^2`$ Growth & Mod-9 Anti-Correlation)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without `0`-step shortcuts, Raney cyclic counting, universal tent quasimode norm/difference sums, dyadic bridge-shadow coupling, $`\pi`$ flip parity, mirror symmetry, graded $`\phi`$ gauge invariance, linear cylinder injectivity radius, spine odometer periodicity, finite cleared-denominator transfer nilpotency, cleared $`L^2`$ cross-term growth, and mod-`9` dead-shadow anti-correlation is checked directly by Lean's type theory kernel.
+This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)**, **`H009` (Multi-Bridge Closure, Universal Tent Quasimode No-Go & Graded Gauge Laws)**, and **`H010` (3-Adic Spine-Folded Syracuse Transfer, `r`-Step Nilpotency, $`L^2`$ Growth & Mod-9 Anti-Correlation)**, and **`H011` (Inverse-Word Split, Automatic Positivity, `2`/`3`-Adic Duality, `a = 1` Primitivity & Finite `H010` Bridge)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without `0`-step shortcuts, Raney cyclic counting, universal tent quasimode norm/difference sums, dyadic bridge-shadow coupling, $`\pi`$ flip parity, mirror symmetry, graded $`\phi`$ gauge invariance, linear cylinder injectivity radius, spine odometer periodicity, finite cleared-denominator transfer nilpotency, cleared $`L^2`$ cross-term growth, and mod-`9` dead-shadow anti-correlation is checked directly by Lean's type theory kernel.
 
 ### Directory Layout
 
@@ -16,7 +16,7 @@ This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of
 formal/
 ├── lean-toolchain               # leanprover/lean4:v4.36.0
 ├── lakefile.toml                # pure Lean 4 library target CollatzLab
-├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge, H010SpineTransfer
+├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge, H010SpineTransfer, H011InverseDuality
 └── CollatzLab/
     ├── Basic.lean               # Terras map T, T_iter, U0/U1 inverses, ValidWord, coalescence
     ├── H003Soundness.lean       # Congruence invariance, cutoff/slope-1 lemmas, end-to-end sieve soundness
@@ -26,14 +26,15 @@ formal/
     ├── H007Resonance.lean       # H007 balLift/A_SS nilpotency core (Theorem 1), split-word anchor cancellation (Theorem 3) & witnesses
     ├── H008BallotBridge.lean    # H008 loose denominator bounds, ballot diamond budget, bridge disjointness, Raney bound & witnesses
     ├── H009MultiBridge.lean     # H009 tent quasimode norm/diff sums, box injectivity, bridge shadow, pi-flip, mirror, gauge, radius & witnesses
-    └── H010SpineTransfer.lean   # H010 spine odometer, c0 inverse identities, K_r nilpotency, stationary laws, L^2 identity, mod-9 anti-correlation & witnesses
+    ├── H010SpineTransfer.lean   # H010 spine odometer, c0 inverse identities, K_r nilpotency, stationary laws, L^2 identity, mod-9 anti-correlation & witnesses
+    └── H011InverseDuality.lean # H011 inverse words, automatic positivity, 2/3-adic duality, a=1 primitivity, finite H010 bridge & witnesses
 ```
 
 ---
 
 ## 2. Verified Theorem Catalog (`#print axioms`)
 
-Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 22 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008`, `H009`, and `H010` entirely free of `Classical.choice`).
+Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 24 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008`, `H009`, `H010`, and `H011` entirely free of `Classical.choice`).
 
 ### Module 1 — `CollatzLab.Basic`
 
@@ -170,6 +171,19 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 
 ---
 
+### Module 10 — `CollatzLab.H011InverseDuality`
+
+| Theorem / Witness | Mathematical Content | Axioms Used |
+| :--- | :--- | :--- |
+| `invWordD_append`, `invWordD_snoc`, `invWordD_odd`, `forward_order_counterexample` | Inverse-word concatenation & `snoc` algebra, oddness for positive words (`IsPosWord`), and explicit `[1, 1, 10]` counterexample showing forward-order prefix failure vs. inverse-order success | `propext`, `Quot.sound` |
+| `prefix_mod_pow3`, `prefix_witness_pos_odd`, `invWordD_prefix_lt`, `prefix_odd_integrality`, `invState_syracuse_step`, `root_one_strict_lt` | Automatic prefix positivity & odd integrality ($`D_u < 2^{V_u}`$ cascades to every prefix $`t \le s`$), Syracuse step identity on intermediate states, and strict root-`1` inequality $`D_u + 3^s \le 2^{V_u}`$ | `propext`, `Quot.sound` |
+| `twoAdic_leaf_congruence`, `twoAdic_leaf_uniqueness`, `root_prefix_localization`, `leaf_suffix_localization_core`, `leaf_suffix_localization`, `leaf_suffix_disjoint_root_prefix`, `mitm_split_iff`, `frozen_top_digit` | `2`-adic leaf congruence & uniqueness $\bmod 2^{V+1}$, `3`-adic prefix localization, `2`-adic suffix localization on odd roots, disjoint window separation (`s >= r + K`), exact `MitM` split characterization, and frozen top base-`3` digit | `propext`, `Quot.sound` |
+| `primitivity_a1_head_ge4`, `primitivity_a1_invState_iff`, `primitivity_a1_iff`, `mod6_guard`, `padding_invariance_a1` | Characterization of primitive root-`1` stopping time (`u_1 >= 4` / odd-step states $> 1$), exact mod-`6` parity guard preventing trailing-`1` collapse, and prefix-padding invariance | `propext`, `Quot.sound` |
+| `K_r_iter_eq_foldedWordWeightK`, `foldedWordWeight_eq_K_r_iter` | Finite `H010` bridge proving `foldedWordWeight s a = H010.K_r_iter s s m a` for all `s >= 1`, `m`, and `a < 3^s` (zero `Classical.choice` across all `52` public theorems) | `propext`, `Quot.sound` |
+| `witness_h011_s1`, `witness_h011_s2`, `witness_h011_duality_and_primitivity` | Kernel `decide` witnesses for `s = 1, 2` folded-weight bridge, `2`/`3`-adic duality, and `a = 1` primitivity | **None** (`[]`) |
+
+---
+
 ## 3. Stage 4 Adversarial Critic Resolutions
 
 An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two structural gaps in the initial Lean pilot, both resolved before this checkpoint:
@@ -186,7 +200,7 @@ An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two
 ## 4. Reproduction
 
 ```bash
-# Build all Lean modules cleanly (zero warnings/errors, 22 jobs)
+# Build all Lean modules cleanly (zero warnings/errors, 24 jobs)
 lake --dir formal build
 
 # Verify zero sorry, axiom, native_decide, or unsafe declarations in source code
@@ -195,7 +209,7 @@ rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
 # Inspect exact axiom footprints of every exported theorem
 lake --dir formal env lean --stdin <<'EOF'
 import CollatzLab
-open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009 CollatzLab.H010
+open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009 CollatzLab.H010 CollatzLab.H011
 #print axioms certificate_sieve_soundness
 #print axioms plateau_residue_set_invariant
 #print axioms deterministic_2adic_escape
@@ -301,5 +315,10 @@ open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 
 #print axioms witness_h010_nilpotency_r2
 #print axioms witness_h010_l2_growth
 #print axioms witness_h010_mod9
+#print axioms prefix_odd_integrality
+#print axioms leaf_suffix_localization
+#print axioms primitivity_a1_iff
+#print axioms foldedWordWeight_eq_K_r_iter
+#print axioms witness_h011_duality_and_primitivity
 EOF
 ```

@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003, H005–H010, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h010)
-├── research/                   # Hypothesis-driven research log (H001–H010, H011 queued)
+├── formal/                     # Pure Lean 4 verification (H003, H005–H011, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h011)
+├── research/                   # Hypothesis-driven research log (H001–H011)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -59,7 +59,8 @@ collatz-lab/
 │   ├── H007_resonance_mechanism_and_asymptotics/
 │   ├── H008_ballot_bridge_lyapunov_nogo/
 │   ├── H009_multibridge_quasimode_nogo/
-│   └── H010_spine_folded_transfer/
+│   ├── H010_spine_folded_transfer/
+│   └── H011_inverse_word_duality/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -310,11 +311,25 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s rese
 lake --dir formal build
 ```
 
+### [H011 — Inverse-Word Duality, Multi-Scale `3`-Adic Collision Spectrum & `2`-Adic De Bruijn Coupling](research/H011_inverse_word_duality/results.md) (`CLOSED`)
+
+* **Track 1 — Inverse-Word Split, Automatic Positivity, `2`/`3`-Adic Duality, `a = 1` Primitivity & Finite `H010` Bridge (`[PROVEN]` + Lean 4):** Proved that inverse Syracuse words $`u = (u_1, \dots, u_s)`$ with $V = \sum u_i$ satisfy automatic prefix positivity ($`D_u < 2^V`$ implies $`D_{u_{\le t}} < 2^{V_t}`$ for all $0 \le t \le s$, unlike forward words) and exact dual localization: $a_u \bmod 3^r$ depends solely on the prefix `u.take r` while leaf residue $`m_u \equiv (2^V - D_u) 3^{-s} \pmod{2^{V+1}}`$ on odd roots $a_u$ depends mod $2^K$ solely on the shortest suffix of sum $\ge K - 1$, decoupling `2`-adic and `3`-adic windows whenever $r + K - 1 \le s$. Proved the `a = 1` primitivity characterization (`u_1 >= 4` / odd-step states $> 1$), the mod-`6` parity guard, and the exact finite `H010` bridge `foldedWordWeight s a = H010.K_r_iter s s m a`. Formalized in pure `Init`-only Lean 4 ([formal/CollatzLab/H011InverseDuality.lean](formal/CollatzLab/H011InverseDuality.lean), Module 10; `52` public theorems, `3` axiom-free `decide` witnesses, zero `Classical.choice` across all `85` `CollatzLab.H011.*` declarations, `24` build jobs).
+* **Track 2 — `3`-Adic Shell Spectrum (`s <= 14`), `2D` Decoupling (`s <= 30`) & MitM De Bruijn Scaling to `s = 60` (`h011-duality` + Python):** Zero-dependency Rust (`133.61 MiB` peak OS RSS, `2,628.7 ms` on `8` threads; `1e-12` / `1e-9` exact parity with Python) supports all three sub-hypotheses: `H011-a` shows low Fourier shells $r \in \{1, 2, 3\}$ converge monotonically toward `H010` $\Delta L_r$, high-shell `-1` singularity energy collapses to $2.62\%$ of `H010` $\Delta L_{13}$ at $s = 14$, upper shells stay `3.47x–5.31x` below shot noise, and prefix exhaustion sustains a `3.39x–4.59x` shell-`s` rebound; `H011-b` confirms buffered `2D` decoupling ($`\mathrm{TV}_{\mathrm{indep}} = \Theta(1/s)`$ with slopes in `[-1.196, -1.114]`, $C_{L^2}$ slopes in `[-2.106, -1.953]`, vs. `2.34x–15.38x` overlap jumps); `H011-c` reaches $s = 60$ via MitM, showing primitive root-`1` leaves achieve median $`\chi^2_{32} = 12.04`$ (`max = 17.80 < 30`) and mean $\mathrm{TV}_{32} = 0.0070$ (`s = 52..60`), beating padded (`33.05`), unconditioned (`80.68`), and `1M`-sample $D_u < 2^V$ barrier (`790.4`) nulls, while off-center $d = 2$ conditioning cuts $`\chi^2_{32}`$ by `63.5%–83.5%` and the `M = 256` unit ensemble stays near `1.0x` (`0.954x–1.109x`) against `a = 1` depletion (`0.0955x–0.1787x`) and `a = -1` blowup (`10.03x–74.40x`).
+* **Full Test Suite & Diagnostics:** `44` core Python tests + `6` `H011` oracle/parity tests + `7` `h011-duality` Rust tests passed (`0` clippy warnings with `--no-deps`), summarized in [research/H011_inverse_word_duality/results.md](research/H011_inverse_word_duality/results.md).
+
+```bash
+cargo test --manifest-path native/Cargo.toml -p h011-duality --release --quiet
+cargo run --manifest-path native/Cargo.toml --release -p h011-duality -- --mode all --threads 8 --out research/H011_inverse_word_duality/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H011_inverse_word_duality/experiment.py --verify-rust research/H011_inverse_word_duality/native_results.json --plot
+PYTHONPATH=src python3 -m unittest -q research/H011_inverse_word_duality/test_experiment.py
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H011` — Inverse Syracuse Tree Phase 2):** Inverse-word MitM root-collision spectrum ($`D_w \equiv 2^V \pmod{3^s}`$) and `2`-adic De Bruijn coupling across $`\mathbb{Z}/3^s\mathbb{Z} \times \mathbb{Z}/2^K\mathbb{Z}`$, attacking the joint `2/3`-adic interface left open after `H010` (plus Phase 4 Lean-certified additive/combinatorial problems).
+* Explore generalized `3n + c` and `5n + 1` maps via `native/crates/collatz-core`, testing whether the `H010`/`H011` inverse-word duality and modular survival structures distinguish systems with non-trivial positive cycles from `3n + 1`, alongside Phase 4 Lean-certified additive/combinatorial problems.
 
 ## License
 
