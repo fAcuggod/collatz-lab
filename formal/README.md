@@ -1,6 +1,6 @@
-# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008` & `H009`)
+# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008`, `H009` & `H010`)
 
-**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008` & `H009` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
+**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008`, `H009` & `H010` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
 **Toolchain:** `leanprover/lean4:v4.36.0` (installed via `elan`, **pure `Init` only — zero Mathlib**, zero third-party packages)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`.
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview & Motivation
 
-This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)**, and **`H009` (Multi-Bridge Closure, Universal Tent Quasimode No-Go & Graded Gauge Laws)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without $`0`$-step shortcuts, Raney cyclic counting, universal tent quasimode norm/difference sums, dyadic bridge-shadow coupling, $`\pi`$-flip parity, mirror symmetry, graded $`\phi`$-gauge invariance, and linear cylinder injectivity radius is checked directly by Lean's type theory kernel.
+This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of **Hypothesis `H003` (Joint Modular Sieving `mod 2^k * 3^r` with Algebraic Coalescence)**, **`H005` (Spectral Modular Survival)**, **`H006` (Complex Cauchy Spectrum on $`V_0`$)**, **`H007` (Two-Scale $`A_{SS}`$ Nilpotency & Smooth-Anchor Cancellation)**, **`H008` (Loose Ballot-Bridge Construction & Pure `Nat` Raney Lower Bound)**, **`H009` (Multi-Bridge Closure, Universal Tent Quasimode No-Go & Graded Gauge Laws)**, and **`H010` (3-Adic Spine-Folded Syracuse Transfer, `r`-Step Nilpotency, $`L^2`$ Growth & Mod-9 Anti-Correlation)** inside Lean's minimal kernel (`Init` only). Rather than relying solely on empirical assertions in Python or Rust, every soundness step connecting forward Terras iteration, backward inverse trees, congruence-class invariance, Perron–Frobenius contraction envelopes, Cauchy phase-sum identities, affine fixed-point uniqueness, wavepacket non-wrapping bounds, $`A_{SS}`$ nilpotency bounds, split-word smooth-anchor cancellation, loose ballot-diamond phase budgets, bridge disjointness without `0`-step shortcuts, Raney cyclic counting, universal tent quasimode norm/difference sums, dyadic bridge-shadow coupling, $`\pi`$ flip parity, mirror symmetry, graded $`\phi`$ gauge invariance, linear cylinder injectivity radius, spine odometer periodicity, finite cleared-denominator transfer nilpotency, cleared $`L^2`$ cross-term growth, and mod-`9` dead-shadow anti-correlation is checked directly by Lean's type theory kernel.
 
 ### Directory Layout
 
@@ -16,7 +16,7 @@ This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of
 formal/
 ├── lean-toolchain               # leanprover/lean4:v4.36.0
 ├── lakefile.toml                # pure Lean 4 library target CollatzLab
-├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge
+├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge, H010SpineTransfer
 └── CollatzLab/
     ├── Basic.lean               # Terras map T, T_iter, U0/U1 inverses, ValidWord, coalescence
     ├── H003Soundness.lean       # Congruence invariance, cutoff/slope-1 lemmas, end-to-end sieve soundness
@@ -25,20 +25,21 @@ formal/
     ├── H006Spectrum.lean        # H006 caWord bounds/injectivity, Theorem 2 phase sum, Theorem 3/4 cores & decide witnesses
     ├── H007Resonance.lean       # H007 balLift/A_SS nilpotency core (Theorem 1), split-word anchor cancellation (Theorem 3) & witnesses
     ├── H008BallotBridge.lean    # H008 loose denominator bounds, ballot diamond budget, bridge disjointness, Raney bound & witnesses
-    └── H009MultiBridge.lean     # H009 tent quasimode norm/diff sums, box injectivity, bridge shadow, pi-flip, mirror, gauge, radius & witnesses
+    ├── H009MultiBridge.lean     # H009 tent quasimode norm/diff sums, box injectivity, bridge shadow, pi-flip, mirror, gauge, radius & witnesses
+    └── H010SpineTransfer.lean   # H010 spine odometer, c0 inverse identities, K_r nilpotency, stationary laws, L^2 identity, mod-9 anti-correlation & witnesses
 ```
 
 ---
 
 ## 2. Verified Theorem Catalog (`#print axioms`)
 
-Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 20 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008` and `H009` entirely free of `Classical.choice`).
+Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 22 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008`, `H009`, and `H010` entirely free of `Classical.choice`).
 
 ### Module 1 — `CollatzLab.Basic`
 
 | Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
 | :--- | :--- | :--- |
-| `T`, `T_iter`, `T_pos`, `T_iter_pos` | Accelerated Terras map $`T(n)`$ preserving $`n \ge 1`$ under $`k`$-fold iteration | Kernel definition (`[propext]` for pos) |
+| `T`, `T_iter`, `T_pos`, `T_iter_pos` | Accelerated Terras map $`T(n)`$ preserving $`n \ge 1`$ under `k`-fold iteration | Kernel definition (`[propext]` for pos) |
 | `reachesOne_of_coalescence` | If $`T^j(n) = T^L(m)`$ and $m$ reaches $`1`$, then $n$ reaches $`1`$ (covering $`L \le s`$ and $`s < L`$ via $`\{1, 2\}`$) | Standard kernel |
 | `T_U0`, `T_U1`, `U1_pos_lt` | Inverse step correctness $`T(U_0(y)) = y`$, $`T(U_1(y)) = y`$, and $`1 \le U_1(y) < y`$ when $`y \equiv 2 \pmod{3}`$ | Standard kernel |
 | `T_iter_applyWord`, `applyWord_pos` | Applying any valid inverse word $w$ of length $L$ satisfies $`T^L(\mathrm{applyWord}(w, y)) = y`$ and positivity | Standard kernel |
@@ -74,7 +75,7 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `plateau_no_minimal_word` | When $`\mathrm{aMaxPre}(r) = \mathrm{aMaxPre}(r - 1)`$, zero minimal contracting words of weight $r$ exist | `[propext, Classical.choice, Quot.sound]` |
 | `active_drop_pins_a` | When $`\mathrm{aMaxPre}(r) = \mathrm{aMaxPre}(r - 1) + 1`$, any minimal word of weight $r$ pins $`a = \mathrm{aMaxPre}(r)`$ | `[propext, Classical.choice, Quot.sound]` |
 | `coveredByPre_contraction` | Every $`x \ge 1`$ satisfying `CoveredByPre r x` strictly contracts to $`1 \le n' < x`$ | `[propext, Classical.choice, Quot.sound]` |
-| `coveredByPre_mod_pow3` | `CoveredByPre r x` depends solely on $`x \bmod 3^r`$ (exact characterization of $`S_{\mathrm{pre}}(r)`$) | `[propext, Quot.sound]` |
+| `coveredByPre_mod_pow3` | `CoveredByPre r x` depends solely on $`x \bmod 3^r`$ (exact characterization of $`S_{\mathrm{pre}}(r)`$ set) | `[propext, Quot.sound]` |
 | `plateau_residue_set_invariant` | Whenever $`\mathrm{aMaxPre}(r) = \mathrm{aMaxPre}(r - 1)`$ ($`r \ge 2`$), $`\forall x,\ \mathrm{CoveredByPre}(r, x) \iff \mathrm{CoveredByPre}(r - 1, x)`$ | `[propext, Classical.choice, Quot.sound]` |
 
 ### Kernel-Checked Concrete Witnesses (`decide` only)
@@ -83,7 +84,7 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | :--- | :--- | :--- |
 | `witness_pre1_5` | `pre(1)` coalescence at $`n = 5`$: $`T(3) = 5`$ and $`3 < 5`$ | **None** (`[]`) |
 | `witness_pre2_13` | `pre(2)` coalescence at $`n = 13`$: $`T^3(11) = 13`$ and $`11 < 13`$ | **None** (`[]`) |
-| `witness_B6_15_79` | `B(6)` coalescence on $`15 \equiv 79 \pmod{64}`$ ($`3 \mid 15`$, $`T^6(15)=T(13)`$, $`T^6(79)=T(67)`$) | **None** (`[]`) |
+| `witness_B6_15_79` | `B(6)` coalescence on $`15 \equiv 79 \pmod{64}`$ (with $`3 \mid 15`$, $`T^6(15)=T(13)`$, $`T^6(79)=T(67)`$ verified) | **None** (`[]`) |
 | `witness_D44_dead_leaf_rescue` | `D(4, 4)` dead-leaf rescue: $`3 \mid 1275`$, $`1007 < 1275`$, and $`T^4(1275) = T^{10}(1007) = 2153`$ | **None** (`[]`) |
 | `witness_plateaus_up_to_20` | Exact verification of all 8 plateaus $`r \in \{3, 5, 8, 10, 13, 15, 17, 20\}`$ | **None** (`[]`) |
 | `witness_active_drops_up_to_20` | Exact verification of all 11 active drops $`r \in \{2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19\}`$ and $`\mathrm{aMaxPre}(19) = 11`$ | **None** (`[]`) |
@@ -109,8 +110,8 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `caWord_lt_pow` | Exponential upper bound $`C_a(u) < a^{\lvert u \rvert}`$ for all odd multipliers $`a \ge 3`$ and words $u$ | `[propext, Quot.sound]` |
 | `caWord_injective_fixed_weight` | Fixed-weight 2-adic injectivity of $`u \mapsto C_a(u)`$ in $`\mathbb{N}`$ (combined with `caWord_lt_pow`, forces zero collisions mod $p$ whenever $`a^t \le p`$) | `[propext, Quot.sound]` |
 | `phase_sum_eq_caWord_rev` | Exact natural-number identity tying the complex Fourier phase sum along forward word $w$ to $`C_a(\mathrm{rev}(w))`$ | `[propext, Quot.sound]` |
-| `affine_shift_fixed_point_unique`, `affine_fixed_point_unique` | Uniqueness of the fixed point $`(m x + b) \equiv x \pmod{d}`$ whenever $`\gcd(m - 1, d) = 1`$ (covering Theorem 3a $`m=a, b=1`$ and Theorem 3b $`m=a^{\lvert j-j'\rvert}`$ for $`t < \mathrm{ord}_p(a)`$) | `[propext, Quot.sound]` |
-| `gcd_mod_mul_coprime`, `step_preserves_gcd_and_coset` | Transition maps $`z \mapsto 2^{-1} z`$ and $`z \mapsto 2^{-1} a z`$ preserve both $`\gcd(z, d)`$ and multiplicative $`\langle 2, a \rangle`$-cosets | `[propext, Quot.sound]` |
+| `affine_shift_fixed_point_unique`, `affine_fixed_point_unique` | Uniqueness of the fixed point $`(m x + b) \equiv x \pmod{d}`$ whenever $`\gcd(m - 1, d) = 1`$ (covering Theorem 3a $`m=a, b=1`$ and Theorem 3b $`m=a^{\lvert j-j'\rvert}`$ for $`t < \mathrm{ord}_p(a)`$ strictly) | `[propext, Quot.sound]` |
+| `gcd_mod_mul_coprime`, `step_preserves_gcd_and_coset` | Transition maps $`z \mapsto 2^{-1} z`$ and $`z \mapsto 2^{-1} a z`$ preserve both $`\gcd(z, d)`$ and multiplicative $`\langle 2, a \rangle`$ cosets | `[propext, Quot.sound]` |
 | `wavepacket_distinct_and_small` | Non-wrapping arithmetic core of Theorem 1: $`2^n a^R < d`$ keeps wavepacket supports ordered in $`[1, d)`$ and all intermediate frequencies $`2^t a^{r+s}`$ ($`r+n \le R, t < n, s < n`$) below $`d/2`$ with phase budget $`< n (2^n a^R)`$ | `[propext, Quot.sound]` |
 | `witness_h006_fixed_points`, `witness_h006_fixed_point_1909`, `witness_h006_fixed_point_502829` | Kernel verification of unique fixed points on $`d \in \{83, 1909, 502829\}`$ | **None** (`witness_h006_fixed_points`: `[]`; uniqueness theorems: `[propext, Quot.sound]`) |
 | `witness_h006_phase_sum`, `witness_h006_collision_free_p83` | Kernel `decide` witnesses for `phaseSumAcc = caWord rev` and zero collisions across all 16 words (`j = 0..4`) at $`t = 4`$ mod $`83`$ | **None** (`[]`) |
@@ -119,7 +120,7 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 
 | Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
 | :--- | :--- | :--- |
-| `step0_odd_exits`, `step1_odd_exits` | For odd $`d`$, odd $`a \ge 3`$, and odd small $`0 < r < d/(a+2)`$, both $`r`$ and $`d - r`$ strictly exit $`S(1/(a+2))`$ under `step0` and `step1` ($`d < (a+2)\,\mathrm{balLift}(d, \cdot)`$) | `[propext, Quot.sound]` |
+| `step0_odd_exits`, `step1_odd_exits` | For odd $`d`$, odd $`a \ge 3`$, and odd small $`0 < r < d/(a+2)`$, both $`r`$ and $`d - r`$ strictly exit $`S(1/(a+2))`$ under `step0` and `step1` (since $`d < (a+2)\,\mathrm{balLift}(d, \cdot)`$ holds) | `[propext, Quot.sound]` |
 | `step0_even_halves`, `step1_even_mul` | Even small residues $`r = 2q`$ halve under `step0` ($`2q \mapsto q`$, $`d-2q \mapsto d-q`$) and map to $`a q`$ (resp. $`d - a q`$) under `step1` | `[propext, Quot.sound]` |
 | `ass_step_v2_decr`, `ass_nilpotent_walk_exact`, `ass_nilpotent_walk_bound` | Theorem 1 $`A_{SS}`$ nilpotency core: every walk $`w`$ inside $`S(1/(a+2)) \setminus \{0\}`$ strictly decrements $`v_2(\mathrm{balLift}(d, z))`$ at every step, giving $`\lvert w \rvert \le v_2(\mathrm{balLift}(d, z_0))`$, $`\lvert w \rvert < t`$ for $`\mathrm{balLift}(d, z_0) < 2^t`$, and the sharp bound $`\lvert w \rvert \le \lfloor \log_2 \mathrm{balLift}(d, z_0) \rfloor`$ (excluding length $`L_{\max} = \lfloor \log_2 \mathrm{balLift}(d, z_0) \rfloor + 1`$, i.e. $`A_{SS}^{L_{\max}} = 0`$) | `[propext, Quot.sound]` |
 | `sharpness_cycle_a_plus_2` | Universal sharpness for all odd $`a \ge 3`$: at $`d = a + 2`$ ($`(a+2)\,\mathrm{balLift}(d, 1) = d`$), $`1 \to a+1 \to 1`$ is a `step1` 2-cycle of balanced lift $`1`$ | `[propext, Quot.sound]` |
@@ -148,9 +149,24 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `dyadic_bridge_shadow`, `bridgeVert_scale` | Iterative `powMod`-based bridge vertex $`b_j^{(c)} = 2^{-j} 3^{m - c + j} \bmod d`$ satisfies $`b_j^{(c+1)} = (2^{-1} b_{j-1}^{(c)}) \bmod d`$ for all $`1 \le j \le c + 1 \le m`$ and $`\gcd(d, 6) = 1`$ | `[propext, Quot.sound]` |
 | `odd_residue_pi_flip` | For odd $`d`$ and $`1 \le z < d`$, `halfMod d z` satisfies $`2 \cdot \mathrm{halfMod}(d, z) = z`$ (even $`z`$) or $`z + d`$ (odd $`z`$) and equals $`((d+1)/2 \cdot z) \bmod d`$ | `[propext, Quot.sound]` |
 | `conjugate_mirror_steps` | Involution $`z \mapsto d - z`$ preserves `halfMod` and `step1Mod` for $`d \equiv 1 \pmod{2}`$, $`3 \nmid d`$, $`1 \le z < d`$ | `[propext, Quot.sound]` |
-| `graded_gauge_laws` | Graded integer potential $`h(x, y) := m x - k y`$ satisfies $`(k, m)`$-periodicity, $`+m`$ on `step0`, and $`+(m - k)`$ on `step1` | `[propext, Quot.sound]` |
+| `graded_gauge_laws` | Graded integer potential $`h(x, y) := m x - k y`$ satisfies `(k, m)` periodicity, `+m` on `step0`, and `+(m - k)` on `step1` | `[propext, Quot.sound]` |
 | `cylinder_injectivity_radius` | For loose $`d = 2^k - 3^m`$ ($`3^m < 2^{k-1}`$): $`2^a 3^b \not\equiv 1 \pmod{d}`$ for $`0 < a + b \le m`$ and $`2^a \not\equiv 3^y \pmod{d}`$ for $`a < k, y \le m, (a, y) \neq (0, 0)`$ | `[propext, Quot.sound]` |
 | `witness_h009_d3367_multi`, `witness_h009_d45853_multi` | Kernel `decide` witnesses for $`(k, m, c_{\min}, c_k) = (12, 6, 3, 6)`$ ($`d = 3367`$, $`\lvert S_{\mathrm{multi}}\rvert = 50`$) and $`(16, 9, 3, 7)`$ ($`d = 45853`$, $`\lvert S_{\mathrm{multi}}\rvert = 86`$) checking disjointness, `0` `h`-breaks, bridge shadows, and $`B_k`$ closure | **None** (`[]`) |
+
+### Module 9 — `CollatzLab.H010SpineTransfer`
+
+| Symbol | Mathematical Content (`[PROVEN]`) | Axioms (`#print axioms`) |
+| :--- | :--- | :--- |
+| `sigmaIter_zero`, `sigmaIter_succ`, `sigmaIter_add`, `sigmaIter_succ_inside`, `sigma_iter_conj`, `pow4_three_pow_mod`, `pow4_three_pow_mod_one`, `pow4_mod_pow3_eq_one_iff` | Spine odometer $`\sigma(x) = 4x + 1`$ iteration laws, conjugation $`3\sigma^k(x) + 1 = 4^k(3x + 1)`$, `3`-adic lifting $`4^{3^r} \equiv 1 + 3^{r+1} \pmod{3^{r+2}}`$, and exact order $`4^k \equiv 1 \pmod{3^{r+1}} \iff 3^r \mid k`$ | `[propext, Quot.sound]` |
+| `sigma_period_mod`, `sigma_exact_period_iff`, `sigma_orbit_injective`, `sigma_orbit_surjective` | Exact cycle period $`\sigma^k(x) \equiv x \pmod{3^r} \iff 3^r \mid k`$ and single full cycle on $`\mathbb{Z}/3^r\mathbb{Z}`$ | `[propext, Quot.sound]` |
+| `c0_affine`, `c0_mul2_eq`, `c0_mul4_eq_sigma`, `c0_mod_lift`, `c0_mul4_mod_eq_sigma`, `c0_mul2_mod_eq`, `c0_three_mul_add_one`, `pow4_mod_pow3_eq_sigmaIter`, `c0_pow4_mod_eq_sigmaIter`, `c0_minus_one_mod` | Syracuse inverse branch $`c_0(y)`$ affine laws, $`c_0(2y) = c_0(y)`$ for $`y \equiv 1 \pmod{3}`$, $`c_0(4y) = \sigma(c_0(y))`$, modular lifts mod $`3^r`$, spine orbit transport, and $`c_0(3^r - 1) \equiv 3^{r-1} - 1 \pmod{3^{r-1}}`$ | `[propext, Quot.sound]` |
+| `P_r_pos`, `P_r_ge_two`, `P_r_even`, `D_r_pos`, `pow2_P_r_mod`, `ord3_pow2`, `K_r_mod_prev`, `K_r_pos`, `K_r_row_sum`, `K_r_iter_mod`, `K_r_nilpotent`, `K_r_iter_row_sum`, `K_r_nilpotent_stationary`, `K_r_stationary_unique` | Finite cleared kernel $`K_r`$ (`P_r = 2 * 3^(r-1)`, `D_r = 2^(P_r) - 1`, multiplicative order `ord3_pow2`): row dependence on $`m \bmod 3^{r-1}`$, row sum $`D_r`$, `r`-step nilpotency $`K_r^r(m_1, y) = K_r^r(m_2, y)`$, stationarity, and uniqueness | `[propext, Quot.sound]` |
+| `w_dead_leaf`, `K_r_mul2_eq`, `w_mul2_eq`, `K_r_spine_step_mod2`, `w_spine_step_mod2`, `w_spine_step` | Kernel & stationary law consequences: $`w(3k) = 0`$, $`w(2y \bmod 3^r) = 2 w(y)`$ for $`y \equiv 1 \pmod 3`$, and $`4w(y) = p_r(c_0(y) \bmod 3^{r-1}) + w(4y \bmod 3^r)`$ | `[propext, Quot.sound]` |
+| `w_l2_coset_sum`, `w_l2_nat_identity`, `w_l2_full_nat_identity` | Exact cleared-denominator `Nat` $`L^2`$ energy growth law $`3\sum_{y<3^r} w(y)^2 = \sum_{m'<N} p_r(m')^2 + 2\sum_{k<N} p_r(c_0(4^k \bmod 3^r) \bmod N)\, w(4^{(k+1)\bmod N} \bmod 3^r)`$ | `[propext, Quot.sound]` |
+| `w_minus_one_eq`, `w_minus_one_lower_bound`, `w_pos_of_nonzero_mass`, `w_minus_one_strict` | Fixed-point singularity lower bound $`p_r(3^{r-1} - 1) \le 2w(3^r - 1)`$ (strict $`<`$ whenever $`\sum w > 0`$) | `[propext, Quot.sound]` |
+| `mod9_dead_leaf_iff`, `mod9_spine_children_cases`, `mod9_dead_shadow_anticorrelation`, `mod9_dead_shadow_c0_anticorrelation` | Depth-1 dead leaves $`\{5, 7\} \pmod 9`$ map $`(c_1(y), c_2(y)) \bmod 9`$ into $`\{(1,5), (4,8), (7,2)\}`$, forbidding simultaneous depth-2 dead shadows | `[propext, Quot.sound]` |
+| `checkStationaryBool_sound`, `w1_isStationary`, `w2_isStationary` | Decidable stationary checker soundness and machine-checked `IsStationary` proofs for `w_1` and `w_2` | `[propext, Quot.sound]` |
+| `witness_h010_r1`, `witness_h010_r2`, `witness_h010_nilpotency_r2`, `witness_h010_l2_growth`, `witness_h010_mod9` | Kernel `decide` witnesses for $`r = 1, 2`$ stationary vectors, `r = 2` nilpotency ($`K_2^2 = 63 w_2`$), $`L_2 - L_1 = 10/21`$ in `Nat`, and mod-9 anti-correlation | **None** (`[]`) |
 
 ---
 
@@ -170,7 +186,7 @@ An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two
 ## 4. Reproduction
 
 ```bash
-# Build all Lean modules cleanly (zero warnings/errors, 20 jobs)
+# Build all Lean modules cleanly (zero warnings/errors, 22 jobs)
 lake --dir formal build
 
 # Verify zero sorry, axiom, native_decide, or unsafe declarations in source code
@@ -179,7 +195,7 @@ rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
 # Inspect exact axiom footprints of every exported theorem
 lake --dir formal env lean --stdin <<'EOF'
 import CollatzLab
-open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009
+open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009 CollatzLab.H010
 #print axioms certificate_sieve_soundness
 #print axioms plateau_residue_set_invariant
 #print axioms deterministic_2adic_escape
@@ -224,5 +240,66 @@ open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 
 #print axioms cylinder_injectivity_radius
 #print axioms witness_h009_d3367_multi
 #print axioms witness_h009_d45853_multi
+#print axioms sigmaIter_zero
+#print axioms sigmaIter_succ
+#print axioms sigmaIter_add
+#print axioms sigmaIter_succ_inside
+#print axioms sigma_iter_conj
+#print axioms pow4_three_pow_mod
+#print axioms pow4_three_pow_mod_one
+#print axioms pow4_mod_pow3_eq_one_iff
+#print axioms sigma_period_mod
+#print axioms sigma_exact_period_iff
+#print axioms sigma_orbit_injective
+#print axioms sigma_orbit_surjective
+#print axioms c0_affine
+#print axioms c0_mul2_eq
+#print axioms c0_mul4_eq_sigma
+#print axioms c0_mod_lift
+#print axioms c0_mul4_mod_eq_sigma
+#print axioms c0_mul2_mod_eq
+#print axioms c0_three_mul_add_one
+#print axioms pow4_mod_pow3_eq_sigmaIter
+#print axioms c0_pow4_mod_eq_sigmaIter
+#print axioms c0_minus_one_mod
+#print axioms P_r_pos
+#print axioms P_r_ge_two
+#print axioms P_r_even
+#print axioms D_r_pos
+#print axioms pow2_P_r_mod
+#print axioms ord3_pow2
+#print axioms K_r_mod_prev
+#print axioms K_r_pos
+#print axioms K_r_row_sum
+#print axioms K_r_iter_mod
+#print axioms K_r_nilpotent
+#print axioms K_r_iter_row_sum
+#print axioms K_r_nilpotent_stationary
+#print axioms K_r_stationary_unique
+#print axioms w_dead_leaf
+#print axioms K_r_mul2_eq
+#print axioms w_mul2_eq
+#print axioms K_r_spine_step_mod2
+#print axioms w_spine_step_mod2
+#print axioms w_spine_step
+#print axioms w_l2_coset_sum
+#print axioms w_l2_nat_identity
+#print axioms w_l2_full_nat_identity
+#print axioms w_minus_one_eq
+#print axioms w_minus_one_lower_bound
+#print axioms w_pos_of_nonzero_mass
+#print axioms w_minus_one_strict
+#print axioms mod9_dead_leaf_iff
+#print axioms mod9_spine_children_cases
+#print axioms mod9_dead_shadow_anticorrelation
+#print axioms mod9_dead_shadow_c0_anticorrelation
+#print axioms checkStationaryBool_sound
+#print axioms w1_isStationary
+#print axioms w2_isStationary
+#print axioms witness_h010_r1
+#print axioms witness_h010_r2
+#print axioms witness_h010_nilpotency_r2
+#print axioms witness_h010_l2_growth
+#print axioms witness_h010_mod9
 EOF
 ```

@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003, H005, H006, H007, H008 & H009, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002-cycles, h003-sieve, h004-mitm, h006-spectrum, h007-resonance, h008-ballot-bridge, h009-multibridge)
-├── research/                   # Hypothesis-driven research log (H001–H009, H010 pivot queued)
+├── formal/                     # Pure Lean 4 verification (H003, H005–H010, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h010)
+├── research/                   # Hypothesis-driven research log (H001–H010, H011 queued)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -58,7 +58,8 @@ collatz-lab/
 │   ├── H006_complex_cauchy_spectrum/
 │   ├── H007_resonance_mechanism_and_asymptotics/
 │   ├── H008_ballot_bridge_lyapunov_nogo/
-│   └── H009_multibridge_quasimode_nogo/
+│   ├── H009_multibridge_quasimode_nogo/
+│   └── H010_spine_folded_transfer/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -295,11 +296,25 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H009_multibridge_qu
 lake --dir formal build
 ```
 
+### [H010 — 3-Adic Spine-Folded Syracuse Transfer Law, Critical $L^2$ Energy Growth & Nilpotent Inverse Subtrees](research/H010_spine_folded_transfer/results.md) (`CLOSED`)
+
+* **Track 1 — Spine-Folded Cyclic Law, `r`-Step Nilpotency, $L^2$ Growth & Mod-`9` Shield (`[PROVEN]` + Lean 4):** Proved that the inverse Syracuse spine $\sigma(x) = 4x + 1$ acts as a single `3^r`-cycle mod $3^r$, collapsing the $3^r \times 3^r$ transfer equation to a strictly contracting $O(3^{r-1})$ backward cyclic recurrence using `1/3` memory (`h_r[q] = pi_r(3q + 1)`). Proved exact `r`-step nilpotency ($`\mu_0 T_r^k = \pi_r`$ for all $k \ge r$), the exact positive quadratic energy increment $`L_r - L_{r-1} > 0`$ (`L_1 = 5/3`, `L_2 = 15/7`, `Delta L_2 = 10/21`), exponential $L^p$ blowup above $`p_c = \log 3 / \log(3/2) \approx 2.709511`$ via the fixed point $3^r - 1$, and mod-`9` dead-shadow anti-correlation for $`y \equiv 5, 7 \pmod 9`$. Formalized in pure `Init`-only Lean 4 ([formal/CollatzLab/H010SpineTransfer.lean](formal/CollatzLab/H010SpineTransfer.lean), Module 9; `61` public theorems, `5` axiom-free `decide` witnesses, zero `Classical.choice`, `22` build jobs).
+* **Track 2 — Scaling to `r = 18` & Nilpotent Horizon `[X, 3X)` to `X = 2^32` (`h010-transfer` + Python):** Zero-dependency Rust (`1.283 GiB` peak RAM, `113.47 s` total on `8` threads; `Decimal(50)` parity `< 8.88e-16` on `r = 1..10`) supports all three sub-hypotheses: `H010-a` confirms sub-exponential lower-tail protection ($`\alpha_{\mathrm{eff}}(18) = 0.162241`$, power fit $`r^{-0.814}`$ beats exponential `2.62x` RMSE, sliding slope ratio `0.4428`); `H010-b` confirms linear-order $L^2$ drift ($`L_{18} = 9.629001`$, shrinking concavity $`\Delta^2 L_{18} = +4.133 \times 10^{-4}`$) paired with decaying $`r \cdot \Delta D_{\mathrm{KL}}(18) = 0.142868`$ trits (`L log L`-compatible); `H010-c` confirms deterministic `[X, 3X)` inverse subtrees at $k = r$ reach $`\Delta_1(4,4) = 6.932 \times 10^{-7}`$, $`\Delta_1(6,6) = 3.483 \times 10^{-5}`$, $`\Delta_1(8,8) = 7.279 \times 10^{-4}`$, and $`\Delta_1(10,10) = 7.749 \times 10^{-3}`$ at $X = 2^{32}$.
+* **Full Test Suite & Diagnostics:** `44` core Python tests + `5` `H010` oracle/parity tests + `4` `h010-transfer` Rust tests passed (`0` clippy warnings with `--no-deps`), summarized in [research/H010_spine_folded_transfer/results.md](research/H010_spine_folded_transfer/results.md) and [h010_spine_folded_transfer.png](research/H010_spine_folded_transfer/figures/h010_spine_folded_transfer.png).
+
+```bash
+cargo test --manifest-path native/Cargo.toml -p h010-transfer --release --quiet
+cargo run --manifest-path native/Cargo.toml --release -p h010-transfer -- --out research/H010_spine_folded_transfer/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H010_spine_folded_transfer/experiment.py
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 -m unittest discover -s research/H010_spine_folded_transfer -q
+lake --dir formal build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* **Queued (`H010+` Orthogonal Pivot):** Geometry of the inverse Syracuse tree ($`m \mapsto 4m + 1`$), dead-leaf multiples of `3`, and branching/reachability structure (plus Phase 4 Lean-certified additive/combinatorial problems), pivoting away from Bourgain–Konyagin / Artin-limited modular spectral transfer after completing the `H005–H009` sequence.
+* **Queued (`H011` — Inverse Syracuse Tree Phase 2):** Inverse-word MitM root-collision spectrum ($`D_w \equiv 2^V \pmod{3^s}`$) and `2`-adic De Bruijn coupling across $`\mathbb{Z}/3^s\mathbb{Z} \times \mathbb{Z}/2^K\mathbb{Z}`$, attacking the joint `2/3`-adic interface left open after `H010` (plus Phase 4 Lean-certified additive/combinatorial problems).
 
 ## License
 

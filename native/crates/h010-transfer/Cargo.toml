@@ -1,0 +1,7 @@
+[package]
+name = "h010-transfer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+collatz-core = { path = "../collatz-core" }

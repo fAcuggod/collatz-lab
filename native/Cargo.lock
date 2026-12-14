@@ -54,3 +54,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h010-transfer"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]
