@@ -23,5 +23,6 @@ Always route specialized research work through `.agents/plugins/collatz-research
 ## 3. Governance & Documentation Standards
 
 - **Strict `[GATE PI]` boundaries:** Never edit `README.md`, `research/INDEX.md`, or `src/collatz_lab/`, and never run `git commit` or `git push` without explicit PI approval.
+- **PI Communication Mode:** At `[GATE PI]` checkpoints, skip rhetorical comprehension questions; instead, provide a direct, grounded explanation of new mathematical concepts from first-principles Collatz intuition and state clearly what each result implies.
 - **On-demand protocol:** Read `research/WORKFLOW.md` when initiating or closing an `H<NNN>` investigation (full dual-track stages, `<= 8` threads / `<= 4 GiB` Rust caps, claim tags, MathJax rules).
 - **Hygiene:** Keep all repository files 100% English and GitHub MathJax-safe (`` $`...`$ `` for complex inline math); keep `repo-map.md` and `diario-de-aprendizaje.md` strictly in the out-of-repo artifact directory.
