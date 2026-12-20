@@ -1,6 +1,6 @@
-# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005`, `H006`, `H007`, `H008`, `H009`, `H010` & `H011`)
+# Collatz Lab — Pure Lean 4 Formal Verification (`H003`, `H005–H012`)
 
-**Status:** `ACTIVE` (`H003`, `H005`, `H006`, `H007`, `H008`, `H009`, `H010` & `H011` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
+**Status:** `ACTIVE` (`H003`, `H005–H012` algebraic cores verified; pure Lean 4 under [Workflow v2](../research/WORKFLOW.md))
 **Toolchain:** `leanprover/lean4:v4.36.0` (installed via `elan`, **pure `Init` only — zero Mathlib**, zero third-party packages)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`.
 
@@ -16,7 +16,7 @@ This standalone Lean 4 package (`formal/`) machine-checks the algebraic cores of
 formal/
 ├── lean-toolchain               # leanprover/lean4:v4.36.0
 ├── lakefile.toml                # pure Lean 4 library target CollatzLab
-├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge, H010SpineTransfer, H011InverseDuality
+├── CollatzLab.lean              # umbrella module exporting Basic, H003Soundness, H003Plateau, H005Spectral, H006Spectrum, H007Resonance, H008BallotBridge, H009MultiBridge, H010SpineTransfer, H011InverseDuality, H012GeneralizedAffine
 └── CollatzLab/
     ├── Basic.lean               # Terras map T, T_iter, U0/U1 inverses, ValidWord, coalescence
     ├── H003Soundness.lean       # Congruence invariance, cutoff/slope-1 lemmas, end-to-end sieve soundness
@@ -27,14 +27,15 @@ formal/
     ├── H008BallotBridge.lean    # H008 loose denominator bounds, ballot diamond budget, bridge disjointness, Raney bound & witnesses
     ├── H009MultiBridge.lean     # H009 tent quasimode norm/diff sums, box injectivity, bridge shadow, pi-flip, mirror, gauge, radius & witnesses
     ├── H010SpineTransfer.lean   # H010 spine odometer, c0 inverse identities, K_r nilpotency, stationary laws, L^2 identity, mod-9 anti-correlation & witnesses
-    └── H011InverseDuality.lean # H011 inverse words, automatic positivity, 2/3-adic duality, a=1 primitivity, finite H010 bridge & witnesses
+    ├── H011InverseDuality.lean  # H011 inverse words, automatic positivity, 2/3-adic duality, a=1 primitivity, finite H010 bridge & witnesses
+    └── H012GeneralizedAffine.lean # H012 generalized (q,c) spine odometer, c-conjugacy, q/3 L^2 identity, sharp c<=q-2 positivity, cycle sign-dichotomy & mod 9/25/49 witnesses
 ```
 
 ---
 
 ## 2. Verified Theorem Catalog (`#print axioms`)
 
-Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`lake --dir formal build`, 24 jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008`, `H009`, `H010`, and `H011` entirely free of `Classical.choice`).
+Every theorem below compiles cleanly with **zero warnings** and **zero errors** (`cd formal && lake build`, `26` jobs). Running `#print axioms` confirms that concrete kernel witnesses use **no axioms at all**, while general universally quantified theorems depend strictly on Lean's built-in constructive/classical kernel foundations (`propext`, `Classical.choice`, `Quot.sound` — with `H008`, `H009`, `H010`, `H011`, and `H012` entirely free of `Classical.choice`).
 
 ### Module 1 — `CollatzLab.Basic`
 
@@ -182,6 +183,18 @@ Every theorem below compiles cleanly with **zero warnings** and **zero errors** 
 | `K_r_iter_eq_foldedWordWeightK`, `foldedWordWeight_eq_K_r_iter` | Finite `H010` bridge proving `foldedWordWeight s a = H010.K_r_iter s s m a` for all `s >= 1`, `m`, and `a < 3^s` (zero `Classical.choice` across all `52` public theorems) | `propext`, `Quot.sound` |
 | `witness_h011_s1`, `witness_h011_s2`, `witness_h011_duality_and_primitivity` | Kernel `decide` witnesses for `s = 1, 2` folded-weight bridge, `2`/`3`-adic duality, and `a = 1` primitivity | **None** (`[]`) |
 
+### Module 11 — `CollatzLab.H012GeneralizedAffine`
+
+`66` public theorems (`121` total theorems across `163` declarations, `2,984` lines, `0` `Classical.choice`, `8` zero-axiom `[]` public theorems):
+
+| Theorem / Witness | Mathematical Content | Axioms Used |
+| :--- | :--- | :--- |
+| `sigmaQ_iter_conj`, `pow_lift_order`, `ord_q_pow2`, `sigmaQ_exact_period_iff`, `sigmaQ_orbit_injective`, `sigmaQ_orbit_surjective` | Generalized `(q, c)` spine odometer conjugacy, LTE lifting under $e_q = 1$, exact order $q^{r-1} \bmod q^r$, and single-orbit periodicity | `propext`, `Quot.sound` |
+| `phi_c_fin_bijective`, `K_r_gen_conj`, `K_r_gen_conj_neg_one`, `neg_one_int_congr_iff`, `isStationaryGen_conj`, `conj_preserves_sum_pow`, `K_r_gen_eq_H010` | Constructive Bézout `c`-conjugacy bijection $\phi_c(y) = cy \bmod q^r$, non-truncating `3n - 1` encoding, stationarity and `L^2` preservation, and specialization matching `H010` | `propext`, `Quot.sound` |
+| `K_r_gen_row_sum`, `K_r_gen_nilpotent`, `K_r_gen_stationary_unique`, `w_dead_leaf`, `w_doubling`, `w_spine_step_d`, `w_l2_coset_nat_identity`, `four_pow_lt_q_pow`, `q_gt_3_supercritical_l2_step`, `w_m_star_lower_bound`, `w_m_star_spine_bound` | Generalized `r`-step nilpotency, doubling symmetry, cleared-denominator `Nat` `L^2` identity (`q = 3` critical vs. `q >= 5` supercritical, non-strict `<=` form covering `w = 0`), and `v = 1` fixed point $m_{\ast}$ lower bounds | `propext`, `Quot.sound` |
+| `invWordDGen_append`, `invWordDGen_odd`, `root_prefix_localization_gen`, `leaf_suffix_localization_gen`, `frozen_top_digit_gen`, `positivity_of_c_le_q_sub_2`, `positivity_of_c_neg_one`, `neg_counterexample_of_c_ge_q_add_2`, `cycle_sign_pos_pos`, `cycle_sign_opp`, `cycle_sign_neg_neg` | Generalized inverse-word duality, sharp inductive positivity for `1 <= c <= q - 2` (plus single-step `c = -1`), universal odd-root counterexample `y_1 = -1` for odd `c >= q + 2`, and cycle sign-dichotomy (taking `(2^W - q^L) n_min = c C_val` as premise) | `propext`, `Quot.sound` |
+| `witness_h012_mod9`, `witness_h012_mod25`, `witness_h012_mod49` | Zero-axiom kernel `decide` witnesses for unified mod `9` (`0/2`), mod `25` (`d1_d1 = [11, 22]`, `2/4`), and mod `49` (`D0 = [0, 3, 5, 6]`, `6/12` `c1 in D0`, `b2_b2 = [9, 11, 18, 29, 36]`, `triple = [9, 11, 18, 29]`) | **None** (`[]`) |
+
 ---
 
 ## 3. Stage 4 Adversarial Critic Resolutions
@@ -200,8 +213,8 @@ An adversarial `pro` critic (`6b7bf267-53f5-49cd-8458-f6dc03819a4a`) flagged two
 ## 4. Reproduction
 
 ```bash
-# Build all Lean modules cleanly (zero warnings/errors, 24 jobs)
-lake --dir formal build
+# Build all Lean modules cleanly (zero warnings/errors, 26 jobs)
+cd formal && lake build
 
 # Verify zero sorry, axiom, native_decide, or unsafe declarations in source code
 rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
@@ -209,7 +222,7 @@ rg -n "\b(sorry|axiom|native_decide|unsafe|implemented_by)\b" formal/CollatzLab/
 # Inspect exact axiom footprints of every exported theorem
 lake --dir formal env lean --stdin <<'EOF'
 import CollatzLab
-open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009 CollatzLab.H010 CollatzLab.H011
+open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 CollatzLab.H009 CollatzLab.H010 CollatzLab.H011 CollatzLab.H012
 #print axioms certificate_sieve_soundness
 #print axioms plateau_residue_set_invariant
 #print axioms deterministic_2adic_escape
@@ -320,5 +333,14 @@ open CollatzLab CollatzLab.H005 CollatzLab.H006 CollatzLab.H007 CollatzLab.H008 
 #print axioms primitivity_a1_iff
 #print axioms foldedWordWeight_eq_K_r_iter
 #print axioms witness_h011_duality_and_primitivity
+#print axioms sigmaQ_iter_conj
+#print axioms K_r_gen_conj
+#print axioms K_r_gen_nilpotent
+#print axioms w_l2_coset_nat_identity
+#print axioms positivity_of_c_le_q_sub_2
+#print axioms neg_counterexample_of_c_ge_q_add_2
+#print axioms witness_h012_mod9
+#print axioms witness_h012_mod25
+#print axioms witness_h012_mod49
 EOF
 ```

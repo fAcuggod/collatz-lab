@@ -8,3 +8,4 @@ import CollatzLab.H008BallotBridge
 import CollatzLab.H009MultiBridge
 import CollatzLab.H010SpineTransfer
 import CollatzLab.H011InverseDuality
+import CollatzLab.H012GeneralizedAffine

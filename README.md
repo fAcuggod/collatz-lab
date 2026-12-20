@@ -44,9 +44,9 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003, H005–H011, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h011)
-├── research/                   # Hypothesis-driven research log (H001–H011)
+├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h012)
+├── research/                   # Hypothesis-driven research log (H001–H012)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -60,7 +60,8 @@ collatz-lab/
 │   ├── H008_ballot_bridge_lyapunov_nogo/
 │   ├── H009_multibridge_quasimode_nogo/
 │   ├── H010_spine_folded_transfer/
-│   └── H011_inverse_word_duality/
+│   ├── H011_inverse_word_duality/
+│   └── H012_comparative_affine_dynamics/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -325,11 +326,25 @@ PYTHONPATH=src python3 -m unittest -q research/H011_inverse_word_duality/test_ex
 lake --dir formal build
 ```
 
+### [H012 — Comparative Generalized Affine Families (`3n + c`, `5n + 1`, `7n + 1`)](research/H012_comparative_affine_dynamics/results.md) (`CLOSED`)
+
+* **Track 1 — `c`-Conjugacy No-Go, Single-Coset Transfer, `q/3` $L^2$ Criticality, Sharp `c <= q - 2` Positivity & Cycle Sign-Dichotomy (`[PROVEN]` + Lean 4):** Proved that $\phi_c(y) = cy \bmod q^r$ conjugates $T_r^{(q, 1)}$ identically to $T_r^{(q, c)}$ (so no unconditioned global `q`-adic measure or `2D` coupling separates `3n + 1` from `3n - 1`, `3n + 5`, or `3n + 7`), collapsed the transfer solver via doubling symmetry to a single coset (`1/q` memory), derived the universal `q/3` $L^2$ factor (`q = 3` uniquely critical vs. exponential blowup for $q \ge 5$), explicit $m_{\ast}(q, c) = c/(2 - q)$ singularity ($p_c(q) < 2 \iff q > 4$), strict per-step base $q$ KL floor $`\Delta D_{\mathrm{KL}, q}(r) > 1 - 2/\log_2 q > 0`$ forcing $`\pi_\infty^{(q)} \not\ll \mu_q`$, and the sharp automatic positivity boundary $c \le q - 2$ (with odd-root counterexample $y_1 = -1$ for every odd $c \ge q + 2$). Formalized in pure `Init`-only Lean 4 ([formal/CollatzLab/H012GeneralizedAffine.lean](formal/CollatzLab/H012GeneralizedAffine.lean), Module 11; `66` public / `121` total theorems, `2,984` lines, `0` `Classical.choice`, `8` zero-axiom `decide` theorems incl. mod `9`, `25`, `49`, `26` build jobs).
+* **Track 2 — `q`-Phase Transition, Universal `2D` Decoupling & Honest `H012-c(4)` Refutation (`h012-affine` + Python):** Zero-dependency Rust (`89.115 s`, `1,316.48 MiB` peak OS RSS on `8` threads; `10/10` exact parity checks vs. Python) supports `H012-a` (`q = 5, r = 12`: `L_r/L_{r-1} = 1.66696`, `ΔD_{KL,5} = 0.15665 > 0.13865`; `q = 7, r = 10`: `2.33338`, `0.29018 > 0.28759`, vs. `q = 3, r = 18`: `1.05157`, `0.00794`) and `H012-b` (`10/10` `2D` blocks match `O(1/s)` / `O(1/s^2)` with `9.69x–32.14x` overlap jumps; matched-slope shells pass cutoff `0.0049` / `0.0093` and rebound `12.973x` / `4.202x`). In `H012-c`, sub-criteria `(1), (2), (3), (5)` pass (`conj = 6.48e-14`, `c > 0` bounded vs. `3n - 1` climbing, `95.6%–100%` / `62.2%–68.7%` leakage vs. `0%`, supercritical `5n + 1` / `7n + 1` positive cycles `<= 3.12x` vs. `m_*` `294.46x` / `60.56x`), while **sub-criterion `(4)` is honestly `REFUTED`** at large `N_prim` (`s = 39..48`: primitive $`\chi^2_{32}`$ hits `200.10`, `170.22`, and `61.69` on `3n + 5 a = 19, 23` and `3n - 1 a = 5`), revealing an intrinsic monotonic downward $v_2(3m + c)$ tail depletion (`0.803x`, `0.640x`, `0.536x` at `v >= 5`) of **opposite sign** to cycle padding (`1.059x`, `1.560x`).
+* **Full Test Suite & Diagnostics:** `71` Rust unit tests across `10` crates (`5/5` in `h012-affine`, `0` clippy warnings) + `7/7` `H012` Python oracle/parity tests, summarized in [research/H012_comparative_affine_dynamics/results.md](research/H012_comparative_affine_dynamics/results.md).
+
+```bash
+cargo test --manifest-path native/Cargo.toml -p h012-affine -q
+cargo run --manifest-path native/Cargo.toml --release -p h012-affine -- --mode all --threads 8 --json-out /tmp/h012_rust.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H012_comparative_affine_dynamics/experiment.py --verify-rust /tmp/h012_rust.json --plot
+PYTHONPATH=src python3 -m unittest discover -s research/H012_comparative_affine_dynamics -p "test_*.py" -q
+cd formal && lake build
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
 * Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* Explore generalized `3n + c` and `5n + 1` maps via `native/crates/collatz-core`, testing whether the `H010`/`H011` inverse-word duality and modular survival structures distinguish systems with non-trivial positive cycles from `3n + 1`, alongside Phase 4 Lean-certified additive/combinatorial problems.
+* With `H012` closing the local `q`-adic $\times$ `2`-adic transfer line (`H010–H012`), pivot either toward global Archimedean orbit bounds for `3n + 1` or Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
 
