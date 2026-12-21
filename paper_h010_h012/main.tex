@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\prim}{\mathrm{prim}}
+
+\title{\textbf{Inverse Syracuse Transfer Laws, $2$-Adic/$3$-Adic Duality, and\\
+Generalized Affine Dynamics: A Machine-Checked Investigation of\\
+$3n+1$, $3n+c$, $5n+1$, and $7n+1$}}
+
+\author{Facundo Antelo\thanks{Code, Rust benchmarks, and Lean~4 formalizations available at \url{https://github.com/fAcuggod/collatz-lab} (commit \texttt{2100297}).} \\
+\small Department of Computer Science, Universidad de Buenos Aires (UBA)}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Building on our companion modular spectral obstruction study~\cite{Antelo2026H005H009} (\texttt{H005}--\texttt{H009}), this paper investigates the complementary \emph{inverse Syracuse tree} across three modules (\texttt{H010}--\texttt{H012}) combining pure \texttt{Init}-only Lean~4 proofs ($179$ public theorems, zero Mathlib, zero \texttt{Classical.choice}), exact rational/Python oracles, and zero-dependency native Rust scaling. First (\texttt{H010}), we derive a spine-folded $O(3^{r-1})$ transfer operator $T_r = K_r / D_r$ on $\Z/3^r\Z$ that is strictly $r$-step nilpotent ($T_r^r = \mathbf{1}\pi_r^{\mathsf{T}}$), establish an exact $L^2$ cross-term identity and mod-$9$ dead-shadow anti-correlation, and scale to $r = 18$ ($L_{18} = 9.629001$, $\alpha_{\mathrm{eff}}(18) = 0.162241$, power-law dominance $r^{-0.814}$ beating exponential by $2.62\times$ RMSE) and deterministic $[X, 3X)$ subtrees up to $X = 2^{32}$ ($\Delta_1(4,4) = 6.932 \times 10^{-7}$). Second (\texttt{H011}), we prove inverse-word duality: $a_u \bmod 3^r$ reads only the root prefix while leaf residue $m_u \bmod 2^K$ reads only the leaf suffix. On disjoint slices ($r + K - 1 \le s$, $s \le 30$), $2$-adic and $3$-adic coordinates decouple as $\TV_{\mathrm{indep}} = \Theta(1/s)$ (slopes $[-1.196, -1.114]$) with sharp overlap jumps ($2.34\times$--$15.38\times$). In Fourier shells ($V = 2s$, $s \le 14$), the $-1$ singularity collapses to $2.62\%$ of \texttt{H010} $\Delta L_{13}$ while constant-terminal-term exhaustion drives a $3.390\times$ top-shell rebound. Third (\texttt{H012}), we generalize to $qn + c$ ($q \in \{3,5,7\}$, $c \in \{-1, 1, 5, 7\}$). Constructive B\'ezout $c$-conjugacy proves no unconditioned $\pi_r$ or $(s,V)$ coupling invariant can distinguish $3n+1$ from $3n-1$, $3n+5$, or $3n+7$. Instead, true separators are: (i) $q$-adic $L^2$ criticality ($L_r/L_{r-1} \to q/3$, strict base-$q$ KL floor $1 - 2/\log_2 q > 0$ for $q \ge 5$, mod-$q^2$ dead-shadow collapse at $q=5,7$); (ii) placement relative to the fixed point $m_* = c/(2-q)$ and sign-crossing leakage for $c \ge q+2$; and (iii) an honest refutation of primitive De Bruijn uniformity (\texttt{H012-c(4)}) at high $N_{\prim}$ for non-trivial cycles ($3n+5, a=19,23$; $3n-1, a=5$), caused by monotonic $v_2(3m+c) \ge 5$ tail depletion ($0.536\times$--$0.803\times$ vs.\ $\mathrm{Geom}(1/2)$, noise-adjusted $(\chi^2_{32}-15)/N_{\prim}$ $73.3\times$--$496.1\times$ larger than $3n+1$). A targeted $O(1)$-memory $3n+1$ ($a=1$) control through $s = 63$ ($N_{\prim} = 316{,}428$, pooled $1{,}234{,}128$) decisively rules out Hypothesis~A (strong universality), while strictly reporting \texttt{INCONCLUSIVE} against Hypothesis~B due to a mild emerging $m \equiv 21 \pmod{32}$ drift at $s = 63$ ($0.9731\times$, $z = -3.91$, $\chi^2_{32} = 37.16$; full $16$-bin $C(63,126)$ null rejected at $\chi^2 = 152.12$).
+\end{abstract}
+
+\section{Introduction and Context}\label{sec:intro}
+
+No claim of solving the $3n+1$ conjecture or ruling out large positive Collatz cycles is made in this paper. Earlier work in this project~\cite{Antelo2026H005H009} mapped four obstructions to proving uniform spectral contraction for modular transfer operators modulo cycle denominators $D_a(k,m) = 2^k - a^m$~\cite{BohmSontacchi1978,Lagarias1990}, culminating in an Artin coset-compression barrier across factored loose denominators. That motivates pivoting from global modular Fourier operators to the complementary \emph{inverse Syracuse tree}~\cite{Tao2019,SimonsDeWeger2005,Hercher2023}, where divisibility conditions unfold cleanly in the $3$-adic and $2$-adic topologies.
+
+For an odd multiplier $q \ge 3$ and odd offset $c \in \Z$ with $\gcd(q, c) = 1$, consider the accelerated Syracuse map $T_{q,c}(m) = (qm + c)/2^{v_2(qm+c)}$ on integers coprime to $2$ (and typically $q$). Every $s$-step inverse trajectory from a root $a$ to a leaf $m$ is indexed by an integer exponent word $u = (u_1, \dots, u_s) \in \Z_{\ge 1}^s$ of total $2$-adic weight $V = \sum_{i=1}^s u_i$. Three questions organize modules \texttt{H010}--\texttt{H012}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{3-adic stationary law (\texttt{H010}):} How does the exact invariant measure $\pi_r$ on $\Z/3^r\Z$ behave in its lower tail, $L^2$ energy, and KL divergence, and how accurately do finite deterministic $[X, 3X)$ subtrees match $\pi_r$ at the exact nilpotent horizon?
+    \item \textbf{2-adic/3-adic inverse-word duality (\texttt{H011}):} Inside fixed $(s, V)$ slices, where do $3$-adic root congruences and $2$-adic leaf congruences decouple, how does the $3$-adic Fourier shell spectrum cut off the $-1$ singularity, and do primitive root-$1$ leaves appear uniform modulo $32$?
+    \item \textbf{Generalized affine comparative dynamics (\texttt{H012}):} Which structural properties genuinely distinguish classical $3n+1$ from $3n-1$, $3n+5$, $3n+7$, $5n+1$, and $7n+1$, and is primitive mod-$32$ tail depletion universal across all maps or tied to non-trivial cycles?
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Summary of the \texttt{H010}--\texttt{H012} investigation ladder, Lean~4 formalizations, and final verdicts.}
+\label{tab:overview}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Module & Focus & Track 1 (\texttt{[PROVEN]} + Lean~4) & Track 2 (\texttt{[EMPIRICAL]}) Verdict \\
+\midrule
+\texttt{H010} & $3$-adic spine-folded transfer & $61$ public thms ($r$-nilpotency, $L^2$, mod $9$) & \texttt{a,b,c SUPPORTED} ($r \le 18$, $X \le 2^{32}$) \\
+\texttt{H011} & Inverse-word duality & $52$ public thms (duality, MitM, \texttt{H010} bridge) & \texttt{a,b,c SUPPORTED} ($s \le 14, 30, 60$) \\
+\texttt{H012} & $qn+c$ comparative dynamics & $66$ public thms ($\phi_c$, $q/3$, $c \le q-2$, mod $9,25,49$) & \texttt{a,b SUPPORTED}; \texttt{c(4) REFUTED} \\
+\texttt{H012} \S2.5 & High-$N_{\prim}$ $3n+1$ ($a=1$) control & Exact Rust/Python parity ($s \le 32$, \texttt{H011} match) & \texttt{INCONCLUSIVE} (Hyp.\ A ruled out, $s \le 63$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:overview} summarizes our methodology and verdicts. Throughout, we strictly separate machine-checked theorems (\texttt{[PROVEN]}), empirical measurements (\texttt{[EMPIRICAL]}), and unresolved questions (\texttt{[OPEN]}). Notably, this paper records both an honest refutation (\texttt{H012-c(4)}) and a strict-boundary \texttt{INCONCLUSIVE} control (\texttt{H012} Section~2.5 addendum) rather than weakening criteria post hoc.
+
+\section{Spine-Folded $3$-Adic Transfer Law (\texttt{H010})}\label{sec:h010}
+
+In the classical $3n+1$ map, the inverse branch map $c_0(y) = (2y - 1)/3$ induces a cyclic odometer structure on $\Z/3^r\Z$ governed by the exact multiplicative order $\ord_{3^r}(4) = 3^{r-1}$. Exploiting this symmetry folds the transfer operator into an $O(3^{r-1})$ spine-folded kernel $K_r$ with denominator $D_r = 4^{3^{r-1}} - 1$.
+
+\begin{theorem}[Spine-Folded Nilpotency, $L^2$ Identity, and Mod-$9$ Shield, \texttt{H010}]\label{thm:h010_core}
+For every $r \ge 1$, the normalized spine-folded kernel $T_r = K_r / D_r$ on $\Z/3^r\Z$ satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item \emph{Exact $r$-step nilpotency:} Row sums equal $1$, step $r-1$ fails to collapse for $r \ge 2$, and for every initial distribution $\mu_0$, $\mu_0 T_r^r = \pi_r$ identically, with unique stationary measure $\pi_r$.
+    \item \emph{Exact cleared-denominator $L^2$ identity and $-1$ bound:} With $L_r := 3^r \sum_y \pi_r(y)^2$, we have exact rational values $L_1 = 5/3$, $L_2 = 15/7$, $\Delta L_2 = 10/21$, and the strict lower bound $\pi_r(3^r - 1) > \frac{4}{3} 2^{-r}$ for all $r \ge 2$ (equality $2/3$ at $r = 1$).
+    \item \emph{Mod-$9$ dead-shadow anti-correlation:} For every $y \in [0, 80]$ with $y \equiv 5, 7 \pmod{9}$, the pair $(c_1(y) \bmod 9, c_2(y) \bmod 9)$ lies strictly in $\{(1,5), (4,8), (7,2)\}$, excluding immediate dead-leaf collisions.
+\end{enumerate}
+\end{theorem}
+
+The discrete integer versions of Theorem~\ref{thm:h010_core} are formalized across $61$ public theorems ($5$ axiom-free \texttt{decide} witnesses and $56$ general theorems using only \texttt{[propext, Quot.sound]}, zero \texttt{Classical.choice}) in \texttt{formal/CollatzLab/H010SpineTransfer.lean}. Projective cross-level stationarity for $r \ge 2$ is verified in exact Python \texttt{Fraction} arithmetic ($r = 1..6$) and \texttt{Decimal(50)} parity against Rust \texttt{f64} with Neumaier--Kahan summation (max density relative error $1.688 \times 10^{-16}$, max $L_r$ error $8.882 \times 10^{-16}$ for $r = 1..10$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/h010_spine_folded_transfer.png}
+\caption{Spine-folded $3$-adic transfer diagnostics (\texttt{H010}, $r = 1..18$): sub-exponential lower-tail protection $\alpha_{\mathrm{eff}}(r)$, linear-order $L^2$ drift $\Delta L_r$ and shrinking KL increments $r \cdot \Delta \KL(r)$, and deterministic $[X, 3X)$ subtree convergence at nilpotent horizon $k = r$ up to $X = 2^{32}$.}
+\label{fig:h010}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Selected \texttt{H010} spine-folded transfer scaling ($r = 1..18$, Rust peak $1.283\text{ GiB}$, $33.18\text{ s}$) and deterministic $[X, 3X)$ inverse subtree convergence at $X = 2^{32}$ ($80.30\text{ s}$).}
+\label{tab:h010}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$r$ & $m_r = \min_{3 \nmid y} 3^r\pi_r(y)$ & $\alpha_{\mathrm{eff}}(r)$ & $L_r$ & $\Delta L_r$ & $\KL(\pi_r \parallel U_r)$ & $r \cdot \Delta \KL(r)$ \\
+\midrule
+$1$ & $1.000000$ & $0.000000$ & $1.666667$ & $0.666667$ & $0.420620$ & $0.420620$ \\
+$2$ & $0.285714$ & $0.570157$ & $2.142857$ & $0.476190$ & $0.573824$ & $0.306409$ \\
+$4$ & $0.144916$ & $0.439555$ & $3.068646$ & $0.464214$ & $0.750016$ & $0.296995$ \\
+$8$ & $0.075067$ & $0.294619$ & $4.931742$ & $0.465921$ & $0.918165$ & $0.244074$ \\
+$12$ & $0.052915$ & $0.222938$ & $6.802899$ & $0.468941$ & $1.002010$ & $0.200098$ \\
+$16$ & $0.042929$ & $0.179102$ & $8.684948$ & $0.471352$ & $1.050755$ & $0.160364$ \\
+$18$ & $0.040424$ & $\mathbf{0.162241}$ & $\mathbf{9.629001}$ & $0.472233$ & $\mathbf{1.067599}$ & $\mathbf{0.142868}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:h010} and Table~\ref{tab:h010} summarize the empirical \texttt{H010} results:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \textbf{Sub-exponential lower tail (\texttt{H010-a}, \texttt{SUPPORTED}):} $\alpha_{\mathrm{eff}}(r)$ decreases monotonically from $0.570157$ ($r=2$) to $0.162241$ ($r=18$). Over $r = 4..18$, a power-law fit $r^{-0.81389}$ ($\mathrm{RMSE} = 0.04093$) beats exponential decay $3^{-0.07386 r}$ ($\mathrm{RMSE} = 0.10727$) by $2.6205\times$, while the sliding slope decelerates from $0.09226$ to $0.04085$ (ratio $0.4428 < 0.70$).
+    \item \textbf{Critical $L^2$ drift vs.\ $L \log L$ regularity (\texttt{H010-b}, \texttt{SUPPORTED}):} Increments $\Delta L_r$ stay inside $[0.461575, 0.472233]$ for $r = 3..18$, with concavity $\Delta^2 L_r$ peaking at $r = 11$ ($+7.812 \times 10^{-4}$) and falling to $+4.133 \times 10^{-4}$ at $r = 18$. Simultaneously, $r \cdot \Delta \KL(r)$ decays monotonically from $0.296995$ ($r=4$) to $0.142868$ ($r=18$; conditional unit-sector KL $\KL^{\times}(18) = 0.698529$ trits), consistent with finite $\KL$ / $L \log L$ regularity of $\pi_\infty$ on $\Z_3$ even as $L_r \to \infty$. The $r$-th root of the unnormalized $L^3$ moment decreases smoothly ($3.00000 \to 1.48387$) toward the exact $-1$ lower bound $9/8 = 1.125$.
+    \item \textbf{Nilpotent-horizon $[X, 3X)$ subtrees (\texttt{H010-c}, \texttt{SUPPORTED}):} At $k = r$ (where Markov mixing error vanishes identically), deterministic inverse subtrees converge cleanly to $\pi_r$ by $X = 2^{32}$: $\Delta_1(4,4) = 6.932 \times 10^{-7}$, $\Delta_1(6,6) = 3.483 \times 10^{-5}$, $\Delta_1(8,8) = 7.279 \times 10^{-4}$, and $\Delta_1(10,10) = 7.749 \times 10^{-3}$, with absorption $\alpha_{\mathrm{abs}}(2^{32}, 10) = 1.677 \times 10^{-5}$.
+\end{itemize}
+
+\section{Inverse-Word Duality and Finite-Length Decoupling (\texttt{H011})}\label{sec:h011}
+
+To connect the infinite-horizon measure $\pi_r$ to finite-length Syracuse trajectories, \texttt{H011} studies positive inverse words $u = (u_1, \dots, u_s) \in \Z_{\ge 1}^s$ of fixed sum $V = \sum u_i$ via the denominator map $D_u = \mathrm{invWordD}(u)$.
+
+\begin{theorem}[Inverse-Word Duality and Finite \texttt{H010} Bridge, \texttt{H011}]\label{thm:h011_core}
+For any positive exponent word $u = (u_1, \dots, u_s)$ of sum $V$ and odd root $a_u$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item \emph{Concatenation and oddness:} $\mathrm{invWordD}$ satisfies exact concatenation laws and is strictly odd whenever all $u_i \ge 1$.
+    \item \emph{Disjoint localization:} The root residue $a_u \bmod 3^r$ depends only on the prefix $(u_1, \dots, u_r)$, whereas the leaf residue $m_u \bmod 2^K$ depends only on the suffix of sum $\ge K - 1$ (assuming odd roots $a_u, a_v$ for the sharp boundary). Consequently, for $r + K - 1 \le s$, the two projections share only the scalar sum constraint $\sum u_i = V$.
+    \item \emph{Constant terminal term and meet-in-the-middle:} Exhausting $U_s = V$ fixes the final additive term $3^{s-1} 2^{-V}$, eliminating $u_s$-averaging at shell $r = s$. Exact split equivalence (\texttt{mitm\_split\_iff}) enables bidirectional meet-in-the-middle root counting.
+    \item \emph{Finite \texttt{H010} bridge:} The folded word weight \texttt{foldedWordWeight s a} equals \texttt{H010.K\_r\_iter s s m a} identically for all $s \ge 1$, $m$, and $a < 3^s$.
+\end{enumerate}
+\end{theorem}
+
+All $52$ public theorems ($3$ zero-axiom \texttt{decide} witnesses, $0$ \texttt{Classical.choice}, $1{,}738$ lines) are verified in \texttt{formal/CollatzLab/H011InverseDuality.lean}. Native Rust (\texttt{h011-duality}, $8$ threads) completes all three empirical tracks in $2{,}628.7\text{ ms}$ with $133.61\text{ MiB}$ OS peak RSS ($3.26\%$ of the $4\text{ GiB}$ cap), matching Python exact oracles bit-for-bit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h011_fig1_shell_spectrum_rebound.png}
+\caption{$3$-adic Fourier-shell spectrum and top-shell rebound (\texttt{H011-a}, $V = 2s$, $s = 6..14$): monotonic low-shell convergence toward \texttt{H010} $\Delta L_r$, collapse of the $-1$ singularity to $2.62\%$ of $\Delta L_{13}$, and the $3.390\times$ rebound at $r = s$.}
+\label{fig:h011_fig1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h011_fig2_2d_decoupling_overlap.png}
+\caption{Two-dimensional decoupling on $\Z/3^r\Z \times \Z/2^K\Z$ (\texttt{H011-b}, $s \le 30$): buffered disjoint tails follow $\TV_{\mathrm{indep}} = \Theta(1/s)$ and $C_{L^2} = \Theta(1/s^2)$, separated by sharp overlap jumps ($2.34\times$--$15.38\times$) when $r + K - 1 > s$.}
+\label{fig:h011_fig2}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+    \item \textbf{Fourier-shell cutoff and rebound (\texttt{H011-a}, \texttt{SUPPORTED}, Fig.~\ref{fig:h011_fig1}):} Across $V = 2s$, $s = 6..14$, low-shell errors $|E_r - \Delta L_r(\pi_r)|$ decay monotonically for $r \in \{1,2,3\}$ (reaching $0.02096, 0.05106, 0.10542$ at $s=14$). High-shell singularity energy collapses to $E_{s-1}/\Delta L_{s-1} = 0.0262$ at $s = 14$ ($4.306\times$ below Poisson shot noise), while prefix exhaustion at $r = s$ drives a $3.390\times$ rebound ($E_s/E_{s-1}$).
+    \item \textbf{2D disjoint decoupling vs.\ overlap jump (\texttt{H011-b}, \texttt{SUPPORTED}, Fig.~\ref{fig:h011_fig2}):} For registered pairs $(3,4)$, $(4,5)$, and $(6,5)$ on buffered disjoint tails ($s \le 30$), $\mathrm{slope}_{\TV} \in [-1.1957, -1.1141]$, $\mathrm{slope}_{C_{L^2}} \in [-2.1058, -1.9533]$, $s \cdot \TV$ variation $\le 12.59\%$, and overlap jumps reach $15.38\times$, $4.83\times$, and $2.34\times$.
+    \item \textbf{Root-$1$ primitive De Bruijn uniformity and contrast (\texttt{H011-c}, \texttt{SUPPORTED}, Figs.~\ref{fig:h011_fig3}--\ref{fig:h011_fig4}):} For $3n+1$, $a=1$, $V=2s$ across $s = 48..60$ ($N_{\prim} = 4{,}194$ to $134{,}722$), primitive leaves mod $32$ yield median $\chi^2_{32} = 12.04$ ($\min = 5.71$, $\max = 17.80$) and $s = 52..60$ mean $\TV_{32} = 0.0070$, sharply beating padded $N_{\mathrm{mod}}$ ($33.05$), unconditioned $C(s,2s)$ ($80.68$ at $s=60$), and the $10^6$-sample $D_u < 2^V$ barrier null ($790.4$ at $s=60$). Off-center $d = 2$ analytic conditioning reduces $\chi^2_{32}$ by $63.5\%$--$83.5\%$. Across $s = 16..30$, root $a=1$ stays depleted ($0.0955\times$--$0.1787\times$), $a=-1$ explodes to $74.40\times$, and a $256$-unit SplitMix64 ensemble stays centered at $0.954\times$--$1.109\times$ (median $0.477$--$0.740$, confirming $3$-adic intermittency).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h011_fig3_debruijn_prim_vs_root_shift.png}
+\caption{Primitive mod-$32$ De Bruijn $\chi^2_{32}$ for $3n+1$ ($a=1$, $s = 48..60$) vs.\ padded, unconditioned, and barrier nulls, alongside off-center analytic $d=1,2$ root-overhead conditioning (\texttt{H011-c}).}
+\label{fig:h011_fig3}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h011_fig4_root_contrast_ensemble.png}
+\caption{Root-collision density contrast at $V = 2s$ ($s = 16..30$, \texttt{H011-c}): suppression of $a=1$ ($0.0955\times$--$0.1787\times$), exponential growth of $a=-1$ ($74.40\times$), and $256$-unit SplitMix64 ensemble intermittency.}
+\label{fig:h011_fig4}
+\end{figure}
+
+\section{Comparative Generalized Affine Dynamics (\texttt{H012})}\label{sec:h012}
+
+Module \texttt{H012} generalizes the entire inverse Syracuse framework to $T_{q,c}(m) = (qm+c)/2^{v_2(qm+c)}$ for $q \in \{3,5,7\}$ and $c \in \{-1, 1, 5, 7\}$. Its $66$ public Lean~4 theorems ($121$ total, $2{,}984$ lines, $8$ zero-axiom \texttt{decide} witnesses including mod $9, 25, 49$, zero \texttt{Classical.choice}) reside in \texttt{formal/CollatzLab/H012GeneralizedAffine.lean}.
+
+\begin{theorem}[Constructive $c$-Conjugacy, $q/3$ Criticality, and Sign Dichotomy, \texttt{H012}]\label{thm:h012_core}
+For odd $q \ge 3$ and odd $c$ with $\gcd(q,c) = 1$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item \emph{B\'ezout $c$-conjugacy no-go:} The bijection $\phi_c(y) = c y \bmod q^r$ conjugates $K_r^{(q,1)}$ identically onto $K_r^{(q,c)}$ (including non-truncating $c = -1$). Hence no unconditioned invariant of $\pi_r$ or $(s,V)$ $2$D coupling can distinguish $3n+1$ from $3n-1$, $3n+5$, or $3n+7$.
+    \item \emph{Supercritical $L^2$ growth and fixed point $m_*$:} The exact single-coset transfer obeys $L_r / L_{r-1} \to q/3$ (critical at $q = 3$, exponentially supercritical for $q \ge 5$). The rational fixed point $m_* = c/(2-q)$ satisfies exact lower-bound and spine identities.
+    \item \emph{Sharp positivity and mod-$q^2$ dead shadows:} Positive invariance holds inductively for $1 \le c \le q - 2$, fails by sign-crossing counterexamples for $c \ge q + 2$, and the mod-$9$ dead-shadow shield of $q=3$ collapses at $q=5$ (mod $25$: $2/4$ in $D_1 \times D_1$, $2/4$ in $B_2 \times B_2$) and $q=7$ (mod $49$: $6/12$ with $c_1 \in D_0$, $5/12$ in $B_2 \times B_2$).
+\end{enumerate}
+\end{theorem}
+
+Native Rust (\texttt{h012-affine}, $8$ threads) ran all primary \texttt{H012} modes in $89{,}106.5\text{ ms}$ with $1{,}316.48\text{ MiB}$ OS peak RSS ($1.286\text{ GiB}$, $32.1\%$ of $4\text{ GiB}$ cap), matching exact Python oracles (conjugacy diff $6.48 \times 10^{-14}$, $2$D \texttt{max\_err} $= 1.07 \times 10^{-14}$, shell \texttt{max\_err} $= 1.19 \times 10^{-12}$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h012_fig1_q_phase_transition.png}
+\caption{Generalized $q$-adic phase transition (\texttt{H012-a}, $q \in \{3,5,7\}$): $L_r/L_{r-1} \to q/3$, base-$q$ KL increments above $1 - 2/\log_2 q$, and growing lower-tail exponent $\alpha_{\mathrm{eff}}$.}
+\label{fig:h012_fig1}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Generalized $q$-adic phase transition (\texttt{H012-a}) at top computed $r$.}
+\label{tab:h012a}
+\small
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$q$ & Top $r$ & $L_r$ & $L_r/L_{r-1}$ & $q/3$ & $\Delta D_{\mathrm{KL},q}(r)$ & $1 - 2/\log_2 q$ & $\alpha_{\mathrm{eff}}(r)$ & $f_r(m_*)$ \\
+\midrule
+$3$ (base) & $18$ & $9.6290$ & $1.05157$ & $1.00000$ & $0.00794$ & $-0.26186$ & $0.1622$ & $2{,}160.91$ \\
+$5$ & $12$ & $560.6878$ & $1.66696$ & $1.66667$ & $0.15665$ & $0.13865$ & $0.6173$ & $64{,}736.96$ \\
+$7$ & $10$ & $6{,}534.7590$ & $2.33338$ & $2.33333$ & $0.29018$ & $0.28759$ & $1.0789$ & $315{,}294.24$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{$q$-Phase Transition and Universal $2$D Decoupling (\texttt{H012-a}, \texttt{H012-b})}
+
+Table~\ref{tab:h012a} and Figure~\ref{fig:h012_fig1} confirm \texttt{H012-a}: for $q=5$ and $q=7$, $L_r/L_{r-1}$ locks within $0.0003$ of $q/3$, base-$q$ KL increments remain strictly above $1 - 2/\log_2 q$ (implying non-absolute continuity $\pi_\infty^{(q)} \not\ll \mu_q$), and $\alpha_{\mathrm{eff}}$ separates cleanly ($1.0789 > 0.6173 > 0.2229$ at matched $r=12$ for $q=3$). For \texttt{H012-b} (Figures~\ref{fig:h012_fig2}--\ref{fig:h012_fig3}), all $10/10$ two-dimensional decoupling blocks across $q \in \{3,5,7\}$ pass ($\mathrm{slope}_{\TV} \in [-1.1442, -1.0701]$, $\mathrm{slope}_{C_{L^2}} \in [-2.1231, -2.0044]$, $s \cdot \TV$ variation $6.68\%$--$13.04\%$, overlap jump $9.69\times$--$32.14\times$), and matched-slope shells pass at $q=5$ ($s=8, V=24$: cutoff $0.0049$, rebound $12.973\times$) and $q=7$ ($s=6, V=24$: cutoff $0.0093$, rebound $4.202\times$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h012_fig2_2d_decoupling_universality.png}
+\caption{Universal $2$D disjoint $O(1/s)$ decoupling across $10/10$ $(q, \alpha, r, K)$ blocks (\texttt{H012-b}).}
+\label{fig:h012_fig2}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h012_fig3_matched_slope_shells.png}
+\caption{Matched-slope Fourier shell cutoff and rebound for $q = 3, 5, 7$ (\texttt{H012-b}).}
+\label{fig:h012_fig3}
+\end{figure}
+
+\subsection{Cycle-Root Dichotomy and Refutation of \texttt{H012-c(4)} (\texttt{H012-c})}
+
+Figure~\ref{fig:h012_fig4} shows sub-criteria (1), (2), (3), and (5) passing cleanly: $\phi_c$ conjugacy holds to $6.48 \times 10^{-14}$; positive $c > 0$ cycle roots stay bounded ($\le 4.04\times$, with $3n+5, a=19$ flat at $+0.74\%$ over $s = 30 \to 42$) while $3n-1$ climbs ($a=1$: $361.87\times$; $a=5$: $6.59\times$; $a=17$ window $1.372\times$); sign-crossing leakage reaches $95.6\%$--$100\%$ ($3n+5, a=1$) and $62.2\%$--$68.7\%$ ($3n+7, a=5$) versus $0\%$ for $c \le q - 2$; and supercritical $5n+1$/$7n+1$ positive cycles stay $\le 3.12\times$ versus $m_*$ ($294.46\times$ / $60.56\times$).
+
+However, \textbf{\texttt{H012-c(4)} (primitive mod-$32$ De Bruijn uniformity) is honestly \texttt{REFUTED}} at high $N_{\prim}$ for all three extended non-trivial cycles. At $s = 48$, each displays a strong, monotonically decreasing $v_2(3m+c)$ profile relative to $\mathrm{Geom}(1/2)$, concentrated at the residue forcing $3m + c \equiv 0 \pmod{32}$ ($v_2 \ge 5$):
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+    \item $3n+5,\ a=19$ ($N_{\prim} = 36{,}086$): $\chi^2_{32} = 200.10$, $\TV = 0.0300$, $m=9$ deficit $-0.0123$ ($8.9\times$ deeper than $C(48,96)$), profile $1.036\times \to 1.015\times \to 0.962\times \to 0.928\times \to \mathbf{0.803\times}$ ($7$ consecutive $s \in [42,48]$ with $\chi^2_{32} > 30$).
+    \item $3n+5,\ a=23$ ($N_{\prim} = 6{,}677$): $\chi^2_{32} = 170.22$, $\TV = 0.0664$, $m=9$ deficit $-0.0225$ ($16.3\times$ deeper), profile $1.067\times \to 1.021\times \to 0.945\times \to 0.846\times \to \mathbf{0.640\times}$ ($10$ consecutive $s \in [39,48]$ with $\chi^2_{32} > 30$).
+    \item $3n-1,\ a=5$ ($N_{\prim} = 1{,}344$): $\chi^2_{32} = 61.69$, $\TV = 0.0878$, $m=11$ deficit $-0.0290$ ($21.0\times$ deeper), profile $1.100\times \to 1.009\times \to 0.940\times \to 0.750\times \to \mathbf{0.536\times}$ ($6$ consecutive $s \in [43,48]$ with $\chi^2_{32} > 30$).
+\end{itemize}
+Cycle padding acts in the \emph{opposite} direction (pushing $v_2 \ge 5$ up to $1.059\times$ / $1.560\times$), so stripping padding flips the sign on $3n-1, a=5$ and $3n+5, a=19$ while increasing raw $\chi^2_{32}$ ($93.83 \to 170.22$) on $3n+5, a=23$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/h012_fig4_cycle_roots_leakage_debruijn.png}
+\caption{Cycle-root sign dichotomy, $c \ge q+2$ sign-crossing leakage, supercritical $5n+1$/$7n+1$ roots, and the \texttt{H012-c(4)} primitive mod-$32$ De Bruijn refutation (\texttt{H012-c}).}
+\label{fig:h012_fig4}
+\end{figure}
+
+\subsection{Addendum: High-$N_{\prim}$ $3n+1$ ($a=1$) Tail Control ($s = 48..63$)}\label{sec:a1_tail}
+
+To test whether the $v_2(3m+c) \ge 5$ primitive depletion is universal across first-hit trajectories or specific to non-trivial cycles, we implemented an $O(1)$-memory parallel forward Syracuse mode (\texttt{--mode h012c\_a1\_tail}, $s = 18..63$, $V = 2s$, \texttt{u128} limit $2s \le 126$) in \texttt{native/crates/h012-affine}. On $8$ threads, it finishes in $1{,}735.1\text{ ms}$ with $11.62\text{ MiB}$ OS peak RSS ($0.28\%$ of cap), matching Python exact oracles on all $s \le 32$ and reproducing \texttt{H011} verbatim on $s = 48..60$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/h012_fig5_a1_tail_control.png}
+\caption{High-$N_{\prim}$ $3n+1$ ($a=1$, $V=2s$) tail control ($s = 48..63$) vs.\ non-trivial \texttt{H012-c} cycles ($s = 48$): (a) primitive vs.\ padded $\chi^2_{32}$; (b) $m \equiv 21 \pmod{32}$ ($v_2(3m+1) \ge 5$) ratio with $95\%$ Wilson CI vs.\ $\mathrm{Geom}(1/2)$ and the $C(s,2s)$ marginal; (c) full $v_2(3m+c)$ profile contrast.}
+\label{fig:h012_fig5}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{High-$N_{\prim}$ primitive $3n+1$ ($a=1$, $V=2s$) control across $s = 48..63$. The critical residue forcing $v_2(3m+1) \ge 5$ is $m \equiv 21 \pmod{32}$.}
+\label{tab:a1_tail}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$s$ & $N_{\mathrm{mod}}$ & $N_{\prim}$ & $\chi^2_{\mathrm{all}}$ & $\chi^2_{\prim}$ & $\TV_{\prim}$ & $m=21$ Ratio ($95\%$ Wilson CI) & $z$ vs.\ Geom \\
+\midrule
+$48$ & $16{,}598$ & $4{,}194$ & $60.61$ & $14.42$ & $0.02316$ & $0.9881\times\ [0.8778, 1.1112]$ & $-0.20$ \\
+$52$ & $53{,}436$ & $13{,}583$ & $33.05$ & $12.63$ & $0.01182$ & $1.0036\times\ [0.9403, 1.0708]$ & $+0.11$ \\
+$56$ & $171{,}031$ & $43{,}032$ & $19.42$ & $8.10$ & $0.00569$ & $0.9961\times\ [0.9602, 1.0333]$ & $-0.21$ \\
+$60$ & $540{,}471$ & $134{,}722$ & $17.01$ & $9.77$ & $0.00344$ & $0.9862\times\ [0.9659, 1.0070]$ & $-1.31$ \\
+$61$ & $719{,}486$ & $179{,}015$ & $31.71$ & $30.88$ & $0.00509$ & $0.9781\times\ [0.9605, 0.9960]$ & $-2.40$ \\
+$62$ & $957{,}553$ & $238{,}067$ & $38.50$ & $19.11$ & $0.00362$ & $0.9830\times\ [0.9677, 0.9985]$ & $-2.14$ \\
+$63$ & $1{,}273{,}981$ & $316{,}428$ & $59.47$ & $37.16$ & $0.00437$ & $0.9731\times\ [0.9599, 0.9865]$ & $-3.91$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Figure~\ref{fig:h012_fig5} and Table~\ref{tab:a1_tail}, across $s = 52..63$ ($N_{\prim} = 1{,}234{,}128$ pooled leaves), $3n+1$ ($a=1$) yields median primitive $\chi^2_{32} = 12.09$ (two non-consecutive spikes above $30$: $s = 61$ at $30.88$ and $s = 63$ at $37.16$, where $m \equiv 21$ contributes $14.30 / 37.16 = 38.5\%$). Pooled $v_2(3m+1)$ bins $v = 1..4$ are flat ($0.9999\times, 1.0031\times, 1.0011\times, 1.0023\times$), while $v \ge 5$ is $0.9836\times$ vs.\ $\mathrm{Geom}(1/2)$ ($z = -4.70$)---matching the single-bin $C(s,2s)$ marginal ($0.061476$ vs.\ $0.061414$, $1.0010\times$, $z = +0.29$), yet the \emph{full $16$-bin} unconditioned $C(s,2s)$ null is strongly rejected and diverging ($\chi^2 = 24.97$ at $s=48$, $80.68$ at $s=60$, $152.12$ at $s=63$).
+
+Crucially, noise-adjusted effect sizes $(\chi^2_{\prim} - 15)/N_{\prim}$ for the three non-trivial \texttt{H012-c} cycles at $s=48$ ($0.005129$, $0.023247$, $0.034740$) are $73.3\times$, $332.0\times$, and $496.1\times$ larger than $3n+1$ ($a=1$) at $s = 63$ ($0.000070$). Because the fixed point $\{1\}$ has period $w = 2$, $\mathrm{all}(63) - \mathrm{prim}(63)$ equals $\mathrm{all}(62)$ identically ($m = 21$: $59{,}091$ in both) and is therefore not an independent control.
+
+\begin{remark}[Strict-Boundary Verdict: \texttt{INCONCLUSIVE}]
+Under the addendum thresholds (set after \texttt{H012} closure, not pre-registered in \texttt{HYPOTHESIS.md}), \textbf{Hypothesis~A (strong universality) is decisively ruled out} ($\mathrm{ratio} = 0.9731\times > 0.95\times$, $z = -3.91 > -4.0$, median $\chi^2_{32} = 12.09 \ll 30$, flat $v = 1..4$). However, two strict Hypothesis~B guards fail at $s = 63$: $|z| = 3.91 \ge 3.0$, and $\TV_{\prim}$ decays slightly slower than $N_{\prim}^{-1/2}$ (OLS log-log slope $-0.357$ on $s = 52..63$, $-0.430$ on $s = 48..63$). Over $s = 52..63$, the $v \ge 5$ ratio exhibits a mild downward drift (WLS slope $-0.00342 \pm 0.00130$/step, $z = -2.63$ vs.\ $\mathrm{Geom}(1/2)$; $-0.00381 \pm 0.00131$, $z = -2.90$ vs.\ $C(s,2s)$). Whether this weak drift deepens or saturates beyond $s = 63$ ($2s > 126$, requiring $> \texttt{u128}$ arithmetic) remains \texttt{[OPEN]}.
+\end{remark}
+
+\section{Lean~4 Verification and Reproducibility}\label{sec:lean}
+
+All discrete combinatorial, congruence, nilpotency, conjugacy, positivity, and dead-shadow theorems across \texttt{H010}--\texttt{H012} are machine-checked in Lean~4 (\texttt{v4.36.0}) using strictly the core \texttt{Init} library---zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero \texttt{unsafe}, and zero \texttt{Classical.choice} across all three modules ($179$ public theorems total). Table~\ref{tab:lean} records exact footprints.
+
+\begin{table}[t]
+\centering
+\caption{Pure \texttt{Init}-only Lean~4 verification map for \texttt{H010}--\texttt{H012} (\texttt{formal/CollatzLab/}).}
+\label{tab:lean}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Module & Public Thms & Key Formalized Theorems & \texttt{\#print axioms} \\
+\midrule
+\texttt{H010SpineTransfer} & $61$ & \texttt{K\_r\_nilpotent}, \texttt{w\_l2\_nat\_identity}, \texttt{mod9\_dead\_shadow\_anticorrelation} & \texttt{propext, Quot.sound} ($5$ \texttt{[]}) \\
+\texttt{H011InverseDuality} & $52$ & \texttt{invWordD\_odd}, \texttt{leaf\_suffix\_localization}, \texttt{foldedWordWeight\_eq\_K\_r\_iter} & \texttt{propext, Quot.sound} ($3$ \texttt{[]}) \\
+\texttt{H012GeneralizedAffine} & $66$ & \texttt{K\_r\_gen\_conj}, \texttt{q\_gt\_3\_supercritical\_l2\_step}, \texttt{positivity\_of\_c\_le\_q\_sub\_2} & \texttt{propext, Quot.sound} ($8$ \texttt{[]}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Analytic/floating-point claims (KL divergence fits, power-law RMSE comparisons, Wilson confidence intervals, WLS slopes, and cross-level projective stationarity for $r \ge 2$) are proved on paper or computed via exact Python/Rust suites rather than inside Lean. Reproducible Rust crates (\texttt{h010-transfer}, \texttt{h011-duality}, \texttt{h012-affine}; zero external dependencies beyond \texttt{std} and \texttt{collatz-core}) compile warning-free under \texttt{clippy -D warnings} and pass all unit tests ($6/6$ in \texttt{h012-affine}, $7/7$ in \texttt{h011-duality}).
+
+\section{Conclusions and Open Questions}\label{sec:open}
+
+Together, \texttt{H010}--\texttt{H012} cleanly close the local $q$-adic $\times$ $2$-adic inverse Syracuse transfer line in \texttt{collatz-lab}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item Unconditioned $q$-adic measures cannot separate $3n+1$ from $3n-1$, $3n+5$, or $3n+7$ because of exact B\'ezout $c$-conjugacy (Theorem~\ref{thm:h012_core}).
+    \item What truly separates $q=3$ from $q \ge 5$ is $L^2$ criticality ($L_r/L_{r-1} \to q/3$), the strict base-$q$ KL floor $1 - 2/\log_2 q > 0$, and the collapse of the mod-$q^2$ dead-shadow shield.
+    \item What separates $3n+1$ ($a=1$) from non-trivial $3n+c$ cycles is placement relative to $m_* = c/(2-q)$, sign-crossing leakage for $c \ge q+2$, and the strong $v_2(3m+c) \ge 5$ tail depletion ($0.536\times$--$0.803\times$, $73.3\times$--$496.1\times$ larger noise-adjusted $\chi^2_{32}$ excess) that refuted \texttt{H012-c(4)} and is absent in $3n+1$ ($a=1$) through $s = 63$.
+\end{enumerate}
+The single concrete \texttt{[OPEN]} follow-up surfaced by this study is whether the mild emerging $m \equiv 21 \pmod{32}$ drift in $3n+1$ ($a=1$) persists or saturates beyond $s = 63$, which requires arbitrary-precision or \texttt{U256} forward sweeping ($2s > 126$).
+
+\section*{Acknowledgments}
+
+Computational exploration, zero-dependency Rust benchmarking, LaTeX manuscript drafting, and \texttt{Init}-only Lean~4 formalization were conducted with the assistance of the large language model \emph{Gemini 4 Neon (High)} within a structured multi-agent verification workflow. All mathematical statements, formal proofs, experimental outputs, and claims in this preprint were independently verified via machine-checked Lean~4 kernels and reproducible Rust/Python test suites; full authorship responsibility rests solely with the human author.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
