@@ -108,6 +108,61 @@
     - `3n - 1 a = 5` (`N_prim = 1,344`, `chi2_prim = 61.69`, `TV = 0.0878`, `6` consecutive `s in [43, 48]` with `N_prim = 339..1,344` and `chi2_prim > 30`): lowest bin `m = 11` (`emp - 1/16 = -0.0290`, `~21x` deeper than unconditioned `-0.0014`).
   - **Root-cause diagnosis & opposing-sign padding effect:** Bit-for-bit Python parity at `s = 32` confirms this is **not** a bug (`u_s = 5` drops to `9/473 = 0.609x` of `Geom(1/2)` for `3n + 5 a = 19` and `1/89 = 0.360x` for `a = 23`, noting `a = 23` at `s = 32` has `1` hit, high Poisson noise). At `s = 48`, the **primitive** $v_2(3m + c)$ profile tilts monotonically downward in all three cycles (`a = 19`: `1.036x -> 1.015x -> 0.962x -> 0.928x -> 0.803x`; `a = 23`: `1.067x -> 1.021x -> 0.945x -> 0.846x -> 0.640x`; `3n - 1 a = 5`: `1.100x -> 1.009x -> 0.940x -> 0.750x -> 0.536x`). Crucially, **stripping cycle padding does NOT uniformly reduce mod `32` bias:** it lowers raw $`\chi^2_{32}`$ on `3n - 1 a = 5` (`26,739.58 -> 61.69`; `chi2/N`: `0.05882 -> 0.04590`, flipping `m = 11` from `+0.0350` to `-0.0290`) and `3n + 5 a = 19` (`1,015.56 -> 200.10`, yet `chi2/N` rises `0.00425 -> 0.00555`, flipping `m = 9` from `+0.0037` to `-0.0123`), while on `3n + 5 a = 23` it **increases** both raw $`\chi^2_{32}`$ (`93.83 -> 170.22`) and `TV` (`0.0117 -> 0.0664`, `chi2/N`: `0.00116 -> 0.02549`, deepening `m = 9` `6.31x` from `-0.0036` to `-0.0225`). Cycle padding pushes leaves upward in $v_2(3m + c)$ (`1.059x` / `1.560x` at `v >= 5`), masking or opposing the intrinsic downward tail depletion of primitive first-hit trajectories.
 
+### 2.5 Addendum: High-`N_prim` `3n + 1` (`a = 1`) Control (`s = 48..63`) `[EMPIRICAL]`
+
+To test whether the $v_2(3m + c) \ge 5$ primitive tail depletion that refuted `H012-c(4)` is universal across primitive first-hit trajectories or specific to non-trivial cycles (`L >= 2`, `a > 1` or `c != 1`), we added the `O(1)`-memory parallel forward Syracuse mode `--mode h012c_a1_tail` (`s = 18..63`, `V = 2s`, `u128` limit `2s <= 126`) to `native/crates/h012-affine`.
+
+- **Hardware footprint (`8` threads, release):** `1,735.1 ms` internal wall-clock (`1,736.9 ms` subprocess), OS peak RSS **`11.62 MiB`** (`0.28%` of the `4 GiB` cap; JSON `est_peak_bytes` reports `0` because the forward sweep allocates `O(1)` memory rather than DP vectors).
+- **Parity & cross-checks:** `cargo test -p h012-affine -q` (`6/6` passed, including exact Rust forward-vs-inverse DFS parity on `s = 18..30`), `clippy` (`0` warnings), Python `unittest` (`8/8` passed, including `v2_profile_mod32`), and `experiment.py --verify-rust` (`15/15` rows `s <= 32` matched identically across `N_mod`, `N_pos`, `N_prim`, `mod32_all`, `mod32_prim`, `chi2_all`, and `chi2_prim`). Over `s = 48..60`, all totals match `H011` verbatim (`N_prim(48) = 4,194`, `N_prim(60) = 134,722`, median $`\chi^2_{32} = 12.04`$, `min = 5.71` at `s = 50`, `max = 17.80` at `s = 49`, `chi2_all(48) = 60.61`, `s = 52..60` mean `TV_prim = 0.00701`, `TV_prim(60) = 0.00344`). *(Note: Stage 4 read-only audit verified JSON `timing_ms` and `s = 18..25` DFS parity directly without re-running subprocess RSS, `cargo test`, `clippy`, or `unittest`.)*
+- **Addendum decision thresholds (set for this follow-up after `H012` closure, not pre-registered in `HYPOTHESIS.md`; `s = 52..63`, `N_prim >= 10^4`):**
+  - *Hypothesis A (Universality):* `ratio(v >= 5) <= 0.95x` sustained over `s = 60..63` with `z <= -4.0`, monotonically decreasing `v_2(3m + 1)` profile, and median primitive $`\chi^2_{32} > 30`$ (or `>= 5` consecutive `s` above `30`).
+  - *Hypothesis B (Exceptionality):* `ratio(v >= 5) in [0.97x, 1.03x]` with `|z| < 3.0` over `s = 60..63`, no monotone decay across `v_2`, median primitive $`\chi^2_{32} <= 22`$ (zero sustained runs `> 30`), and `TV_prim` decaying as $`O(N_{\mathrm{prim}}^{-1/2})`$.
+  - *`INCONCLUSIVE` band:* Intermediate values failing either strict bar.
+
+#### Per-`s` Primitive `3n + 1` (`a = 1`, `V = 2s`) Table (`s = 48..63`)
+
+The critical residue forcing $3m + 1 \equiv 0 \pmod{32}$ (i.e., $v_2(3m + 1) \ge 5$) is `m = 21 (mod 32)`.
+
+| `s` | `N_mod` | `N_prim` | `chi2_all` | `chi2_prim` | `TV_prim` | Min `m` | `m=21` (`v>=5`) Ratio | `95%` Wilson CI | `z` vs. `Geom` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `48` | `16,598` | `4,194` | `60.61` | `14.42` | `0.02316` | `19` | `0.9881x` | `[0.8778, 1.1112]` | `-0.20` |
+| `49` | `22,225` | `5,627` | `52.61` | `17.80` | `0.02284` | `13` | `1.0379x` | `[0.9396, 1.1456]` | `+0.73` |
+| `50` | `29,737` | `7,512` | `38.55` | `5.71` | `0.01238` | `17` | `1.0181x` | `[0.9333, 1.1100]` | `+0.41` |
+| `51` | `39,853` | `10,116` | `33.19` | `14.08` | `0.01512` | `1` | `1.0170x` | `[0.9436, 1.0958]` | `+0.44` |
+| `52` | `53,436` | `13,583` | `33.05` | `12.63` | `0.01182` | `23` | `1.0036x` | `[0.9403, 1.0708]` | `+0.11` |
+| `53` | `71,544` | `18,108` | `36.24` | `12.60` | `0.01019` | `19` | `1.0073x` | `[0.9522, 1.0654]` | `+0.25` |
+| `54` | `95,744` | `24,200` | `34.55` | `10.48` | `0.00884` | `1` | `1.0155x` | `[0.9675, 1.0658]` | `+0.62` |
+| `55` | `127,999` | `32,255` | `29.89` | `12.15` | `0.00817` | `31` | `1.0199x` | `[0.9780, 1.0634]` | `+0.92` |
+| `56` | `171,031` | `43,032` | `19.42` | `8.10` | `0.00569` | `27` | `0.9961x` | `[0.9602, 1.0333]` | `-0.21` |
+| `57` | `228,379` | `57,348` | `12.48` | `7.93` | `0.00513` | `21` | `0.9824x` | `[0.9514, 1.0143]` | `-1.09` |
+| `58` | `304,479` | `76,100` | `7.90` | `12.04` | `0.00540` | `31` | `0.9888x` | `[0.9618, 1.0165]` | `-0.80` |
+| `59` | `405,749` | `101,270` | `13.92` | `11.56` | `0.00439` | `31` | `0.9897x` | `[0.9662, 1.0137]` | `-0.85` |
+| `60` | `540,471` | `134,722` | `17.01` | `9.77` | `0.00344` | `31` | `0.9862x` | `[0.9659, 1.0070]` | `-1.31` |
+| `61` | `719,486` | `179,015` | `31.71` | `30.88` | `0.00509` | `31` | `0.9781x` | `[0.9605, 0.9960]` | `-2.40` |
+| `62` | `957,553` | `238,067` | `38.50` | `19.11` | `0.00362` | `21` | `0.9830x` | `[0.9677, 0.9985]` | `-2.14` |
+| `63` | `1,273,981` | `316,428` | `59.47` | `37.16` | `0.00437` | `21` | `0.9731x` | `[0.9599, 0.9865]` | `-3.91` |
+
+Across `s = 52..63`, median primitive $`\chi^2_{32}`$ is **`12.09`** (`min = 7.93`, `max = 37.16`; only two non-consecutive spikes above `30`: `s = 61` at `30.88` and `s = 63` at `37.16`). At `s = 63`, `m = 21` accounts for `14.30 / 37.16` (`38.5%`) of $`\chi^2_{32}`$, with `m = 31` (`6.44`) and `m = 11` (`5.19`) accounting for most of the rest.
+
+#### Full `v_2(3m + 1)` Profile vs. `Geom(1/2)` and Non-Trivial `H012-c` Cycles
+
+| Series (`s`, `N_prim`) | `v = 1` (`1/2`) | `v = 2` (`1/4`) | `v = 3` (`1/8`) | `v = 4` (`1/16`) | `v >= 5` (`1/16`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `3n+1 a=1` (`48`, `4,194`) | `0.9914x` (`z=-0.56`) | `1.0052x` (`+0.20`) | `1.0129x` (`+0.32`) | `1.0339x` (`+0.57`) | `0.9881x` (`-0.20`) |
+| `3n+1 a=1` (`52`, `13,583`) | `1.0060x` (`+0.70`) | `0.9901x` (`-0.67`) | `0.9918x` (`-0.36`) | `1.0048x` (`+0.14`) | `1.0036x` (`+0.11`) |
+| `3n+1 a=1` (`56`, `43,032`) | `1.0008x` (`+0.16`) | `0.9987x` (`-0.16`) | `0.9933x` (`-0.52`) | `1.0162x` (`+0.87`) | `0.9961x` (`-0.21`) |
+| `3n+1 a=1` (`60`, `134,722`) | `1.0015x` (`+0.57`) | `0.9984x` (`-0.33`) | `1.0036x` (`+0.50`) | `1.0005x` (`+0.04`) | `0.9862x` (`-1.31`) |
+| `3n+1 a=1` (`63`, `316,428`) | `0.9998x` (`-0.10`) | `1.0060x` (`+1.95`) | `1.0034x` (`+0.73`) | `0.9975x` (`-0.37`) | `0.9731x` (`-3.91`) |
+| `3n+1 a=1` pooled (`52..63`, `1,234,128`) | `0.9999x` (`-0.06`) | `1.0031x` (`+1.98`) | `1.0011x` (`+0.47`) | `1.0023x` (`+0.65`) | `0.9836x` (`-4.70` vs. `Geom`) |
+| `3n+5 a=19` (`48`, `36,086`) | `1.036x` | `1.015x` | `0.962x` | `0.928x` | **`0.803x`** |
+| `3n+5 a=23` (`48`, `6,677`) | `1.067x` | `1.021x` | `0.945x` | `0.846x` | **`0.640x`** |
+| `3n-1 a=5` (`48`, `1,344`) | `1.100x` | `1.009x` | `0.940x` | `0.750x` | **`0.536x`** |
+
+- **Comparison vs. `C(s, 2s)` and full 16-bin unconditioned null:** On unconditioned compositions `C(s, 2s)`, the exact marginal tail probability $`\mathbb{P}(u_s \ge 5) = 1 - \sum_{k=1}^{4} \binom{2s - k - 1}{s - 2} / \binom{2s - 1}{s - 1}`$ is `0.06112` (`0.9779x`, `delta = -0.00138`) at `s = 48` and `0.06146` (`0.9834x`, `delta = -0.00104`) at `s = 63`. Against this *single-bin* marginal, pooled `s = 52..63` `3n + 1 (a = 1)` matches closely (`0.061476` vs. `0.061414`, `1.0010x`, `z = +0.29`, excess `+0.000062`; `s = 63` `z = -1.51`). However, the **full 16-bin `H011` unconditioned `C(s, 2s)` null** is strongly rejected and diverging (`chi2 = 24.97` at `s = 48`, `80.68` at `s = 60`, **`152.12`** at `s = 63`; even the `u_s`-only 16-bin null gives `13.93` at `s = 48`, `23.14` at `s = 60`, and `44.87 > 37.16` at `s = 63`), because `v = 1..4` track `Geom(1/2)` rather than the unconditioned `C(s, 2s)` shift.
+- **Effect-size contrast (raw and noise-adjusted):** At `s = 48`, the non-trivial cycles exhibit `8.9x` (`3n + 5 a = 19`), `16.3x` (`3n + 5 a = 23`), and `21.0x` (`3n - 1 a = 5`) deeper `v >= 5` deficits than `C(48, 96)`. Raw `chi2_prim / N_prim` (`0.00555, 0.02549, 0.04590` vs. `0.000117` at `s = 63`, `47x–391x` smaller) includes the `15/N` noise floor (`a = 1` at `s = 48` has `0.00344 < 15/4194`); subtracting `15` gives noise-adjusted `(chi2_prim - 15) / N_prim` of `0.005129` (`73.3x`), `0.023247` (`332.0x`), and `0.034740` (`496.1x`) relative to `3n + 1 a = 1` at `s = 63` (`0.000070`; at `s = 48`: `-0.000138`). Note also that for fixed point `{1}` (`w = 2`), `all(63) - prim(63)` (`N = 957,553`, `v >= 5` `0.9874x`, `z = -3.19`) equals `all(62)` identically (`m = 21`: `59,091 == 59,091`), i.e., nested cumulative prior slices rather than an independent control population.
+- **Addendum verdict — `INCONCLUSIVE` (strict boundary; Hypothesis A decisively ruled out):** Under the addendum thresholds on `s = 60..63`, `3n + 1 (a = 1)` does **not** meet Hypothesis A (`ratio = 0.9731x > 0.95x`, `z = -3.91 > -4.0`, median $`\chi^2_{32} = 12.09 \ll 30`$, and no monotone `v_2` tilt across `v = 1..4`). It also fails two strict Hypothesis B checks: at `s = 63`, `|z| = 3.91 >= 3.0` (`chi2_prim = 37.16`; `s = 61` reaches `30.88`, `ratio(63) = 0.9731x`), and `TV_prim` decays slightly slower than $`N_{\mathrm{prim}}^{-1/2}`$ (OLS log-log slope `-0.357` on `s = 52..63`, `-0.430` on `s = 48..63`; `TV_prim * sqrt(N_prim)` climbs `1.26 -> 2.16 -> 1.77 -> 2.46` across `s = 60..63`). The `v >= 5` ratio shows a mild downward slope over `s = 52..63`: unweighted OLS `-0.00349 / step`, WLS **`-0.00342 +/- 0.00130`** (`z = -2.63`) vs. `Geom(1/2)` and **`-0.00381 +/- 0.00131`** (`z = -2.90`) relative to `C(s, 2s)`.
+- **Implication for the `H010–H012` paper & `[OPEN]` follow-up:** The `H010–H012` preprint can report a sharp, quantitatively grounded separation without claiming complete `3n + 1` uniformity: the strong, monotonically tilted $v_2(3m + c) \ge 5$ depletion (`0.54x–0.80x`, `8.9x–21.0x` below `C(48, 96)`, noise-adjusted `(chi2 - 15)/N` `73.3x–496.1x` larger) is **absent** in classical `3n + 1 (a = 1)` through `s = 63` (`N_prim = 316,428`, pooled `1,234,128` leaves). Whether the emerging weak `m = 21` drift (`z = -3.91` at `s = 63`, `WLS z = -2.63` / `-2.90`, `chi2 = 152.12` vs. full `H011` `C(63, 126)`) deepens beyond `s = 63` or saturates remains **`[OPEN]`** (requiring `> u128` arithmetic, `2s > 126`).
+
 ---
 
 ## 3. Stage 4 Adversarial Critic Audit Log

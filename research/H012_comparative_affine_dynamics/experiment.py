@@ -194,6 +194,88 @@ def chi2_odd_mod32(bins: Sequence[int]) -> float | None:
     return sum((count - exp) ** 2 / exp for count in bins)
 
 
+def v2_profile_mod32(bins: Sequence[int], c: int) -> dict[str, Any]:
+    """Partition 16 odd mod-32 histogram bins by v_2(3m + c) in {1, 2, 3, 4, >=5}."""
+    if len(bins) != 16:
+        raise ValueError(f"Expected 16 odd mod-32 bins, got {len(bins)}.")
+    if c % 2 == 0:
+        raise ValueError(f"Expected odd c, got {c}.")
+    total = sum(bins)
+    buckets: dict[int, int] = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    residues_ge5: list[int] = []
+    for idx, cnt in enumerate(bins):
+        m = 2 * idx + 1
+        val = (3 * m + c) % 32
+        if val == 0:
+            v = 5
+            residues_ge5.append(m)
+        else:
+            v = 0
+            while (val & 1) == 0:
+                val >>= 1
+                v += 1
+            if v > 5:
+                v = 5
+        buckets[v] += cnt
+
+    probs = {1: 0.5, 2: 0.25, 3: 0.125, 4: 0.0625, 5: 0.0625}
+    z95 = 1.959963984540054
+    z2 = z95 * z95
+    profile: dict[str, dict[str, float | int]] = {}
+    for v in (1, 2, 3, 4, 5):
+        key = f"v{v}" if v < 5 else "v>=5"
+        cnt = buckets[v]
+        p0 = probs[v]
+        if total == 0:
+            profile[key] = {
+                "count": 0,
+                "emp_prob": 0.0,
+                "expected_prob": p0,
+                "ratio": 0.0,
+                "z_score": 0.0,
+                "ci95_low_ratio": 0.0,
+                "ci95_high_ratio": 0.0,
+            }
+            continue
+        p_hat = cnt / total
+        sd = math.sqrt(total * p0 * (1.0 - p0))
+        z_score = (cnt - total * p0) / sd
+        denom = 1.0 + z2 / total
+        center = (p_hat + z2 / (2.0 * total)) / denom
+        half = z95 * math.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * total)) / total) / denom
+        ci_low = max(0.0, center - half)
+        ci_high = min(1.0, center + half)
+        profile[key] = {
+            "count": cnt,
+            "emp_prob": p_hat,
+            "expected_prob": p0,
+            "ratio": p_hat / p0,
+            "z_score": z_score,
+            "ci95_low_ratio": ci_low / p0,
+            "ci95_high_ratio": ci_high / p0,
+        }
+
+    if total == 0:
+        tv = 0.0
+        min_res = None
+        min_delta = None
+    else:
+        tv = 0.5 * sum(abs(cnt / total - 1.0 / 16.0) for cnt in bins)
+        min_idx = min(range(16), key=lambda i: bins[i])
+        min_res = 2 * min_idx + 1
+        min_delta = bins[min_idx] / total - 1.0 / 16.0
+
+    return {
+        "total": total,
+        "tv": tv,
+        "chi2": chi2_odd_mod32(bins),
+        "min_residue_mod32": min_res,
+        "min_delta": min_delta,
+        "residues_v_ge5": residues_ge5,
+        "profile": profile,
+    }
+
+
 def ols_log_log_slope(xs: Sequence[float], ys: Sequence[float]) -> float:
     """Compute exact pure-stdlib OLS slope of log(y) against log(x)."""
     if len(xs) != len(ys) or len(xs) < 2:
@@ -1122,6 +1204,28 @@ def verify_rust_parity(rust_data: dict[str, Any]) -> list[str]:
                     if cnt != rr["N_mod"]:
                         raise AssertionError(f"H012-c q=7 m_* mismatch s={rr['s']}: py={cnt} rs={rr['N_mod']}")
         checks.append("H012-c q=7 exact parity verified (s <= 14, incl. m_*)")
+
+    if "h012c_a1_tail" in rust_data and "rows" in rust_data["h012c_a1_tail"]:
+        checked = 0
+        for rr in rust_data["h012c_a1_tail"]["rows"]:
+            if rr["s"] > 32:
+                continue
+            pr = enum_integer_root_dfs(3, 1, 1, rr["s"], rr["V"], {1})
+            for fld in ("N_mod", "N_pos", "N_prim", "mod32_all", "mod32_prim"):
+                if pr[fld] != rr[fld]:
+                    raise AssertionError(
+                        f"h012c_a1_tail mismatch s={rr['s']} field={fld}: py={pr[fld]} rs={rr[fld]}"
+                    )
+            for fld in ("chi2_all", "chi2_prim"):
+                if pr[fld] is None:
+                    if rr[fld] is not None:
+                        raise AssertionError(f"h012c_a1_tail {fld} None mismatch s={rr['s']}")
+                elif rr[fld] is None or abs(pr[fld] - rr[fld]) > 1e-10:
+                    raise AssertionError(
+                        f"h012c_a1_tail {fld} mismatch s={rr['s']}: py={pr[fld]} rs={rr[fld]}"
+                    )
+            checked += 1
+        checks.append(f"h012c_a1_tail exact integer, mod-32, and chi2 parity verified ({checked} rows, s <= 32)")
     return checks
 
 

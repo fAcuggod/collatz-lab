@@ -217,6 +217,43 @@ class TestH012Oracle(unittest.TestCase):
             self.assertEqual(a % 2, 1)
             self.assertEqual(((a << u) - c) // q, -1)
 
+    def test_v2_profile_mod32(self) -> None:
+        # Uniform histogram yields ratio=1.0, z=0.0, tv=0.0 and exact v>=5 residue mapping.
+        for c, expected_res in ((1, [21]), (5, [9]), (-1, [11])):
+            prof = exp.v2_profile_mod32([16] * 16, c)
+            self.assertEqual(prof["total"], 256)
+            self.assertAlmostEqual(prof["tv"], 0.0, places=15)
+            self.assertAlmostEqual(prof["chi2"], 0.0, places=15)
+            self.assertEqual(prof["residues_v_ge5"], expected_res)
+            self.assertEqual(sum(entry["count"] for entry in prof["profile"].values()), 256)
+            for key in ("v1", "v2", "v3", "v4", "v>=5"):
+                entry = prof["profile"][key]
+                self.assertAlmostEqual(entry["ratio"], 1.0, places=15)
+                self.assertAlmostEqual(entry["z_score"], 0.0, places=15)
+                self.assertLess(entry["ci95_low_ratio"], 1.0)
+                self.assertGreater(entry["ci95_high_ratio"], 1.0)
+
+        # Skewed histogram: all mass on m = 21 (index 10, v_2(3*21+1) >= 5).
+        bins_skew = [0] * 16
+        bins_skew[10] = 100
+        skew = exp.v2_profile_mod32(bins_skew, 1)
+        self.assertEqual(skew["total"], 100)
+        self.assertAlmostEqual(skew["tv"], 15.0 / 16.0, places=15)
+        self.assertAlmostEqual(skew["profile"]["v>=5"]["ratio"], 16.0, places=15)
+        self.assertAlmostEqual(skew["profile"]["v>=5"]["z_score"], (100 - 6.25) / (100 * 0.0625 * 0.9375) ** 0.5, places=12)
+        self.assertLessEqual(skew["profile"]["v>=5"]["ci95_high_ratio"], 16.0)
+        self.assertAlmostEqual(skew["profile"]["v1"]["ratio"], 0.0, places=15)
+
+        # Empty histogram and invalid input guards.
+        empty = exp.v2_profile_mod32([0] * 16, 1)
+        self.assertEqual(empty["total"], 0)
+        self.assertIsNone(empty["chi2"])
+        self.assertIsNone(empty["min_residue_mod32"])
+        with self.assertRaises(ValueError):
+            exp.v2_profile_mod32([1] * 15, 1)
+        with self.assertRaises(ValueError):
+            exp.v2_profile_mod32([1] * 16, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

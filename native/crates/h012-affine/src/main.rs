@@ -13,7 +13,7 @@ use std::time::Instant;
 
 use h012a::{ConjugacyInfo, H012aOutput, ShadowInfo, TransferRow};
 use h012b::{DecouplingBlock, Dp2dRow, H012bOutput, ShellRow};
-use h012c::{H012cOutput, RootSeries};
+use h012c::{H012cA1TailOutput, H012cOutput, IntRootRow, RootSeries};
 use json::{
     fmt_f64, fmt_f64_array, fmt_opt_f64, fmt_pair_array, fmt_quad_array, fmt_triple_array,
     fmt_u128_array, fmt_u64_array, json_str,
@@ -156,6 +156,33 @@ fn write_decoupling(out: &mut String, blocks: &[DecouplingBlock]) {
     out.push(']');
 }
 
+fn write_int_root_rows(out: &mut String, rows: &[IntRootRow]) {
+    for (j, r) in rows.iter().enumerate() {
+        if j > 0 {
+            out.push(',');
+        }
+        let _ = write!(
+            out,
+            "{{\"q\":{},\"c\":{},\"root\":{},\"s\":{},\"V\":{},\"active_exp\":{},\"N_mod\":{},\"N_pos\":{},\"N_prim\":{},\"ratio\":{},\"leak_frac\":{},\"mod32_all\":{},\"mod32_prim\":{},\"chi2_all\":{},\"chi2_prim\":{}}}",
+            r.q,
+            r.c,
+            r.root,
+            r.s,
+            r.v_total,
+            fmt_f64(r.active_exp),
+            r.n_mod,
+            r.n_pos,
+            r.n_prim,
+            fmt_f64(r.ratio),
+            fmt_f64(r.leak_frac),
+            fmt_u128_array(&r.mod32_all),
+            fmt_u128_array(&r.mod32_prim),
+            fmt_opt_f64(r.chi2_all),
+            fmt_opt_f64(r.chi2_prim),
+        );
+    }
+}
+
 fn write_roots_map(out: &mut String, series: &[(String, RootSeries)]) {
     out.push('{');
     for (i, (label, data)) in series.iter().enumerate() {
@@ -165,32 +192,7 @@ fn write_roots_map(out: &mut String, series: &[(String, RootSeries)]) {
         out.push_str(&json_str(label));
         out.push_str(":[");
         match data {
-            RootSeries::Integer(rows) => {
-                for (j, r) in rows.iter().enumerate() {
-                    if j > 0 {
-                        out.push(',');
-                    }
-                    let _ = write!(
-                        out,
-                        "{{\"q\":{},\"c\":{},\"root\":{},\"s\":{},\"V\":{},\"active_exp\":{},\"N_mod\":{},\"N_pos\":{},\"N_prim\":{},\"ratio\":{},\"leak_frac\":{},\"mod32_all\":{},\"mod32_prim\":{},\"chi2_all\":{},\"chi2_prim\":{}}}",
-                        r.q,
-                        r.c,
-                        r.root,
-                        r.s,
-                        r.v_total,
-                        fmt_f64(r.active_exp),
-                        r.n_mod,
-                        r.n_pos,
-                        r.n_prim,
-                        fmt_f64(r.ratio),
-                        fmt_f64(r.leak_frac),
-                        fmt_u128_array(&r.mod32_all),
-                        fmt_u128_array(&r.mod32_prim),
-                        fmt_opt_f64(r.chi2_all),
-                        fmt_opt_f64(r.chi2_prim),
-                    );
-                }
-            }
+            RootSeries::Integer(rows) => write_int_root_rows(out, rows),
             RootSeries::Modular(rows) => {
                 for (j, r) in rows.iter().enumerate() {
                     if j > 0 {
@@ -214,15 +216,24 @@ fn write_roots_map(out: &mut String, series: &[(String, RootSeries)]) {
     out.push('}');
 }
 
+struct RunOutputs<'a> {
+    a: Option<&'a H012aOutput>,
+    b: Option<&'a H012bOutput>,
+    c: Option<&'a H012cOutput>,
+    tail: Option<&'a H012cA1TailOutput>,
+}
+
 fn serialize_json(
     mode: &str,
     threads: usize,
     total_ms: f64,
     est_peak_bytes: usize,
-    a_opt: Option<&H012aOutput>,
-    b_opt: Option<&H012bOutput>,
-    c_opt: Option<&H012cOutput>,
+    outs: &RunOutputs<'_>,
 ) -> String {
+    let a_opt = outs.a;
+    let b_opt = outs.b;
+    let c_opt = outs.c;
+    let tail_opt = outs.tail;
     let mut out = String::with_capacity(256 * 1024);
     let _ = write!(
         out,
@@ -288,6 +299,18 @@ fn serialize_json(
         out.push('}');
     }
 
+    if let Some(t) = tail_opt {
+        let _ = write!(
+            out,
+            ",\"h012c_a1_tail\":{{\"s_min\":{},\"s_max\":{},\"timing_ms\":{},\"rows\":[",
+            t.s_min,
+            t.s_max,
+            fmt_f64(t.timing_ms),
+        );
+        write_int_root_rows(&mut out, &t.rows);
+        out.push_str("]}");
+    }
+
     out.push('}');
     out
 }
@@ -323,8 +346,8 @@ fn parse_args() -> (String, usize, Option<PathBuf>) {
         i += 1;
     }
     assert!(
-        matches!(mode.as_str(), "all" | "a" | "b" | "c"),
-        "Invalid --mode {mode} (expected all|a|b|c)"
+        matches!(mode.as_str(), "all" | "a" | "b" | "c" | "h012c_a1_tail"),
+        "Invalid --mode {mode} (expected all|a|b|c|h012c_a1_tail)"
     );
     assert!(
         (1..=8).contains(&threads),
@@ -410,6 +433,25 @@ fn main() {
         None
     };
 
+    let tail_out = if mode == "h012c_a1_tail" {
+        let t = h012c::run_h012c_a1_tail(threads);
+        let top = t.rows.last().unwrap();
+        println!(
+            "[h012c_a1_tail] {:.1} ms | threads={} | s={}..{} | top s={} N_mod={} N_prim={} chi2_prim={}",
+            t.timing_ms,
+            threads,
+            t.s_min,
+            t.s_max,
+            top.s,
+            top.n_mod,
+            top.n_prim,
+            fmt_opt_f64(top.chi2_prim),
+        );
+        Some(t)
+    } else {
+        None
+    };
+
     let total_ms = t_start.elapsed().as_secs_f64() * 1000.0;
     let est_peak_bytes = a_out
         .as_ref()
@@ -427,9 +469,12 @@ fn main() {
             threads,
             total_ms,
             est_peak_bytes,
-            a_out.as_ref(),
-            b_out.as_ref(),
-            c_out.as_ref(),
+            &RunOutputs {
+                a: a_out.as_ref(),
+                b: b_out.as_ref(),
+                c: c_out.as_ref(),
+                tail: tail_out.as_ref(),
+            },
         );
         fs::write(&path, payload).expect("Failed to write JSON output");
         println!("[json] saved {} | total={:.1} ms", path.display(), total_ms);
@@ -444,7 +489,7 @@ mod tests {
     use crate::h012b::{
         exact_2d_disjoint_dp_gen, exact_2d_overlap_dp_gen, horner_1d_counts_gen, shell_metrics_gen,
     };
-    use crate::h012c::{enum_integer_root_dfs, enum_modular_root_dfs};
+    use crate::h012c::{enum_integer_root_dfs, enum_modular_root_dfs, forward_syracuse_a1_sweep};
     use crate::math::{
         chi2_odd_mod32, comb_u128, inv_mod_u128, lifting_val, m_star_mod, ord_mod, pow_u128,
     };
@@ -619,5 +664,21 @@ mod tests {
         assert!(leak.leak_frac > 0.0);
         assert_eq!(leak.mod32_all.iter().sum::<u128>(), leak.n_mod);
         assert_eq!(leak.mod32_prim.iter().sum::<u128>(), leak.n_prim);
+    }
+
+    #[test]
+    fn test_h012c_a1_forward_vs_inverse_dfs() {
+        let rows = forward_syracuse_a1_sweep(18, 30, 4);
+        assert_eq!(rows.len(), 13);
+        for fwd in rows {
+            let inv = enum_integer_root_dfs(3, 1, 1, fwd.s, 2 * fwd.s, &[1]);
+            assert_eq!(fwd.n_mod, inv.n_mod, "s={}", fwd.s);
+            assert_eq!(fwd.n_pos, inv.n_pos, "s={}", fwd.s);
+            assert_eq!(fwd.n_prim, inv.n_prim, "s={}", fwd.s);
+            assert_eq!(fwd.mod32_all, inv.mod32_all, "s={}", fwd.s);
+            assert_eq!(fwd.mod32_prim, inv.mod32_prim, "s={}", fwd.s);
+            assert_eq!(fwd.chi2_all, inv.chi2_all, "s={}", fwd.s);
+            assert_eq!(fwd.chi2_prim, inv.chi2_prim, "s={}", fwd.s);
+        }
     }
 }

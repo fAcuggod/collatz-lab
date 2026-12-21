@@ -96,6 +96,140 @@ pub struct H012cOutput {
     pub timing_ms: f64,
 }
 
+/// Addendum H012-c output for the high-`N_prim` `3n + 1 (a = 1)` control sweep (`V = 2s`).
+#[derive(Clone, Debug)]
+pub struct H012cA1TailOutput {
+    pub s_min: u32,
+    pub s_max: u32,
+    pub rows: Vec<IntRootRow>,
+    pub timing_ms: f64,
+}
+
+/// Exact parallel forward Syracuse sweep for `3n + 1 (a = 1)` at `V = 2s` (`s in s_min..=s_max`).
+///
+/// Matches `enum_integer_root_dfs(3, 1, 1, s, 2 * s, &[1])` bit-for-bit using `O(1)` memory.
+/// Every odd `m` with `s`-step total `v_2`-sum `2s` ending at `1` satisfies `m <= (2^{2s} - 1) / 3^s`.
+pub fn forward_syracuse_a1_sweep(s_min: u32, s_max: u32, threads: usize) -> Vec<IntRootRow> {
+    assert!((1..=63).contains(&s_max) && s_min >= 1 && s_min <= s_max);
+    let m_max = (((1u128 << (2 * s_max)) - 1) / pow_u128(3, s_max)) as u64;
+    let num_odds = m_max.div_ceil(2) as usize;
+    let span = (s_max - s_min + 1) as usize;
+    let w = threads.clamp(1, 8).min(num_odds.max(1));
+
+    let run_range = |start_idx: usize, end_idx: usize| -> (Vec<[u128; 16]>, Vec<[u128; 16]>) {
+        let mut hist_mod = vec![[0u128; 16]; span];
+        let mut hist_prim = vec![[0u128; 16]; span];
+
+        for idx in start_idx..end_idx {
+            let m = 2 * (idx as u64) + 1;
+            let bucket = ((m & 31) >> 1) as usize;
+            let mut x = u128::from(m);
+            let mut v_sum = 0u32;
+            let mut first_one: Option<u32> = if m == 1 { Some(0) } else { None };
+
+            for step in 1..=s_max {
+                // Upper bound: m_max(63) = 74,325,939 gives worst-case x_63 < 9.23e18 < 2^63,
+                // and z_63 = 3*x_62 + 1 <= 1.85e19 (slightly above 2^64), still << 3.4e38 = u128::MAX.
+                let z = 3u128 * x + 1;
+                let tz = z.trailing_zeros();
+                x = z >> tz;
+                v_sum += tz;
+                if x == 1 && first_one.is_none() {
+                    first_one = Some(step);
+                }
+                if step >= s_min && x == 1 && v_sum == 2 * step {
+                    let s_off = (step - s_min) as usize;
+                    hist_mod[s_off][bucket] += 1;
+                    if first_one == Some(step) {
+                        hist_prim[s_off][bucket] += 1;
+                    }
+                }
+                // If v_sum - step > s_max, then for every future step' <= s_max,
+                // v_sum(step') >= v_sum + (step' - step) > s_max + step' >= 2 * step'.
+                if v_sum > s_max + step {
+                    break;
+                }
+            }
+        }
+
+        (hist_mod, hist_prim)
+    };
+
+    let (merged_mod, merged_prim) = if w == 1 {
+        run_range(0, num_odds)
+    } else {
+        let chunk = num_odds.div_ceil(w);
+        std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(w);
+            for tid in 0..w {
+                let start = tid * chunk;
+                if start >= num_odds {
+                    break;
+                }
+                let end = (start + chunk).min(num_odds);
+                handles.push(scope.spawn(move || run_range(start, end)));
+            }
+            let mut mm = vec![[0u128; 16]; span];
+            let mut mp = vec![[0u128; 16]; span];
+            for h in handles {
+                let (lm, lp) = h.join().expect("forward_syracuse_a1_sweep worker panicked");
+                for i in 0..span {
+                    for b in 0..16 {
+                        mm[i][b] += lm[i][b];
+                        mp[i][b] += lp[i][b];
+                    }
+                }
+            }
+            (mm, mp)
+        })
+    };
+
+    let mut rows = Vec::with_capacity(span);
+    for (i, s) in (s_min..=s_max).enumerate() {
+        let v_total = 2 * s;
+        let mod32_all = merged_mod[i];
+        let mod32_prim = merged_prim[i];
+        let n_mod: u128 = mod32_all.iter().sum();
+        let n_prim: u128 = mod32_prim.iter().sum();
+        let active_exp =
+            (comb_u128(v_total - 1, s - 1) as f64) / (2.0 * (pow_u128(3, s - 1) as f64));
+        let ratio = (n_mod as f64) / active_exp;
+        rows.push(IntRootRow {
+            q: 3,
+            c: 1,
+            root: 1,
+            s,
+            v_total,
+            active_exp,
+            n_mod,
+            n_pos: n_mod,
+            n_prim,
+            ratio,
+            leak_frac: 0.0,
+            mod32_all,
+            mod32_prim,
+            chi2_all: chi2_odd_mod32(&mod32_all),
+            chi2_prim: chi2_odd_mod32(&mod32_prim),
+        });
+    }
+    rows
+}
+
+/// Run the `H012-c` addendum sweep for `3n + 1 (a = 1)` over `s = 18..=63` (`V = 2s`).
+pub fn run_h012c_a1_tail(threads: usize) -> H012cA1TailOutput {
+    let t0 = Instant::now();
+    let s_min = 18u32;
+    let s_max = 63u32;
+    let rows = forward_syracuse_a1_sweep(s_min, s_max, threads);
+    let timing_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    H012cA1TailOutput {
+        s_min,
+        s_max,
+        rows,
+        timing_ms,
+    }
+}
+
 /// Exact signed `i128` inverse DFS enumerating all `u in C(s, V)` reaching `root`.
 ///
 /// Uses `rem_euclid`/`div_euclid` (matching Python `%`/`//` on negative values) and checked shifts.
