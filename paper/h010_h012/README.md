@@ -9,18 +9,18 @@ Self-contained arXiv / Overleaf LaTeX source for the `H010--H012` inverse Syracu
 ## Compilation Instructions
 
 ### Option 1 -- Overleaf or arXiv Upload
-Zip the entire `paper_h010_h012/` directory (`main.tex`, `references.bib`, `figures/*.png`) and upload directly to Overleaf or arXiv (`pdflatex` + `bibtex`).
+Zip the entire `paper/h010_h012/` directory (`main.tex`, `references.bib`, `figures/*.png`) and upload directly to Overleaf or arXiv (`pdflatex` + `bibtex`; omit `main.pdf` when uploading to arXiv).
 
 ### Option 2 -- Local TeXLive / MiKTeX Build
 ```bash
-cd paper_h010_h012
+cd paper/h010_h012
 pdflatex main.tex
 bibtex main
 pdflatex main.tex
 pdflatex main.tex
 ```
 
-*(Note: `main.pdf` is intentionally omitted until final review/compilation so Git history is not bloated with binary PDF revisions.)*
+*(Note: `main.pdf` is included for rendered preview on GitHub; omit `main.pdf` and upload sources + generated `.bbl` when submitting to arXiv.)*
 
 ## Notes
 - The bundled PNGs use the dark scientific theme matching the repository figures. For print-ready journal pages, re-render light-background versions without altering the underlying datasets.
