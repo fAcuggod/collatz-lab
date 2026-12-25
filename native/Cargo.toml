@@ -12,4 +12,5 @@ members = [
     "crates/h010-transfer",
     "crates/h011-duality",
     "crates/h012-affine",
+    "crates/h013-kl-duality",
 ]

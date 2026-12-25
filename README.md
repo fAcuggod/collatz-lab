@@ -44,9 +44,11 @@ collatz-lab/
 ├── experiments/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
-├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h012)
-├── research/                   # Hypothesis-driven research log (H001–H012)
+├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
+├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h013)
+├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012)
+├── research/                   # Hypothesis-driven research log (H001–H013)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -61,7 +63,8 @@ collatz-lab/
 │   ├── H009_multibridge_quasimode_nogo/
 │   ├── H010_spine_folded_transfer/
 │   ├── H011_inverse_word_duality/
-│   └── H012_comparative_affine_dynamics/
+│   ├── H012_comparative_affine_dynamics/
+│   └── H013_kl_spine_duality/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -340,11 +343,24 @@ PYTHONPATH=src python3 -m unittest discover -s research/H012_comparative_affine_
 cd formal && lake build
 ```
 
+### [H013 — Nonlinear Krasikov–Lagarias Spine-Folded Eigenproblem, Sharpness & Strict Monotonicity ($\forall k \ge 2$), Exact `H010` Unification & `qn + c` Dichotomy](research/H013_kl_spine_duality/results.md) (`CLOSED`)
+
+* **Track 1 — Resolution of Krasikov–Lagarias (2003) §6 Open Problems & Exact `KL`–`H010` Operator Unification (`[PROVEN]` in Lean 4 + `Mathlib4`):** Using the standalone Phase 2 package [formal_mathlib/](formal_mathlib/README.md) (`leanprover/lean4:v4.37.1` + `Mathlib4 v4.37.1`, `4` modules, `166` theorems/lemmas, `3,529` lines, `0` warnings, `0` `sorry`; legacy `Init`-only `formal/` untouched), proved for **every $k \ge 2$**: (1) `T1` (`lamSup_attained`, KL §6 Condition 1) — spine-folding $`m \mapsto 4m \bmod 3^k`$ gives an explicit universal spread bound $`\tilde{C}_k^{\max} \le 4^{3^{k-1}-1} < \infty`$ and attainment of $\lambda_k \in [4/3, 2]$ by compactness; (2) `T2` (`lamSup_lt_two`) — non-circular sum sandwich proving $\lambda_k < 2$ strictly; (3) `T3` (`feasible_at_lamSup_eq`, `sharpness_exact_solution_Ik`, `sharpness_no_larger_exponent`, KL §6 Condition 2) — universal exact equality in `(L1)–(L3)` at $\lambda_k$ yielding an exact positive monotone solution $`\phi_k^m(y) = c^{\ast}(m)\lambda_k^y`$ of $\mathcal{I}_k$ (paper corollary with KL §§3–5 rules out beating $\lambda_k$ via $`L_k^{\mathrm{EL}}`$); (4) `T4` (`lamSup_strictMono`, KL §6 Open Problem) — strict monotonicity $\lambda_k < \lambda_{k+1}$ for every $k \ge 2$; (5) `T5a` (`A_KL_eigenvector_unique`, `rhoH010_marginal_consistent`, `A_KL_rhoH010_eq`) — exact identification of the averaged linear operator $A_k$ with `H010`'s stationary measure $`(3/2)\pi_k`$ (including cross-level marginal consistency); (6) `T5b` (`fiberOsc_identity`) — exact normalized fiber-oscillation identity $`1 - \Phi_3(\lambda_k)`$ with $`\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}`$; and (7) `T5c–d` — `q = 3, 5, 7` unit-group cycle dichotomy plus balance bounds $\Phi_3(\lambda) < 1$ on `(1, 2)` vs. $\Phi_5(7/4) > 1$ and $\Phi_7(3/2) > 1$.
+* **Track 2 — `q = 3` (`k = 2..14`) `H010` Bridge, Oscillation Decay & `q = 5, 7` Transcritical Bifurcation (`h013-kl-duality` + Python):** Zero-dependency Rust (`11.41 s` on `8` threads, `71.80 MiB` peak RSS; `1,065x` speedup over Python at `k = 10`; parity `<= 5.06e-14` vs. Python) supports all three diagnostics: `H013-a` finds $`r(\log c_k^{\ast}, \log \rho_k)`$ rising monotonically on `k = 3..14` to **`0.98788`** (Spearman `0.98811`), exact `3`-adic convergence $`v_3(\arg\max c_k^{\ast} + 1) = k - 4`$ on `k = 10..14`, and spread ratios `1.4877x–1.5209x` (`k >= 8`, matching `3/2`); `H013-b` confirms power-law decay of $`1 - \Phi_3(\lambda_k)`$ (`0.4774 k^{-0.8897}`, `R^2 = 0.99813`, `4.99x` lower RMSE than exponential on `k = 4..14`; mod-`9` shares lock at `0.3695 / 0.1102 / 0.5202`), while $\lim \lambda_k = 2$ remains `[OPEN]`; `H013-c` verifies `3n - 1` bit-exact conjugacy (`0.000e0`) and strict confinement of `5n + 1` (`k = 2..9`, `0.2578 -> 0.4645 < 0.650919`) and `7n + 1` (`k = 2..8`, `0.1494 -> 0.2853 < 0.373501`) below the exact Galton–Watson transcritical wall ($q > 4$).
+* **Full Test Suite & Diagnostics:** `5/5` Python oracle/parity tests + `5/5` `h013-kl-duality` Rust tests (`0` clippy warnings with `--no-deps`) + `4229/4229` `formal_mathlib/` Lake jobs, summarized in [research/H013_kl_spine_duality/results.md](research/H013_kl_spine_duality/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h013-kl-duality -q
+cargo run --manifest-path native/Cargo.toml --release -p h013-kl-duality -- --threads 8 --out research/H013_kl_spine_duality/native_results.json
+PYTHONPATH=src python3 -m unittest discover -s research/H013_kl_spine_duality -p "test_*.py" -q
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Statistical analysis of trailing-ones fuse regeneration frequencies across large (64-bit) random Syracuse orbits to eliminate small-integer upward merging.
-* With `H012` closing the local `q`-adic $\times$ `2`-adic transfer line (`H010–H012`), pivot either toward global Archimedean orbit bounds for `3n + 1` or Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
+* Analytic phase diagram of Tao's projective `3`-adic Syracuse measure $\pi_\infty = \varprojlim \pi_r$ on $\mathbb{Z}_q$ inside `formal_mathlib/`: proving singularity $\pi_\infty^{(q)} \perp \mu_{\mathrm{Haar}}$ for $q \ge 5$, unconditional $L^2$ divergence for `q = 3`, and investigating $L \log L$ / lower-tail $m_r$ regularity (Wirsching Conjecture 2 / Tavares 2026) and vanishing fiber oscillation ($\lim_{k\to\infty} \lambda_k = 2$).
+* Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
 
