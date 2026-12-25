@@ -68,14 +68,19 @@ The 6 workteam roles live persistently in the workspace plugin `.agents/plugins/
 ## 4. Scientific Epistemology & GitHub MathJax Rules
 
 - **Claim Tags:** Tag every mathematical/empirical claim explicitly as `[PROVEN]`, `[EMPIRICAL]` (with exact verified range), `[HEURISTIC]`, or `[OPEN]`. Never fabricate literature, bounds, or unprinted numbers.
-- **GitHub CommonMark + MathJax Audit Rules (Mandatory for all `.md` files):**
-  1. Never use `\_` inside inline `$...$`.
+- **GitHub CommonMark + MathJax Audit Rules (Mandatory for all `.md` files — enforced by `tests/test_markdown_mathjax.py`):**
+  1. Never use `\_` inside bare inline `$...$`.
   2. Place all display math in column-0 fenced `math` code blocks with blank lines around them (never raw double-dollar delimiters and never indented display blocks inside list items).
-  3. Never use bare `*` inside inline `$...$` (use `\cdot` or `^{\ast}`).
+  3. Never use bare `*` inside bare inline `$...$` (use `\cdot`, `^{\ast}`, or `` $`...`$ ``).
   4. Never use `\operatorname` inside math (use `\mathrm{...}`).
-  5. Never let quotes (`"`, `'`) or hyphens (`-`) touch `$` delimiters.
-  6. Wrap inline math containing two or more punctuation-flanked underscores in `` $`...`$ `` or display math.
-  7. Never place inline `$...$` inside `*...*` italic spans.
+  5. Never let quotes (`"`, `'`) or hyphens (`-`) touch opening `$` delimiters (nor quotes touch closing `$`).
+  6. Wrap ANY inline math containing punctuation-flanked underscores (`[^A-Za-z0-9]_` or `_[^A-Za-z0-9]`, e.g. `}_{`, `}_`, `_{`) in `` $`...`$ `` so CommonMark never pairs `_` across formulas into `<em>`.
+  7. Never place inline math (`$...$` or `` $`...`$ ``) inside `*...*` italic spans.
   8. Never write double closing parentheses around inline math (`($...)$)`).
-  9. Never place raw `|` inside backticks within Markdown table rows (use `\mid` in math or prose).
-  10. Maintain 100% English across all repository files (`mod`, not `modulo`), keeping learning logs strictly in the out-of-repo artifact directory.
+  9. Never place raw `|` or `\|` inside backticks or math within Markdown table rows (use `\lvert`, `\rvert`, `\lVert`, `\rVert`, `\mid`, `\parallel` in math or words in prose).
+  10. Never use CommonMark-stripped backslash-punctuation escapes (`\{`, `\}`, `\|`, `\,`, `\;`, `\!`, `\:`, `\\`) inside bare `$...$` (wrap in `` $`...`$ `` or use `\lbrace`/`\rbrace`/`\lvert`/`\rvert`/`\lVert`/`\rVert`).
+  11. Never follow a column-0 fenced `math` block (which terminates an enclosing list in CommonMark) with a `>= 4`-space indented continuation line, which GitHub turns into a raw `<pre><code>` block swallowing all Markdown and MathJax.
+  12. Never place inline math inside Markdown link text `[...](url)` (place math outside the link brackets).
+  13. Keep all math delimiters and `{`/`}` braces balanced (`python3 tests/test_markdown_mathjax.py --live-github` must report `0` static and `0` live GitHub defects).
+  14. Maintain 100% English across all repository files (`mod`, not `modulo`), keeping learning logs strictly in the out-of-repo artifact directory.
+- **Mandatory Pre-Commit / Pre-Push Automation Gate:** Activate versioned git hooks with `git config core.hooksPath .githooks`. `.githooks/pre-commit` enforces `python3 tests/test_markdown_mathjax.py`, `git diff --cached --check`, and pure-ASCII LaTeX preprint checks on every commit; `.githooks/pre-push` runs `PYTHONPATH=src python3 -m unittest discover -s tests -q` plus `python3 tests/test_markdown_mathjax.py --live-github` on all changed `.md` files before pushing; and `.github/workflows/markdown-mathjax-audit.yml` mirrors the full static + live GitHub `/markdown` audit in CI on every push and pull request.

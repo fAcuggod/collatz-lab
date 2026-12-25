@@ -27,13 +27,15 @@ Scaling the `H002` parity-vector cycle DP from the original Python ceiling ($d \
 
 For reachability ($N_0(k, m; d) > 0$), `has_zero_residue_mod_d(k, m, d)` evaluates:
 
-$$C(v) = \sum_{t=0}^{m-1} 3^t \cdot 2^{i_t} \pmod d$$
+```math
+C(v) = \sum_{t=0}^{m-1} 3^t \cdot 2^{i_t} \pmod d
+```
 
 right-to-left ($i = k - 1, \dots, 0$) over packed `u64` word arrays (`BitSet` in `collatz-core`), rotating `dp[s - 1]` by $\text{shift} = 3^{s - 1} 2^i \bmod d$ into `dp[s]` via word-aligned shifts (`or_rotate_add_mod`). Memory scales as $O(m \cdot d / 8)$ bytes (`~0.76 MB` worst case at $m = 6, d = 10^6$), executing in microseconds-to-milliseconds per modulus without heap thrashing. Any zero hit in `dp[m]` returns `true` immediately because trailing zeros leave $C(v)$ unchanged.
 
 ### 2.2 Cancellation-Free 256-Bit `|R - 1|` (`exact_abs_r_minus_1`)
 
-When $|R - 1| \approx 10^{-15}$ (e.g. `(96, 60) mod 35` where $\binom{96}{60} \approx 2.66 \times 10^{27}$), converting $R = (N_{\text{comp}} \cdot T) / (N_1 \cdot N_2)$ to 53-bit `f64` and subtracting `1.0` loses nearly all mantissa bits (`1.1102e-15` vs. exact `1.0548e-15`, a `5.25%` relative error). `exact_abs_r_minus_1` therefore multiplies `u128` pairs into exact 256-bit integers (`u128_mul_to_u256`), subtracts `|N_comp * total - N_1 * N_2|` exactly in 256 bits (`u256_abs_diff`), and only scales top 64-bit mantissas into `f64` at division time.
+When $|R - 1| \approx 10^{-15}$ (e.g. `(96, 60) mod 35` where $\binom{96}{60} \approx 2.66 \times 10^{27}$), converting $`R = (N_{\text{comp}} \cdot T) / (N_1 \cdot N_2)`$ to 53-bit `f64` and subtracting `1.0` loses nearly all mantissa bits (`1.1102e-15` vs. exact `1.0548e-15`, a `5.25%` relative error). `exact_abs_r_minus_1` therefore multiplies `u128` pairs into exact 256-bit integers (`u128_mul_to_u256`), subtracts `|N_comp * total - N_1 * N_2|` exactly in 256 bits (`u256_abs_diff`), and only scales top 64-bit mantissas into `f64` at division time.
 
 ---
 
@@ -94,7 +96,7 @@ Cross-checked independently between Rust (`count_zero_mod_d_u128`) and Python DP
 | `103,427` | `[59, 1,753]` | `10` | `0.0609` | Survives (**single period-10 orbit!**) |
 | **`517,135`** | **`[5, 59, 1,753]`** | **`0`** | **`0.0122`** | **Ruled out only by all 3 primes jointly** |
 
-Neither any single prime nor any 2-prime pair eliminates `(20, 12)` — only the full 3-prime intersection forces $N_0 = 0$, proving no integer cycle or $\mathbb{Z}_{(2 \cdot 517135)}$ rational cycle of parity shape `(20, 12)` exists (`[PROVEN]`).
+Neither any single prime nor any 2-prime pair eliminates `(20, 12)` — only the full 3-prime intersection forces $N_0 = 0$, proving no integer cycle or $`\mathbb{Z}_{(2 \cdot 517135)}`$ rational cycle of parity shape `(20, 12)` exists (`[PROVEN]`).
 
 ---
 

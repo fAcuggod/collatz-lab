@@ -39,7 +39,7 @@
 | Dyadic Shadow & Odd $`\pi`$-Flip (Thm 2a–b) | $`k = 12..30`$ (`413` shadow identities); $`d \in \{3367, 6005, 45853\}`$ | `413 / 413` shadow identities; `55,222 / 55,222` parity & $`\pi`$-flip checks (`< 1e-12`) |
 | Conjugate Mirror & Graded Gauge (Thm 2c–d) | Mirror on $`k = 12..16`$; `8`-phase sweep on $`k \in \{12, 16, 20, 24\}`$ | `max_mirror_conjugate_diff = 7.55e-16`; `max_phi_dispersion = 5.00e-15`; `0` `h`-breaks on `k = 12..100` |
 | Cylinder Injectivity Radius (Thm 2e) | Exhaustive $`0 < \lvert a \rvert + \lvert b \rvert \le m_k`$ over $`k = 12..20`$ | `1,516 / 1,516` exponent pairs verified non-trivial mod $`d_k`$ (`0` collisions) |
-| Rust–Python Exact Parity | `H_d` / `H \ S_pm` (`k = 12..13`), `S_multi` (`k = 12..23`), `k = 24` match, `C` (`k = 12..30`) | `max_comp_a_h_diff = 4.02e-7`, `max_comp_a_sm_diff = 4.80e-13`, `k24_kappa_diff = 4.56e-13`, `19 / 19` exact `|H_d|` & `min_ord_p_2` |
+| Rust–Python Exact Parity | `H_d` / `H \ S_pm` (`k = 12..13`), `S_multi` (`k = 12..23`), `k = 24` match, `C` (`k = 12..30`) | `max_comp_a_h_diff = 4.02e-7`, `max_comp_a_sm_diff = 4.80e-13`, `k24_kappa_diff = 4.56e-13`, `19 / 19` exact $`\lvert H_d \rvert`$ & `min_ord_p_2` |
 
 ### 1.2 Pure Lean 4 Formalization (`formal/CollatzLab/H009MultiBridge.lean`)
 
@@ -98,7 +98,7 @@
 
 | Control Criterion | Observed `H009` Evidence | Status |
 | :--- | :--- | :--- |
-| **1. Family Elimination** | Theorem 1 + Lean 4 unconditionally eliminate all bare $`O(1/\log d)`$ unit-circle quasimode / Kreiss proofs (`rel_res = O(1/\log d)` on generic primes where $`\rho \approx 0.71`); Theorem 2(e) eliminates all local $`O(k)`$-diameter $`\mathrm{ord}_p(2)`$ probes (`0` collisions up to $`m_k`$). | **GREEN** |
+| **1. Family Elimination** | Theorem 1 + Lean 4 unconditionally eliminate all bare $`O(1/\log d)`$ unit-circle quasimode / Kreiss proofs (`rel_res = O(1/\log d)` on generic primes where $`\rho \approx 0.71`$); Theorem 2(e) eliminates all local $`O(k)`$-diameter $`\mathrm{ord}_p(2)`$ probes (`0` collisions up to $`m_k`$). | **GREEN** |
 | **2. Regime Crossover ($`k \ge 45`$)** | Zero wasted full-space sweeps past `k = 23`; Component B pushes exact `u128` matched left/right eigenpairs and row-weight-conserving bath shells across $`k = 24..100`$, showing `rho_true(S_multi)` climbing cleanly past `0.85 -> 0.9448` while `rand_bath` stays in `0.9068..0.9656` and `l_leak` drops to `0.0387`. | **GREEN** |
 | **3. Asymmetric Witness / Leak-and-Bounce** | Unlike single-bridge $`A_{BB}`$ (`kappa -> 101`), canonical $`S_{\mathrm{multi}}`$ keeps `kappa_s` bounded (`4.97..11.68`) with shrinking `l_leak` (`0.1713 -> 0.0387`) and `r_leak` (`0.3246 -> 0.2024`). Because `kappa_s * l_leak ~ 0.32` at `k = 100`, a row-weight-conserving random bath preserves `> 0.93` at `k = 72`. | **GREEN** |
 | **4. Stopping / Pivot Diagnostic** | Component C proves `67 / 67` loose $`d_k`$ are wildly irregular under Artin / Bourgain–Konyagin: `45 / 67` contain small-order factors $`\mathrm{ord}_p(2) \le 12`$ (`min = 3`, $`\eta`$ down to `1.962e-9`), while $`\rho(H) - \rho(S_{\mathrm{multi}})`$ correlates `r = -0.8838` with $`\log_{10} W_{\mathrm{torus}}`$. | **PIVOT TRIGGERED** |
@@ -116,7 +116,7 @@
 | :--- | :--- | :--- |
 | Prime $`\eta`$ wording (`"eta = 1"` across all `6` primes in Component C) | `MAJOR` | Clarified that `4 / 6` prime moduli (`k = 16, 42, 51, 58`) attain $`\eta = 1.0`$, whereas `k = 14` (`eta = 1/3`) and `k = 30` (`eta = 1/9`) sit in proper subgroups. |
 | Precision wording on `"unitary"` bath & `k = 22` rounding (`0.812248` vs `0.81225`) | `MINOR` | Clarified bath rewiring as row-weight-conserving (`row l^1 = 1` without column unitarity) and aligned `k = 22` `0.81225` / `0.80090` to Table 2.1. |
-| Missing `k = 54` row in Table 2.2 | `MINOR` | Added exact `k = 54` crossover row (`|S| = 895`, `rho_true = 0.914775`, `l_leak = 0.0677`, `kappa_s = 4.97`) so all `10 / 10` crossover points appear. |
+| Missing `k = 54` row in Table 2.2 | `MINOR` | Added exact `k = 54` crossover row ($`\lvert S \rvert = 895`$, `rho_true = 0.914775`, `l_leak = 0.0677`, `kappa_s = 4.97`) so all `10 / 10` crossover points appear. |
 
 ---
 

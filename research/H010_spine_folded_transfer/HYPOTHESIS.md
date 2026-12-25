@@ -46,11 +46,11 @@ c_0(y) =
 \end{cases}
 ```
 
-     while $3 \mid y$ is a dead leaf (no odd preimage). The `j`-th spine child ($j \ge 0$) is $`c_j(y) = \sigma^j(c_0(y)) = (2^{v_0(y) + 2j} y - 1)/3`$.
+while $3 \mid y$ is a dead leaf (no odd preimage). The `j`-th spine child ($j \ge 0$) is $`c_j(y) = \sigma^j(c_0(y)) = (2^{v_0(y) + 2j} y - 1)/3`$.
 
 2. **Cleared-Denominator Kernel $K_r$ & Stationary Measure $\pi_r$:**
    - Base case $r = 0$: on $\mathbb{Z}/1\mathbb{Z}$, set $\pi_0(0) = 1$, $L_0 = 1$, and $`D_{\mathrm{KL}}(\pi_0 \parallel U_0) = 0`$.
-   - For $r \ge 1$, let $P_r = 2 \cdot 3^{r-1}$ and $`D_r = 2^{P_r} - 1 = 4^{3^{r-1}} - 1`$. Since $`\mathrm{ord}_{3^r}(2) = 2 \cdot 3^{r-1} = P_r`$, for every $m \in \mathbb{Z}/3^r\mathbb{Z}$ and every $y \in (\mathbb{Z}/3^r\mathbb{Z})^{\times}$ there exists a unique exponent $v(m, y) \in \{1, \dots, P_r\}$ satisfying $2^{v(m, y)} y \equiv 3m + 1 \pmod{3^r}$.
+   - For $r \ge 1$, let $P_r = 2 \cdot 3^{r-1}$ and $`D_r = 2^{P_r} - 1 = 4^{3^{r-1}} - 1`$. Since $`\mathrm{ord}_{3^r}(2) = 2 \cdot 3^{r-1} = P_r`$, for every $m \in \mathbb{Z}/3^r\mathbb{Z}$ and every $y \in (\mathbb{Z}/3^r\mathbb{Z})^{\times}$ there exists a unique exponent $`v(m, y) \in \{1, \dots, P_r\}`$ satisfying $2^{v(m, y)} y \equiv 3m + 1 \pmod{3^r}$.
    - Define the integer kernel $`K_r(m, y) := 2^{P_r - v(m, y)}`$ if $3 \nmid y$ and $K_r(m, y) := 0$ if $3 \mid y$. Each row sums exactly to $`\sum_{y \bmod 3^r} K_r(m, y) = \sum_{v=1}^{P_r} 2^{P_r - v} = D_r`$.
    - The Syracuse Markov kernel on $\mathbb{Z}/3^r\mathbb{Z}$ is $`T_r(m \to y) := K_r(m, y) / D_r = \sum_{v \ge 1,\, 2^v y \equiv 3m+1 \pmod{3^r}} 2^{-v}`$, with unique stationary distribution $\pi_r$.
 
@@ -62,10 +62,10 @@ c_0(y) =
 D_{\mathrm{KL}}(\pi_r \parallel U_r) := r - H_3(\pi_r), \qquad H_3(\pi_r) := -\sum_{\pi_r(y) > 0} \pi_r(y) \log_3 \pi_r(y),
 ```
 
-     noting $`D_{\mathrm{KL}}(\pi_r \parallel U_r) \ge \log_3(3/2) \approx 0.36907`$ trits from dead-leaf support, and define the conditional KL divergence on units as $`D_{\mathrm{KL}}^{\times}(\pi_r) := D_{\mathrm{KL}}(\pi_r \parallel U_r) - \log_3(3/2)`$.
+noting $`D_{\mathrm{KL}}(\pi_r \parallel U_r) \ge \log_3(3/2) \approx 0.36907`$ trits from dead-leaf support, and define the conditional KL divergence on units as $`D_{\mathrm{KL}}^{\times}(\pi_r) := D_{\mathrm{KL}}(\pi_r \parallel U_r) - \log_3(3/2)`$.
 
 4. **Deterministic Unabsorbed Inverse-Subtree Distribution on `[X, 3X)`:**
-   - For $X \ge 2$ and depth $k \ge 1$, let $\Omega_k(X) := \{m \in [X, 3X) \text{ odd} : S^t(m) > 1\ \forall\, 0 \le t \le k\}$ exclude `1 -> 1` self-loop absorption, with absorption fraction $`\alpha_{\mathrm{abs}}(X, k) := 1 - |\Omega_k(X)| / \#\{\text{odd } m \in [X, 3X)\}`$.
+   - For $X \ge 2$ and depth $k \ge 1$, let $`\Omega_k(X) := \{m \in [X, 3X) \text{ odd} : S^t(m) > 1\ \forall\, 0 \le t \le k\}`$ exclude `1 -> 1` self-loop absorption, with absorption fraction $`\alpha_{\mathrm{abs}}(X, k) := 1 - |\Omega_k(X)| / \#\{\text{odd } m \in [X, 3X)\}`$.
    - Define the unabsorbed empirical residue distribution and total variation / $\ell^1$ error:
 
 ```math
@@ -110,7 +110,7 @@ L_r - L_{r-1} = 2 \cdot 3^{r-1} \sum_{k=0}^{N-1} \pi_{r-1}\big(c_0(4^k \bmod 3^r
 ```
 
 ### Theorem 3 (`[PROVEN]` — Mod-`9` Dead-Shadow Anti-Correlation at Depth `2`)
-In $\mathbb{Z}/9\mathbb{Z}$, the two residue classes with depth-`1` dead leaves ($c_0(y) \equiv 0 \pmod 3$) are $y \equiv 5 \pmod 9$ and $y \equiv 7 \pmod 9$. For both classes, the consecutive spine children $`(c_1(y) \bmod 9, c_2(y) \bmod 9)`$ always lie in $\{(1, 5), (4, 8), (7, 2)\}$, and therefore never simultaneously land in the depth-`2` dead-shadow set $\{5, 7\} \pmod 9$.
+In $\mathbb{Z}/9\mathbb{Z}$, the two residue classes with depth-`1` dead leaves ($c_0(y) \equiv 0 \pmod 3$) are $y \equiv 5 \pmod 9$ and $y \equiv 7 \pmod 9$. For both classes, the consecutive spine children $`(c_1(y) \bmod 9, c_2(y) \bmod 9)`$ always lie in $`\{(1, 5), (4, 8), (7, 2)\}`$, and therefore never simultaneously land in the depth-`2` dead-shadow set $`\{5, 7\} \pmod 9`$.
 
 ### Lean 4 `Init`-Only Grounding (`formal/CollatzLab/H010SpineTransfer.lean`)
 To avoid decoupling from $T_r$ and avoid infinite series in pure `Init`, Lean 4 formalizes the unscaled invariant vector $w_r : \mathrm{Fin}(3^r) \to \mathbb{N}$ satisfying $`D_r w_r(y) = \sum_m w_r(m) K_r(m, y)`$, with common-denominator marginal $`p_r(m') := \sum_{t=0}^2 w_r(m' + t \cdot 3^{r-1})`$. Both $w_r$ and $p_r$ share denominator $D_r$, deriving $`4 w_r(y) = p_r(c_0(y)) + w_r(4y \bmod 3^r)`$, the cleared-denominator `Nat` $L^2$ identity (`15 * sum g_k^2 = sum p_m^2 + 2 * sum p_{c0(4^k)} g_{k+1}`), Theorem 1 odometer laws, Theorem 2's lower bound on $3^r - 1$, Theorem 3 (`5, 7 mod 9`), and axiom-free `decide` witnesses for $r = 1, 2$.
@@ -128,14 +128,14 @@ To avoid decoupling from $T_r$ and avoid infinite series in pure `Init`, Lean 4 
 - **Refutation Criteria:** $`\alpha_{\mathrm{eff}}(r)`$ plateaus or increases on any step in $r \in [12, 18]$, OR $`\mathrm{RMSE}_E / \mathrm{RMSE}_P < 1.2`$, OR $\bar{s}(12, 18) / \bar{s}(6, 11) \ge 0.85$.
 
 ### `H010-b`: Critical $L^2$ Linear-Order Drift & $L \log L$ KL Regularity Below $p_c$ ($r = 1..18$)
-- **Conjecture (`[OPEN]`):** Although $p = 2 < p_c$, the positive cross-term of Theorem 2 drives linear-order divergence $L_r \sim c r$ (so $`\pi_\infty \notin L^2(\mathbb{Z}_3)`$ holds), with decaying concavity $`\Delta^2 L_r \to 0`$, while $`r \cdot \Delta D_{\mathrm{KL}}(r)`$ shrinks toward `0` (consistent with finite $`D_{\mathrm{KL}}`$ / $L \log L$ absolute continuity on $\mathbb{Z}_3$).
+- **Conjecture (`[OPEN]`):** Although $p = 2 < p_c$, the positive cross-term of Theorem 2 drives linear-order divergence $L_r \sim c r$ (so $`\pi_\infty \notin L^2(\mathbb{Z}_3)`$ holds), with decaying concavity $`\Delta^2 L_r \to 0`$, while $`r \cdot \Delta D_{\mathrm{KL}}(r)`$ shrinks toward `0` (consistent with finite $`D_{\mathrm{KL}}`$ / $L \log L$ absolute continuity on $`\mathbb{Z}_3`$).
 - **Support Criteria:**
   1. $`\Delta L_r = L_r - L_{r-1} \in [0.45, 0.55]`$ for all $r \in [6, 18]$, with shrinking second differences $`\Delta^2 L_{18} < \Delta^2 L_{12}`$ and $`|\Delta^2 L_{18}| < 5 \times 10^{-4}`$.
   2. $`r \cdot \Delta D_{\mathrm{KL}}(r) := r (D_{\mathrm{KL}}(\pi_r \parallel U_r) - D_{\mathrm{KL}}(\pi_{r-1} \parallel U_{r-1}))`$ decays monotonically over $r = 4..18$ to $< 0.15$ at $r = 18$.
-- **Refutation Criteria:** $`\Delta L_{18} > 0.55`$ or $`\Delta^2 L_{18} \ge \Delta^2 L_{12}`$ (super-linear $L^2$ acceleration), OR $`r \cdot \Delta D_{\mathrm{KL}}(18) \ge 0.20`$ / $`\Delta D_{\mathrm{KL}}(18) \ge 0.02`$ (Cantor-singular regime $\pi_\infty \perp U$).
+- **Refutation Criteria:** $`\Delta L_{18} > 0.55`$ or $`\Delta^2 L_{18} \ge \Delta^2 L_{12}`$ (super-linear $L^2$ acceleration), OR $`r \cdot \Delta D_{\mathrm{KL}}(18) \ge 0.20`$ / $`\Delta D_{\mathrm{KL}}(18) \ge 0.02`$ (Cantor-singular regime $`\pi_\infty \perp U`$).
 
 ### `H010-c`: Deterministic Inverse-Subtree Convergence at the Nilpotent Horizon $k = r$ ($X \le 2^{32}$)
-- **Conjecture (`[OPEN]`):** At the exact nilpotent horizon $k = r$ (where $T_r^r$ has zero Markov mixing error, Theorem 1(f)) plus control horizon $k = r + 2$, the unabsorbed empirical law $\hat{\pi}_{r, k}(X)$ on $[X, 3X)$ for $r \in \{4, 6, 8, 10\}$ and $X \in \{2^{18}, 2^{22}, 2^{26}, 2^{30}, 2^{32}\}$ converges cleanly to $\pi_r$ including its `-1` spike and $L^2$ energy.
+- **Conjecture (`[OPEN]`):** At the exact nilpotent horizon $k = r$ (where $T_r^r$ has zero Markov mixing error, Theorem 1(f)) plus control horizon $k = r + 2$, the unabsorbed empirical law $`\hat{\pi}_{r, k}(X)`$ on $[X, 3X)$ for $`r \in \{4, 6, 8, 10\}`$ and $`X \in \{2^{18}, 2^{22}, 2^{26}, 2^{30}, 2^{32}\}`$ converges cleanly to $\pi_r$ including its `-1` spike and $L^2$ energy.
 - **Support Criteria:** At $X = 2^{32}$, $\Delta_1(6, 6; 2^{32}) < 10^{-3}$, $\Delta_1(8, 8; 2^{32}) < 5 \times 10^{-3}$, absorption $`\alpha_{\mathrm{abs}}(2^{32}, 10) < 10^{-4}`$, and both the `-1` spike ratio $`\hat{\pi}_{r, r}(2^{32}; -1)/\pi_r(-1)`$ and $L^2$ ratio $`\hat{L}_{r, r}(2^{32})/L_r`$ lie in $[0.99, 1.01]$ for $r \le 8$.
 - **Refutation Criteria:** $\Delta_1(6, 6; 2^{32}) \ge 10^{-2}$, OR $\Delta_1(8, 8; 2^{32}) \ge 5 \times 10^{-2}$, OR non-monotonic $\Delta_1$ plateau over $X = 2^{26} \to 2^{32}$, OR tail / $L^2$ ratios outside $[0.95, 1.05]$ for $r \le 6$.
 

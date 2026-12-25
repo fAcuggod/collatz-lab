@@ -11,15 +11,15 @@
 | Track / Claim | Verdict | Tag | Core Finding |
 | :--- | :--- | :--- | :--- |
 | **Track 1 — Exact Modularity, Completeness, Slope-1 & Soundness** | **`PROVEN`** | `[PROVEN]` | Exact bound $b \le m + r$ and integer pruning `(1 << (a + m + r)) <= (3**r) << j` match unpruned brute-force BFS `100%`; `0` failures across exhaustive `step_terras` replay through `(6, 4)`, `[1, 2000]` sweep, and direct `slope1` production verification. |
-| **Track 2 (`H003-a`) — Five-Regime Elimination Decomposition** | **`SUPPORTED_EMPIRICALLY`** *(with `pre(r)` asymptote surprise)* | `[EMPIRICAL]` | `B(k)` beats `A(k)` on every tested $6 \le k \le 16$ (up to `40.60%` relative reduction at $k=14$; `35.53%` at $k=16$ at identical `mod 2^k`). Coupled `D` gives `0.00%` extra over `BC` for $r \in \{1, 2, 3\}$ and turns on at $r \ge 4$ (`0.51%–2.68%`, rescuing multiples of $3$). **Sub-claim falsified:** `pre(r)` plateaus near `53.68%`, not toward the `1/3` floor. |
-| **Track 3 (`H003-b`) — Dual-Metric Pareto Frontier** | **`SUPPORTED_EMPIRICALLY`** | `[EMPIRICAL]` | Under single-table $M = 2^k \cdot 3^r \le 65\,536$, $r = 0$ wins $6/10$ points up to $M \le 512$, and then $r^{\ast}(M)$ saturates strictly in $\{1, 2\}$ across all $12$ points $768 \le M \le 49\,152$ (`BC(14, 1)` = `1.77409%` vs `B(16, 0)` = `2.0798%`). Under factored $2^k + 3^r$, $r^{\ast}$ climbs to $r = 7$ (`1.11644%` at `BC(16, 7)`). |
+| **Track 2 (`H003-a`) — Five-Regime Elimination Decomposition** | **`SUPPORTED_EMPIRICALLY`** *(with `pre(r)` asymptote surprise)* | `[EMPIRICAL]` | `B(k)` beats `A(k)` on every tested $6 \le k \le 16$ (up to `40.60%` relative reduction at $k=14$; `35.53%` at $k=16$ at identical `mod 2^k`). Coupled `D` gives `0.00%` extra over `BC` for $`r \in \{1, 2, 3\}`$ and turns on at $r \ge 4$ (`0.51%–2.68%`, rescuing multiples of $3$). **Sub-claim falsified:** `pre(r)` plateaus near `53.68%`, not toward the `1/3` floor. |
+| **Track 3 (`H003-b`) — Dual-Metric Pareto Frontier** | **`SUPPORTED_EMPIRICALLY`** | `[EMPIRICAL]` | Under single-table $`M = 2^k \cdot 3^r \le 65\,536`$, $r = 0$ wins $6/10$ points up to $M \le 512$, and then $r^{\ast}(M)$ saturates strictly in $`\{1, 2\}`$ across all $12$ points $`768 \le M \le 49\,152`$ (`BC(14, 1)` = `1.77409%` vs `B(16, 0)` = `2.0798%`). Under factored $2^k + 3^r$, $r^{\ast}$ climbs to $r = 7$ (`1.11644%` at `BC(16, 7)`). |
 
 ---
 
 ## 1. Track 1 — Soundness, Completeness & Slope-1 Findings (`[PROVEN]` & `[EMPIRICAL]`)
 
 - **Exhaustive Certificate Replay (`[EMPIRICAL]`):** Across `(6, 0)`, `(8, 0)`, `(6, 1)`, `(6, 2)`, `(5, 3)`, `(4, 4)`, and `(6, 4)`, the first `3` integers $n > \mathrm{cutoff}$ in every eliminated residue class passed exact `step_terras` replay — satisfying $1 \le n' < n$ and $T^j(n) = T^L(n')$ — with `0` failures.
-- **Unpruned BFS Equivalence (`[EMPIRICAL]`):** `coalescence_sieve_mod_2k(k)` ($1 \le k \le 7$) and `joint_sieve_mod_2k_3r(k, r)` ($1 \le k \le 6, r \in \{1, 2\}$ and $1 \le k \le 4, r = 4$) matched an independent unpruned brute-force BFS (`b_min=1`, no non-backtracking skip, no double $U_0$ skip) with `100%` identical survivor sets.
+- **Unpruned BFS Equivalence (`[EMPIRICAL]`):** `coalescence_sieve_mod_2k(k)` ($1 \le k \le 7$) and `joint_sieve_mod_2k_3r(k, r)` ($`1 \le k \le 6, r \in \{1, 2\}`$ and $1 \le k \le 4, r = 4$) matched an independent unpruned brute-force BFS (`b_min=1`, no non-backtracking skip, no double $U_0$ skip) with `100%` identical survivor sets.
 - **Inductive Sweep `[1, 2000]` (`[EMPIRICAL]`):** Using `D(6, 2)` (`M = 576`, `thr = 4`, `35/576` surviving classes), verifying only $n \le 4$ and surviving residues directly certifies all integers in `[1, 2000]` via strong induction.
 - **Slope-1 Translations (`[PROVEN]` & `[EMPIRICAL]`):** `find_coalescence_certificate` strictly rejects trivial backtracking ($A = Q, B = 0$) and produces genuine downward slope-1 translations when restricted to $b = m$ (e.g., `j = 11, m = 7, C = 4591` yields $n' = n - 2$ with `cutoff = 0`). Across all surviving `B(k)` nodes for $k \le 16$, however, `slope1_count == 0`: surviving `A(k)` classes concentrate odd steps early — minimizing $C(v)$ — or are already pruned by shorter strict contractions ($A < Q$) before reaching length $j$. (**Scope caveat:** completeness holds over single uniform certificates of depth $j \le k$, not unions of distinct certificates splitting at depth $k + 1$.)
 
@@ -29,7 +29,7 @@
 
 ### 2.1 Pure Ternary Preimage Sieve `pre(r)` mod `3^r` (`j = 0`, `thr = 0`)
 
-| `r` | Modulus `3^r` | Survivors | Exact Fraction $S_{\mathrm{pre}}(r)$ | Surviving (%) | Dead-Leaf Margin above `1/3` |
+| `r` | Modulus `3^r` | Survivors | Exact Fraction $`S_{\mathrm{pre}}(r)`$ | Surviving (%) | Dead-Leaf Margin above `1/3` |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | `0` | `1` | `1` | `1` | `100.0000%` | `+66.67 pp` |
 | `1` | `3` | `2` | `2/3` | `66.6667%` | `+33.33 pp` |
@@ -58,7 +58,7 @@
 
 - On every tested $k \in [6, 16]$, `B(k)` strictly outperforms `A(k)` using the **exact same power-of-two modulus** `2^k` and the **same threshold** (`thr <= 24`), eliminating `12.50%–40.60%` of `A(k)`'s survivors (`k=16`: `2114 -> 1363`, `-35.53%`) with zero ternary division overhead.
 
-### 2.3 Pure Coupled Gain `D(k, r)` vs. `BC(k, r)` (`67` pairs, $M = 2^k \cdot 3^r \le 65\,536$)
+### 2.3 Pure Coupled Gain `D(k, r)` vs. `BC(k, r)` (`67` pairs, $`M = 2^k \cdot 3^r \le 65\,536`$)
 
 | `r` | Tested `k` Range | Min Extra vs. `BC` | Max Extra vs. `BC` | Representative Pairs (`D` extra / `BC` surv., rescued $3 \mid n$) |
 | :---: | :---: | :---: | :---: | :--- |
@@ -71,7 +71,7 @@
 | `7` | `1..4` | `1.28%` (`k=1,2,3`) | `2.67%` (`k=4`) | `(4, 7)`: `94 / 3522` (`2.67%`, `72` rescued) |
 | `8` | `1..3` | `1.28%` (`k=1,2,3`) | `1.28%` (`k=3`) | `(3, 8)`: `90 / 7044` (`1.28%`, `48` rescued) |
 
-- **Why `BC` baseline matters:** Comparing `D` only against `C = A × pre(r)` would falsely credit coupling for `~35%–40%` gains that actually come from `B(k)` alone. Against `BC`, genuine coupling (`D`) is **identically zero** for all tested $r \in \{1, 2, 3\}$ and caps at **`2.68%`** for $r \ge 4$, satisfying `H003-a` part (3)'s $< 10\%$ falsification bound.
+- **Why `BC` baseline matters:** Comparing `D` only against `C = A × pre(r)` would falsely credit coupling for `~35%–40%` gains that actually come from `B(k)` alone. Against `BC`, genuine coupling (`D`) is **identically zero** for all tested $`r \in \{1, 2, 3\}`$ and caps at **`2.68%`** for $r \ge 4$, satisfying `H003-a` part (3)'s $< 10\%$ falsification bound.
 - **Dead-leaf rescue witness (`[PROVEN]`):** At `(4, 4)` (`M = 1296`), residue `(11 mod 16, 60 mod 81)` corresponds via CRT to $n_0 = 1275$ (which satisfies $3 \mid 1275$, unprunable at $j = 0$). After $4$ forward Terras steps ($m = 3, C = 23$), $T^4(1275) = 2153$ escapes multiples of $3$ and merges along `word = (0, 0, 1, 1, 1, 0, 1, 1, 1, 1)` ($L = 10, a = 3, b = 7$) into $n' = (64n - 33)/81 < n$ (`cutoff = 0`, $1275 \mapsto 1007$, $T^4(1275) = T^{10}(1007) = 2153$).
 
 ---
@@ -80,10 +80,10 @@
 
 ![H003 Joint Modular Sieve Pareto](figures/h003_joint_sieve_pareto.png)
 
-### 3.1 Single-Modulus Budget ($M = 2^k \cdot 3^r \le 65\,536$, `22` exact Pareto points)
+### 3.1 Single-Modulus Budget ($`M = 2^k \cdot 3^r \le 65\,536`$, `22` exact Pareto points)
 
 - **Small-budget regime ($M \le 512$):** $r = 0$ (`A` or `B`) holds `6` of the first `10` Pareto points (`A(1,0)`, `A(2,0)`, `A(5,0)`, `B(6,0)`, `B(8,0)`, `B(9,0)`), interleaved with `r = 1` (`C(2,1)`, `C(5,1)`, `BC(6,1)`, `BC(7,1)`).
-- **Large-budget regime ($768 \le M \le 49\,152$):** Across all `12` consecutive Pareto steps, the optimal ternary depth $r^{\ast}(M)$ saturates strictly in **`{1, 2}`** (`BC(k, 1)` alternating with `BC(k-1, 2)`):
+- **Large-budget regime ($`768 \le M \le 49\,152`$):** Across all `12` consecutive Pareto steps, the optimal ternary depth $r^{\ast}(M)$ saturates strictly in **`{1, 2}`** (`BC(k, 1)` alternating with `BC(k-1, 2)`):
   - `M = 768` ($\log_2 M = 9.58$): `BC(8, 1)` -> `4.16667%` (`1/24`), `thr = 24`
   - `M = 2304` ($\log_2 M = 11.17$): `BC(8, 2)` -> `3.47222%` (`5/144`), `thr = 24`
   - `M = 12288` ($\log_2 M = 13.58$): `BC(12, 1)` -> `2.34375%` (`3/128`), `thr = 24`

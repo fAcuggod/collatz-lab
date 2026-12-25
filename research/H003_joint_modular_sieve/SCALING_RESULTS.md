@@ -17,10 +17,10 @@ At $j = 0$, a pure inverse word $w$ with $b$ occurrences of $U_1$ and $a$ occurr
 a_{\max}(b) = \max\big\{a \in \mathbb{Z}_{\ge 0} : 2^{a+b} < 3^b\big\} = \lfloor b \log_2(3/2) \rfloor.
 ```
 
-Suppose $w$ is a **minimal** contracting word of weight $r \ge 2$ (no proper prefix of weight $1 \le b' < r$ contracts). Then $w$ must end in $U_1$, so its prefix immediately before the final $U_1$ has counts $(a, r - 1)$ and must **not** contract: $2^{a + r - 1} > 3^{r - 1}$, forcing $a > a_{\max}(r - 1)$. Since $3/2 < 2$, consecutive thresholds satisfy $`a_{\max}(r) - a_{\max}(r - 1) \in \{0, 1\}`$, yielding two exact cases:
+Suppose $w$ is a **minimal** contracting word of weight $r \ge 2$ (no proper prefix of weight $1 \le b' < r$ contracts). Then $w$ must end in $U_1$, so its prefix immediately before the final $U_1$ has counts $(a, r - 1)$ and must **not** contract: $2^{a + r - 1} > 3^{r - 1}$, forcing $`a > a_{\max}(r - 1)`$. Since $3/2 < 2$, consecutive thresholds satisfy $`a_{\max}(r) - a_{\max}(r - 1) \in \{0, 1\}`$, yielding two exact cases:
 
 1. **Plateau Case — when $`a_{\max}(r) = a_{\max}(r - 1)`$:** No integer $a$ satisfies $`a_{\max}(r - 1) < a \le a_{\max}(r)`$. Hence **zero** minimal contracting words of weight $r$ exist, and $`S_{\mathrm{pre}}(r) = S_{\mathrm{pre}}(r - 1)`$ identically (`r = 3, 5, 8, 10, 13, 15, 17, 20`).
-2. **Active Drop Case — when $`a_{\max}(r) = a_{\max}(r - 1) + 1`$:** Then $a = a_{\max}(r)$ is uniquely pinned, and minimal contracting words correspond to valid binary ballot words ($a_{\max}(r)$ zeros and $r$ ones) ending in $1$ whose proper prefixes $(a', b')$ satisfy $2^{a'+b'} > 3^{b'}$. Moreover, because $`D_w \equiv 2^{L - L_t} D_{w_{\le t}} \pmod{3^{b_t}}`$ and $\gcd(2, 3) = 1$, $2^L s \equiv D_w \pmod{3^r}$ forces every intermediate $y_t \in \mathbb{Z}$ and $y_{t-1} \equiv 2 \pmod 3$ at each $U_1$ step automatically.
+2. **Active Drop Case — when $`a_{\max}(r) = a_{\max}(r - 1) + 1`$:** Then $`a = a_{\max}(r)`$ is uniquely pinned, and minimal contracting words correspond to valid binary ballot words ($`a_{\max}(r)`$ zeros and $r$ ones) ending in $1$ whose proper prefixes $(a', b')$ satisfy $2^{a'+b'} > 3^{b'}$. Moreover, because $`D_w \equiv 2^{L - L_t} D_{w_{\le t}} \pmod{3^{b_t}}`$ and $\gcd(2, 3) = 1$, $2^L s \equiv D_w \pmod{3^r}$ forces every intermediate $y_t \in \mathbb{Z}$ and $`y_{t-1} \equiv 2 \pmod 3`$ at each $U_1$ step automatically.
 
 ### 1.2 Exact Table `pre(0..20)` (`[EMPIRICAL]`, `0.20s` total in Rust)
 
@@ -62,10 +62,10 @@ Suppose $w$ is a **minimal** contracting word of weight $r \ge 2$ (no proper pre
 
 - Across all `16,777,216` classes at `k = 24`, `B(k)` yields `970,480` strict contractions and **`0` slope-1 eliminations**, jumping in threshold from `24` to **`27`** at `k = 23`.
 
-### 2.2 Bottom-Up Lookahead ($\Delta \in \{1, 2, 4\}$) & Extended `{A, B, C, BC}` Frontier
+### 2.2 Bottom-Up Lookahead ($`\Delta \in \{1, 2, 4\}`$) & Extended `{A, B, C, BC}` Frontier
 
-- **Bottom-up lookahead (`[EMPIRICAL]`):** Lifting by $\Delta \in \{1, 2, 4\}$ bits yields `0.00%` extra pruning on `B(8)`, `B(12)`, and `B(16)`, `-0.11%` on `B(18)` (`4,600 -> 4,595`), and `-0.15%` on `B(20)` (`15,870 -> 15,846`). Crucially, lookahead at `(k, delta)` inherits the deeper threshold `B_thr(k + delta)` (rising to **`eff_thr = 27`** at `(20, 4)`).
-- **Extended `{A, B, C, BC}` Pareto Frontier (`M <= 2^24 = 16,777,216`, `35` points):** Every single Pareto-optimal point from `M = 768` (`BC(8, 1)`) through `M = 12,582,912` (`BC(22, 1)` = **`0.82932%`**, `thr = 24`) selects **`r*(M) in {1, 2}`**. Note: coupled `D(k, r)` is **not** evaluated beyond $M = 65\,536$, so this extended frontier covers `{A, B, C, BC}` only.
+- **Bottom-up lookahead (`[EMPIRICAL]`):** Lifting by $`\Delta \in \{1, 2, 4\}`$ bits yields `0.00%` extra pruning on `B(8)`, `B(12)`, and `B(16)`, `-0.11%` on `B(18)` (`4,600 -> 4,595`), and `-0.15%` on `B(20)` (`15,870 -> 15,846`). Crucially, lookahead at `(k, delta)` inherits the deeper threshold `B_thr(k + delta)` (rising to **`eff_thr = 27`** at `(20, 4)`).
+- **Extended `{A, B, C, BC}` Pareto Frontier (`M <= 2^24 = 16,777,216`, `35` points):** Every single Pareto-optimal point from `M = 768` (`BC(8, 1)`) through `M = 12,582,912` (`BC(22, 1)` = **`0.82932%`**, `thr = 24`) selects **`r*(M) in {1, 2}`**. Note: coupled `D(k, r)` is **not** evaluated beyond $`M = 65\,536`$, so this extended frontier covers `{A, B, C, BC}` only.
 
 ![H003 Rust Scaling](figures/h003_rust_scaling.png)
 

@@ -59,7 +59,7 @@
 
 ### 2.1 Component A — Ballot-Bridge vs. Complement $`A_{RR}`$ (`29` Records)
 
-*(Note: on `D3(12,6)=3367`, the full-space dominant eigenvector sits on a non-$`H_d`$ coset with `mass_b = 0.0`, so `cos_alpha_r` is reported as `null` / `—` rather than normalizing residual noise; `rho_arr` runs `480` steps matching `rho_full` using `f32` for $`d > 100\text{k}`$.)*
+(Note: on `D3(12,6)=3367`, the full-space dominant eigenvector sits on a coset outside $`H_d`$ with `mass_b = 0.0`, so `cos_alpha_r` is reported as `null` / `—` rather than normalizing residual noise; `rho_arr` runs `480` steps matching `rho_full` using `f32` for $`d > 100\text{k}`$.)
 
 | Family | Label | $`d`$ | $`c_k`$ | $`\rho(A_{BB})`$ | $`\rho_{\mathrm{full}}`$ | $`\rho(A_{RR})`$ | $`\cos\alpha_R`$ | $`\lVert v_B \rVert_2^2`$ | $`S_{\mathrm{smooth}}(1/5)`$ Mass |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -89,12 +89,12 @@
 
 | Finding | Severity | Resolution Applied |
 | :--- | :--- | :--- |
-| Unmatched `$` at `HYPOTHESIS.md:51` + minor MathJax | `MAJOR` / `MINOR` | Fixed `HYPOTHESIS.md:51,114`, `results.md:26,78`, and `formal/README.md:135` (`v_{\ast}`); verified `0` linter issues. |
+| Unmatched `$` at `HYPOTHESIS.md:51` + minor MathJax | `MAJOR` / `MINOR` | Fixed `HYPOTHESIS.md:51,114`, `results.md:26,78`, and `formal/README.md:135` ($`v_{\ast}`$); verified `0` linter issues. |
 | Stale `rho(A_BB)` 6-digit table values in `results.md` | `MAJOR` | Re-extracted all values verbatim from `native_results.json` (`0.638411`, `0.718177`, etc.). |
 | Spurious `cos_alpha_r` on coset-decoupled `3367` | `MAJOR` | Guarded `cos_alpha_r` in `lib.rs` with `mass_b < 1e-8` returning `None` (`null`), plus unit test `test_cos_alpha_r_null_when_vb_zero`. |
 | Missing `step0(v_*)` (`j = 0`) no-shortcut proof | `MAJOR` | Added `step0_vstar_no_shortcut` & generalized Lean theorems (`H008BallotBridge.lean`) and Python `experiment.py` to `j = 0..c - 1`. |
 | Tautological `N = 1009` check in `test_experiment.py` | `MAJOR` | Built exact Python SplitMix64 + dense `1009 x 1009` `eigvals` cross-check (`seed_diff = 4.37e-11`, `eig_diff = 5.59e-4`). |
-| `rho_arr` step count & spec precision notes | `MINOR` | Matched `steps_arr = 480`, documented `f32` precision, aligned `HYPOTHESIS.md:107` to `N ~ \|D_3\|`, tightened Lean docstrings & `results.md:49`. |
+| `rho_arr` step count & spec precision notes | `MINOR` | Matched `steps_arr = 480`, documented `f32` precision, aligned `HYPOTHESIS.md:107` to $`N \sim \lvert D_3 \rvert`$, tightened Lean docstrings & `results.md:49`. |
 
 ---
 

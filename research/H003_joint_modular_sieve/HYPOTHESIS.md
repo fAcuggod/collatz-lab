@@ -25,13 +25,13 @@ Let $T$ be the accelerated Terras map: $T(n) = n/2$ for even $n$ and $T(n) = (3n
 - $U_0(y) = 2y$, valid for all $y \ge 1$, satisfying $T(U_0(y)) = y$.
 - $U_1(y) = (2y - 1)/3$, valid **if and only if** $y \equiv 2 \pmod 3$ (which forces $y \ge 2$ and yields an odd integer $1 \le U_1(y) < y$ satisfying $T(U_1(y)) = y$).
 
-A forward prefix of $j$ Terras steps ($0 \le j \le k$) with $m$ odd steps defines $T^j(n) = (3^m n + C)/2^j$. Applying a backward word $w \in \{0, 1\}^L$ with $a$ occurrences of $U_0$ and $b$ occurrences of $U_1$ ($L = a + b$) defines the affine candidate
+A forward prefix of $j$ Terras steps ($0 \le j \le k$) with $m$ odd steps defines $T^j(n) = (3^m n + C)/2^j$. Applying a backward word $`w \in \{0, 1\}^L`$ with $a$ occurrences of $U_0$ and $b$ occurrences of $U_1$ ($L = a + b$) defines the affine candidate
 
 ```math
 n' = U_w(T^j(n)) = \frac{2^L(3^m n + C) - 2^j D_w}{2^j \cdot 3^b} = \frac{A n + B}{Q},
 ```
 
-where $A = 2^L 3^m$, $Q = 2^j 3^b$, $B = 2^L C - 2^j D_w$, and $D_w \ge 0$ is accumulated recursively by $D_\varepsilon = 0$, $D_{w 0} = 2 D_w$, $D_{w 1} = 2 D_w + 3^{b(w)}$. We partition sieving into five exact regimes:
+where $A = 2^L 3^m$, $Q = 2^j 3^b$, $B = 2^L C - 2^j D_w$, and $D_w \ge 0$ is accumulated recursively by $`D_\varepsilon = 0`$, $`D_{w 0} = 2 D_w`$, $`D_{w 1} = 2 D_w + 3^{b(w)}`$. We partition sieving into five exact regimes:
 
 - **Regime `A(k)`:** Pure Terras descent `mod 2^k` ($r = 0$, $L = 0$, matching `sieve_mod_2k(k)`).
 - **Regime `B(k)`:** `mod 2^k` descent plus **free `mod 2^k` coalescence** ($r = 0$, $1 \le j \le k$, $1 \le b \le m$), where $3^m \mid 3^m n$ makes the congruence of $T^j(n) \bmod 3^b$ completely independent of $n \bmod 3$.
@@ -66,7 +66,7 @@ Any minimal certificate with $L \ge 1$ must end in $U_1$ (making $n'$ odd), beca
 #### 3. Contraction, Slope-1 Translations, and Strong Induction
 - **Contraction ($A < Q$):** $n' < n \iff (Q - A) n > B \iff n > \max(0, \lfloor B / (Q - A) \rfloor)$.
 - **Slope-1 Translation ($A = Q$ and $B < 0$):** By unique factorization, $2^L 3^m = 2^j 3^b \implies L = j$ and $b = m$, so every slope-1 translation lies strictly inside Regime `B(k)` (independent of `mod 3^r`). Here $n' = n + B/Q < n$ for all $n \ge 1$ (`cutoff = 0`). The case $A = Q, B = 0$ (trivial backtracking $n' = n$) is strictly excluded.
-- **Soundness:** For every $n > \mathrm{threshold}$ in a pruned class, $1 \le n' < n$ and $T^j(n) = T^L(n')$. Assuming by strong induction that all integers in $[1, n-1]$ converge to $1$, $n'$ reaches $1$ in some finite number of Terras steps $s$. If $s \ge L$, $T^j(n) = T^L(n')$ also reaches $1$; if $s < L$, $T^j(n) = T^{L-s}(1)$ lies in the closed orbit of $1$ under $T$, which is $\{1, 2\}$ and also reaches $1$. Thus convergence of $n$ follows without circularity. (**Distinction:** Regime `A(k)` certifies a finite stopping time $T^j(n) < n$ directly, whereas `B`, `C`, `BC`, and `D` certify inductive convergence assuming all $1 \le m < n$ converge.)
+- **Soundness:** For every $n > \mathrm{threshold}$ in a pruned class, $1 \le n' < n$ and $T^j(n) = T^L(n')$. Assuming by strong induction that all integers in $[1, n-1]$ converge to $1$, $n'$ reaches $1$ in some finite number of Terras steps $s$. If $s \ge L$, $T^j(n) = T^L(n')$ also reaches $1$; if $s < L$, $T^j(n) = T^{L-s}(1)$ lies in the closed orbit of $1$ under $T$, which is $`\{1, 2\}`$ and also reaches $1$. Thus convergence of $n$ follows without circularity. (**Distinction:** Regime `A(k)` certifies a finite stopping time $T^j(n) < n$ directly, whereas `B`, `C`, `BC`, and `D` certify inductive convergence assuming all $1 \le m < n$ converge.)
 
 #### 4. Dead-Leaf Floor for Pure Preimage Sieving (`j = 0`)
 For any integer $n$ with $3 \mid n$, $2^a n \equiv 0 \pmod 3$ for every $a \ge 0$, so $U_1$ is never applicable (`is_dead_leaf(n)` in `src/collatz_lab/tree/inverse.py`). Consequently, no multiple of $3$ can ever be eliminated at $j = 0$, enforcing the hard lower bound
@@ -80,7 +80,7 @@ S_{\mathrm{pre}}(r) \ge \frac{1}{3} \qquad \forall\, r \ge 1.
 ## Track 2 (`H003-a`) & Track 3 (`H003-b`) `[OPEN]` / `[EMPIRICAL]`
 
 #### H003-a: Five-Regime Elimination Decomposition
-Across $k \in [1, 16]$, $r \in [0, 8]$, and coupled pairs $M = 2^k \cdot 3^r \le 2^{16} = 65\,536$, we decompose exact surviving fractions $S_A(k)$, $S_B(k)$, $S_{\mathrm{pre}}(r)$, $S_C(k, r)$, $S_{BC}(k, r)$, and $S_D(k, r)$, predicting:
+Across $k \in [1, 16]$, $r \in [0, 8]$, and coupled pairs $`M = 2^k \cdot 3^r \le 2^{16} = 65\,536`$, we decompose exact surviving fractions $S_A(k)$, $S_B(k)$, $`S_{\mathrm{pre}}(r)`$, $S_C(k, r)$, $`S_{BC}(k, r)`$, and $S_D(k, r)$, predicting:
 1. Regime `B(k)` achieves a strict non-zero reduction over `A(k)` for every $k \ge 6$ at identical modulus $2^k$.
 2. In `pre(r)`, major jumps occur at $r = 1$ ($2/3$) and $r = 2$ ($5/9$), with rapid saturation toward $1/3$ for $r \ge 3$.
 3. Coupled Regime `D(k, r)` eliminates genuinely extra classes beyond `BC(k, r)` (including rescuing multiples of $3$ once $j \ge 1$ leaves the dead-leaf residue), but this pure coupling gain is small relative to `B` and `C`.
@@ -89,7 +89,7 @@ Across $k \in [1, 16]$, $r \in [0, 8]$, and coupled pairs $M = 2^k \cdot 3^r \le
 
 #### H003-b: Dual-Metric Pareto Frontier
 We extract exact Pareto frontiers using `fractions.Fraction` under:
-1. **Single-Table Modulus Budget ($M = 2^k \cdot 3^r$):** Effective table size in bits $\log_2 M = k + r \log_2 3$. We predict that small $r \in \{1, 2\}$ strictly dominate $r = 0$ on the frontier up to some finite optimum $r^{\ast}(M)$, after which larger $r$ suffer diminishing returns compared to adding bits to $k$.
+1. **Single-Table Modulus Budget ($M = 2^k \cdot 3^r$):** Effective table size in bits $\log_2 M = k + r \log_2 3$. We predict that small $`r \in \{1, 2\}`$ strictly dominate $r = 0$ on the frontier up to some finite optimum $r^{\ast}(M)$, after which larger $r$ suffer diminishing returns compared to adding bits to $k$.
 2. **Factored Two-Bitset Budget ($2^k + 3^r$):** Comparing two separate bitsets (`C` and `BC`) against a single table (`A` and `B`).
 
-- **Falsification Criteria (`H003-b`):** Refuted if $r = 0$ (`A` or `B`) dominates the entire single-modulus Pareto frontier for $M \le 65\,536$, or if the Pareto-optimal $r^{\ast}(M)$ grows monotonically without saturation across the measured range.
+- **Falsification Criteria (`H003-b`):** Refuted if $r = 0$ (`A` or `B`) dominates the entire single-modulus Pareto frontier for $`M \le 65\,536`$, or if the Pareto-optimal $r^{\ast}(M)$ grows monotonically without saturation across the measured range.

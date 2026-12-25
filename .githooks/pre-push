@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Mandatory pre-push gate: runs full static + unit test suite and live GitHub
+# `/markdown` renderer verification on changed Markdown files before pushing.
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "$ROOT_DIR"
+
+echo "[pre-push] Running full core + Markdown/MathJax unit test suite..."
+PYTHONPATH=src python3 -m unittest discover -s tests -q
+
+# Collect Markdown files modified relative to origin/main (or audit all if unavailable)
+CHANGED_MD=()
+if git rev-parse --verify origin/main >/dev/null 2>&1; then
+    while IFS= read -r f; do
+        [[ -n "$f" && -f "$f" ]] && CHANGED_MD+=("$f")
+    done < <(git diff --name-only --diff-filter=ACMR origin/main..HEAD -- '*.md')
+fi
+
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    if (( ${#CHANGED_MD[@]} > 0 )); then
+        echo "[pre-push] Verifying ${#CHANGED_MD[@]} changed .md file(s) against GitHub live /markdown API..."
+        python3 tests/test_markdown_mathjax.py --live-github "${CHANGED_MD[@]}"
+    else
+        echo "[pre-push] No .md changes vs origin/main; static audit already verified all .md files."
+    fi
+else
+    echo "[pre-push] WARNING: gh CLI not authenticated; skipped --live-github check (static 15-rule audit passed)."
+fi
+
+echo "[pre-push] All pre-push checks passed."

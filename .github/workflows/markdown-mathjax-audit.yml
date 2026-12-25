@@ -1,0 +1,49 @@
+name: Markdown MathJax & Core Test Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-mathjax-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run core Python & static Markdown/MathJax unit tests
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -q
+
+      - name: Run live GitHub /markdown MathJax rendering audit across all .md files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tests/test_markdown_mathjax.py --live-github
+
+      - name: Verify pure ASCII in arXiv LaTeX preprints
+        run: |
+          python3 - <<'EOF'
+          import glob, sys
+          bad = []
+          for fn in sorted(glob.glob("papers/*/main.tex") + glob.glob("papers/*/references.bib")):
+              data = open(fn, "rb").read()
+              non_ascii = [i for i, b in enumerate(data) if b >= 128]
+              if non_ascii:
+                  bad.append((fn, len(non_ascii)))
+          if bad:
+              for fn, cnt in bad:
+                  print(f"ERROR: {fn} contains {cnt} non-ASCII byte(s).")
+              sys.exit(1)
+          print("ASCII_LATEX_OK")
+          EOF

@@ -16,8 +16,8 @@
 | Sub-Track | Pre-Registered Verdict | Evidence Classification | Core Scientific Finding |
 | :--- | :--- | :--- | :--- |
 | **Track 1 — Trace, Cyclic & Orbit Structure** | `PROVEN` | `[PROVEN]` + `[EMPIRICAL]` | 3-way equivalence (brute force, exact $O(k \cdot m \cdot d)$ DP, affine trace) verified across all `11` test cases including negative cycle $n = -17$ ($N_0(11, 7; 139) = 11$); $k \mid N_0$ whenever $\gcd(k, m) = 1$; $H_d$-orbit invariance verified on prime and composite moduli. |
-| **H002-a — Single-Prime Spectral Equidistribution** | `SUPPORTED_EMPIRICALLY` | `[EMPIRICAL]` (`m <= 41`, `k <= 120`, `p <= 3000`) | `0` dense single-prime obstructions (`dens >= 20`) across `72` evaluations; `5` sparse obstructions (`(5,3) p=5`, `(7,4) p=47`, `(8,5) p=13`, `(12,7) p=83`, `(13,8) p=233`). All `7` fixed primes decay exponentially below $\rho_{\text{cauchy}}^k$; `(65, 41)` gives exact $\delta \approx 1.80 \times 10^{-9}$ (`p=19`) and $5.74 \times 10^{-9}$ (`p=29`). |
-| **H002-b — CRT Composite Obstructions & Independence** | `INCONCLUSIVE` | `[EMPIRICAL]` (`d <= 3000`, `31` composite pairs) | Discovered **1 genuine composite CRT obstruction** ruling out cycles in $\mathbb{Z}_{(590)}$: `(10, 6) mod 295` ($N_0(5) = 60$, $N_0(59) = 10$, yet $N_0(295) = 0$). Under the literal `dens >= 20` cutoff, `2` moderate-length pairs (`(20,12) d=295` and `(26,16) d=1631`) violate $\lvert R - 1 \rvert > 0.05$; for $k \ge 27$, all `26` remaining dense pairs satisfy $\lvert R - 1 \rvert \le 7.89 \times 10^{-3}$, plunging to $1.02 \times 10^{-7}$ at `(65, 41) mod 551`. |
+| **H002-a — Single-Prime Spectral Equidistribution** | `SUPPORTED_EMPIRICALLY` | `[EMPIRICAL]` (`m <= 41`, `k <= 120`, `p <= 3000`) | `0` dense single-prime obstructions (`dens >= 20`) across `72` evaluations; `5` sparse obstructions (`(5,3) p=5`, `(7,4) p=47`, `(8,5) p=13`, `(12,7) p=83`, `(13,8) p=233`). All `7` fixed primes decay exponentially below $`\rho_{\text{cauchy}}^k`$; `(65, 41)` gives exact $\delta \approx 1.80 \times 10^{-9}$ (`p=19`) and $5.74 \times 10^{-9}$ (`p=29`). |
+| **H002-b — CRT Composite Obstructions & Independence** | `INCONCLUSIVE` | `[EMPIRICAL]` (`d <= 3000`, `31` composite pairs) | Discovered **1 genuine composite CRT obstruction** ruling out cycles in $`\mathbb{Z}_{(590)}`$: `(10, 6) mod 295` ($N_0(5) = 60$, $N_0(59) = 10$, yet $N_0(295) = 0$). Under the literal `dens >= 20` cutoff, `2` moderate-length pairs (`(20,12) d=295` and `(26,16) d=1631`) violate $\lvert R - 1 \rvert > 0.05$; for $k \ge 27$, all `26` remaining dense pairs satisfy $\lvert R - 1 \rvert \le 7.89 \times 10^{-3}$, plunging to $1.02 \times 10^{-7}$ at `(65, 41) mod 551`. |
 
 ---
 
@@ -39,11 +39,11 @@ Across `40` catalog pairs (`m <= 41` minimal upper pairs + CF upper convergents/
 
 | $(k, m)$ | Pair Kind | $p$ | Full $D$? | $\binom{k}{m}$ | Expected $E = \binom{k}{m}/p$ | Density $\frac{\binom{k}{m}}{k \cdot p}$ | Ring Excluded |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| `(5, 3)` | `semiconvergent` | `5` | `True` ($D=5$) | `10` | `2.000` | `0.4000` | $\mathbb{Z}_{(10)}$ |
-| `(7, 4)` | `minimal_upper` | `47` | `True` ($D=47$) | `35` | `0.745` | `0.1064` | $\mathbb{Z}_{(94)}$ |
-| `(8, 5)` | `convergent` | `13` | `True` ($D=13$) | `56` | `4.308` | `0.5385` | $\mathbb{Z}_{(26)}$ |
-| `(12, 7)` | `minimal_upper` | `83` | `False` ($D=1909$) | `792` | `9.542` | `0.7952` | $\mathbb{Z}_{(166)}$ |
-| `(13, 8)` | `minimal_upper` | `233` | `False` ($D=1631$) | `1287` | `5.524` | `0.4249` | $\mathbb{Z}_{(466)}$ |
+| `(5, 3)` | `semiconvergent` | `5` | `True` ($D=5$) | `10` | `2.000` | `0.4000` | $`\mathbb{Z}_{(10)}`$ |
+| `(7, 4)` | `minimal_upper` | `47` | `True` ($D=47$) | `35` | `0.745` | `0.1064` | $`\mathbb{Z}_{(94)}`$ |
+| `(8, 5)` | `convergent` | `13` | `True` ($D=13$) | `56` | `4.308` | `0.5385` | $`\mathbb{Z}_{(26)}`$ |
+| `(12, 7)` | `minimal_upper` | `83` | `False` ($D=1909$) | `792` | `9.542` | `0.7952` | $`\mathbb{Z}_{(166)}`$ |
+| `(13, 8)` | `minimal_upper` | `233` | `False` ($D=1631$) | `1287` | `5.524` | `0.4249` | $`\mathbb{Z}_{(466)}`$ |
 
 **Dense obstructions ($\binom{k}{m} / (k \cdot p) \ge 20$):** `0 / 72`.
 
@@ -60,7 +60,7 @@ Across `40` catalog pairs (`m <= 41` minimal upper pairs + CF upper convergents/
 
 ### 2.3 Fixed-Prime Spectral Decay vs. Complex-Saddle Cauchy Bound ($k \le 120$)
 
-| Prime $p$ | Lattice Points | Empirical $\hat{\rho}$ ($k \ge 20$) | Real Saddle $\rho_{\text{saddle}}$ ($\phi = 0$) | Cauchy Contour $\rho_{\text{cauchy}}$ |
+| Prime $p$ | Lattice Points | Empirical $\hat{\rho}$ ($k \ge 20$) | Real Saddle $`\rho_{\text{saddle}}`$ ($\phi = 0$) | Cauchy Contour $`\rho_{\text{cauchy}}`$ |
 | :---: | :---: | :---: | :---: | :---: |
 | `5` | `73` | `0.8257` | `0.8359` | `0.8359` |
 | `7` | `49` | `0.6980` | `0.7026` | `0.7166` |
@@ -70,7 +70,7 @@ Across `40` catalog pairs (`m <= 41` minimal upper pairs + CF upper convergents/
 | `23` | `25` | `0.7385` | `0.7473` | `0.7511` |
 | `29` | `10` | `0.7031` | `0.7535` | `0.7535` |
 
-**Key Spectral Finding:** For $p = 13$, the real saddle point at $\phi = 0$ ($\rho_{\text{saddle}} = 0.6969$) **underestimates** the empirical decay rate ($\hat{\rho} = 0.7306$), confirmed along the exact fixed-slope ray $(8t, 5t)$ up to $k = 160$ where $\delta^{1/k} = 0.7342 > 0.6969$. Off-axis complex saddle points on $|z| = z_0$ ($\rho_{\text{cauchy}} = 0.7702$) govern the true decay envelope for all `7` primes.
+**Key Spectral Finding:** For $p = 13$, the real saddle point at $\phi = 0$ ($`\rho_{\text{saddle}} = 0.6969`$) **underestimates** the empirical decay rate ($\hat{\rho} = 0.7306$), confirmed along the exact fixed-slope ray $(8t, 5t)$ up to $k = 160$ where $\delta^{1/k} = 0.7342 > 0.6969$. Off-axis complex saddle points on $|z| = z_0$ ($`\rho_{\text{cauchy}} = 0.7702`$) govern the true decay envelope for all `7` primes.
 
 ---
 
@@ -79,7 +79,7 @@ Across `40` catalog pairs (`m <= 41` minimal upper pairs + CF upper convergents/
 Across `31` square-free composite pairs $d = p_1 p_2 \le 3000$:
 
 - **Genuine Composite CRT Obstruction (`1` discovered):**
-  - `(10, 6)` ($D = 5 \times 59 = 295$, `fullD = True`): $N_0(5) = 60 > 0$ and $N_0(59) = 10 > 0$, yet **$N_0(295) = 0$** (`R = 0`), yielding a purely modular proof that no cycle of shape `(10, 6)` exists in $\mathbb{Z}_{(590)}$.
+  - `(10, 6)` ($D = 5 \times 59 = 295$, `fullD = True`): $N_0(5) = 60 > 0$ and $N_0(59) = 10 > 0$, yet **$N_0(295) = 0$** (`R = 0`), yielding a purely modular proof that no cycle of shape `(10, 6)` exists in $`\mathbb{Z}_{(590)}`$.
 - **Single-Prime Inherited Obstructions (`2`):** `(12, 7)` ($d = 23 \times 83 = 1909$) and `(13, 8)` ($d = 7 \times 233 = 1631$).
 - **Selected Surviving Composite Pairs (`28` total):**
 
@@ -93,7 +93,7 @@ Across `31` square-free composite pairs $d = p_1 p_2 \le 3000$:
 | `(61, 38)` | `7 * 17 = 119` | `5,362,801,792,539,860` | `2,208,212,492,442,174` | `315,458,925,895,099` | `1.000000` | `4.460e-09` | `5.171e+12` |
 | `(65, 41)` | `19 * 29 = 551` | `20,914,238,544,634,630` | `13,702,432,253,220,555` | `721,180,570,050,785` | `1.000000` | `1.020e-07` | `1.110e+13` |
 
-**Why `H002-b` is marked `INCONCLUSIVE`:** Under the literal pre-registered cutoff $\binom{k}{m}/(k \cdot d) \ge 20$, two moderate-length pairs (`(20, 12) mod 295` and `(26, 16) mod 1631`) show $|R - 1| \in \{0.0772, 0.1092\} > 0.05$. This reflects that $\binom{k}{m}/(k \cdot d)$ measures combinatorial sample size rather than **spectral mixing length $k$** ($(20, 12) = 2 \cdot (10, 6)$ still retains CRT correlation at $k = 20$, and `d = 1631` has `1630` error modes at $k = 26$). For all `26` remaining dense composite pairs with $k \ge 27$, $|R - 1| \le 7.89 \times 10^{-3}$ (and `d = 295` drops to `0.0116` by `(30, 18)`).
+**Why `H002-b` is marked `INCONCLUSIVE`:** Under the literal pre-registered cutoff $\binom{k}{m}/(k \cdot d) \ge 20$, two moderate-length pairs (`(20, 12) mod 295` and `(26, 16) mod 1631`) show $`|R - 1| \in \{0.0772, 0.1092\} > 0.05`$. This reflects that $\binom{k}{m}/(k \cdot d)$ measures combinatorial sample size rather than **spectral mixing length $k$** ($(20, 12) = 2 \cdot (10, 6)$ still retains CRT correlation at $k = 20$, and `d = 1631` has `1630` error modes at $k = 26$). For all `26` remaining dense composite pairs with $k \ge 27$, $|R - 1| \le 7.89 \times 10^{-3}$ (and `d = 295` drops to `0.0116` by `(30, 18)`).
 
 ![H002 Modular Spectrum](figures/h002_modular_spectrum.png)
 
@@ -102,9 +102,9 @@ Across `31` square-free composite pairs $d = p_1 p_2 \le 3000$:
 ## 4. Stage 4 Adversarial Critic Audit & Resolutions
 
 An adversarial `pro` critic audited `HYPOTHESIS.md`, `experiment.py`, `test_experiment.py`, and all observed metrics, driving four concrete fixes:
-1. **Complex off-axis saddles (`p = 13`):** Switched Panel 2's spectral reference from $\rho_{\text{saddle}}$ ($\phi = 0$) to $\rho_{\text{cauchy}}$ and added the exact-ray check `(8t, 5t)` up to $k = 160$ ($\delta^{1/k} = 0.7342 > 0.6969$).
+1. **Complex off-axis saddles (`p = 13`):** Switched Panel 2's spectral reference from $`\rho_{\text{saddle}}`$ ($\phi = 0$) to $`\rho_{\text{cauchy}}`$ and added the exact-ray check `(8t, 5t)` up to $k = 160$ ($\delta^{1/k} = 0.7342 > 0.6969$).
 2. **`H002-b` threshold diagnosis:** Documented why `(20, 12)` and `(26, 16)` trigger `dens >= 20` before spectral mixing completes, setting `H002-b` truthfully to `INCONCLUSIVE` rather than overclaiming `SUPPORTED_EMPIRICALLY`.
-3. **Algebraic rigor fixes in `HYPOTHESIS.md`:** Restricted Track 1 proofs to $m \ge 1$ (since $3 \mid (2^k - 1)$ at $m = 0$ for even $k$), narrowed non-archimedean exclusion to $\mathbb{Z}_{(2d)}$ (positive rationals for $2^k > 3^m$), and clarified $H_d$-orbit vs. coset wording.
+3. **Algebraic rigor fixes in `HYPOTHESIS.md`:** Restricted Track 1 proofs to $m \ge 1$ (since $3 \mid (2^k - 1)$ at $m = 0$ for even $k$), narrowed non-archimedean exclusion to $`\mathbb{Z}_{(2d)}`$ (positive rationals for $2^k > 3^m$), and clarified $H_d$-orbit vs. coset wording.
 4. **Overflow/underflow & test coverage:** Replaced `_exact_rel_dev` shift logic with `math.ldexp` bit-scaling (eliminating `ZeroDivisionError` when $d \ge 2^{900}$), wired `is_prime_exact_64` into exact cofactor certification, and expanded [test_experiment.py](test_experiment.py) to cover composite orbit invariance `(10, 6, 295)`, prime powers, `m=0`/`m=k`/`d=1` edge cases, `_exact_rel_dev` huge ints, and `render_figure`.
 
 ---

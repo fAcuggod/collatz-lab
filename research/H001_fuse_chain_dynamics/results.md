@@ -15,9 +15,9 @@
 
 | Sub-Track | Pre-Registered Verdict | Evidence Classification | Core Scientific Finding |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Fuse-Chain Lemma** | `PROVEN` | `[PROVEN]` + `[EMPIRICAL]` ($B \le 16$) | Exact bijection $(t_1 \xrightarrow{v_1} \cdots \xrightarrow{v_{L-1}} t_L) \leftrightarrow 1^{t_1} 0^{v_1-1} \cdots 1^{t_L} 0$ verified across all `16,384` chains (`0` failures); mod-3 witness rule verified. |
-| **H001-a — Cramér Form vs. $3m+1$ Bias** | `INCONCLUSIVE` | `[EMPIRICAL]` (`odd m <= 199,999`) | Both Collatz and pure i.i.d. $\mathbb{Z}_2$ MC barrier walks strongly reject the *asymptotic* 1D Cramér curve due to finite-barrier survivorship truncation. Deduplicating `~53–64%` upward-merged interior states yields strong 2-sample agreement with i.i.d. $\mathbb{Z}_2$ MC ($p \in [0.33, 0.996]$). |
-| **H001-b — Cycle-to-Cycle Independence** | `REFUTED` | `[EMPIRICAL]` (`odd m <= 199,999`) | Significant lag-1 correlations ($\lvert z \rvert > 3$) persist in `typical` (`z = -5.06`) and `peak` (`z = -6.97`, `-5.69`) even under `t_i <= bits // 2` truncation control. **Mechanism diagnosed:** identical correlations appear in pure i.i.d. $\mathbb{Z}_2$ MC walks via barrier conditioning and Simpson's paradox, not `3m+1` carry memory. |
+| **Track 1 — Fuse-Chain Lemma** | `PROVEN` | `[PROVEN]` + `[EMPIRICAL]` ($B \le 16$) | Exact bijection $`(t_1 \xrightarrow{v_1} \cdots \xrightarrow{v_{L-1}} t_L) \leftrightarrow 1^{t_1} 0^{v_1-1} \cdots 1^{t_L} 0`$ verified across all `16,384` chains (`0` failures); mod-3 witness rule verified. |
+| **H001-a — Cramér Form vs. $3m+1$ Bias** | `INCONCLUSIVE` | `[EMPIRICAL]` (`odd m <= 199,999`) | Both Collatz and pure i.i.d. $`\mathbb{Z}_2`$ MC barrier walks strongly reject the *asymptotic* 1D Cramér curve due to finite-barrier survivorship truncation. Deduplicating `~53–64%` upward-merged interior states yields strong 2-sample agreement with i.i.d. $`\mathbb{Z}_2`$ MC ($p \in [0.33, 0.996]$). |
+| **H001-b — Cycle-to-Cycle Independence** | `REFUTED` | `[EMPIRICAL]` (`odd m <= 199,999`) | Significant lag-1 correlations ($\lvert z \rvert > 3$) persist in `typical` (`z = -5.06`) and `peak` (`z = -6.97`, `-5.69`) even under `t_i <= bits // 2` truncation control. **Mechanism diagnosed:** identical correlations appear in pure i.i.d. $`\mathbb{Z}_2`$ MC walks via barrier conditioning and Simpson's paradox, not `3m+1` carry memory. |
 
 ---
 
@@ -32,13 +32,13 @@
 
 ## 2. Track 2 — Glide Decomposition & Large-Deviation Comparison (`[EMPIRICAL]`)
 
-**Domain:** All `99,999` odd integers $m \in [3, 199\,999]$ (`49,999` drop in 1 step with $m \equiv 1 \pmod 4$; `50,000` have $m \equiv 3 \pmod 4$; `13,997` have $\ge 3$ cycles and thus non-empty `regenerated_interior` $i \ge 2$).
+**Domain:** All `99,999` odd integers $`m \in [3, 199\,999]`$ (`49,999` drop in 1 step with $m \equiv 1 \pmod 4$; `50,000` have $m \equiv 3 \pmod 4$; `13,997` have $\ge 3$ cycles and thus non-empty `regenerated_interior` $i \ge 2$).
 
 ### 2.1 Primary Sample: Regenerated Interior Cycles ($i \ge 2$, excluding exit cycle)
 
 **Note:** `chi2_t` and `chi2_u` compare each cohort against the 1-parameter asymptotic Cramér geometric pair $(p_t(\lambda^{\ast}), p_u(\lambda^{\ast}))$ with conservative `fitted_params=1` df deduction.
 
-| Cohort | $N_{\text{orb}} / N_{\text{cohort}}$ | $N_{\text{cyc}}$ | $E[t] \pm \text{SE}$ | $E[u] \pm \text{SE}$ | $\lambda^{\ast}$ | $\chi^2_t\ (p)$ | $\chi^2_u\ (p)$ | $r(t_i, t_{i+1})\ (z)$ | $r(u_i, t_{i+1})\ (z)$ |
+| Cohort | $`N_{\text{orb}} / N_{\text{cohort}}`$ | $`N_{\text{cyc}}`$ | $E[t] \pm \text{SE}$ | $E[u] \pm \text{SE}$ | $\lambda^{\ast}$ | $\chi^2_t\ (p)$ | $\chi^2_u\ (p)$ | $`r(t_i, t_{i+1})\ (z)`$ | $`r(u_i, t_{i+1})\ (z)`$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `typical` | `13997 / 13997` | `45339` | `2.3255 ± 0.0074` | `1.4259 ± 0.0035` | `0.3341` | `1129.27 (2.2e-230)` | `919.12 (3.6e-194)` | `-0.031 (-5.5)` | `+0.016 (+2.8)` |
 | `glide_top1pct` | `999 / 999` | `11874` | `2.5743 ± 0.0174` | `1.5389 ± 0.0080` | `0.3487` | `69.44 (1.0e-09)` | `26.83 (1.6e-04)` | `-0.008 (-0.8)` | `+0.002 (+0.2)` |
@@ -61,7 +61,7 @@ Across bit-length bands of `typical` Collatz orbits (`regenerated_interior`), me
 
 ### 2.3 Upward Orbit-Merging Deduplication & 2-Sample Collatz vs. Finite-MC Comparison
 
-Because upward Collatz steps (`3m+1` climbs) can merge into larger starting integers within `[3, 199,999]` before exiting their glides (e.g., `37503 -> 56255 -> 84383 -> 126575`), raw cohort counts contain `52.8%–63.8%` shared interior cycles. Deduplicating by exact starting integer `x` of each cycle eliminates pseudoreplication and reveals **complete statistical compatibility** with pure i.i.d. $\mathbb{Z}_2$ barrier walks:
+Because upward Collatz steps (`3m+1` climbs) can merge into larger starting integers within `[3, 199,999]` before exiting their glides (e.g., `37503 -> 56255 -> 84383 -> 126575`), raw cohort counts contain `52.8%–63.8%` shared interior cycles. Deduplicating by exact starting integer `x` of each cycle eliminates pseudoreplication and reveals **complete statistical compatibility** with pure i.i.d. $`\mathbb{Z}_2`$ barrier walks:
 
 | Cohort | Raw Cycles | Unique Cycles | Shared % | Unique $E[t] \pm \text{SE}$ | Unique $E[u] \pm \text{SE}$ | Dedup vs. MC $\chi^2_t\ (\text{df}, p)$ | Dedup vs. MC $\chi^2_u\ (\text{df}, p)$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -74,14 +74,14 @@ Because upward Collatz steps (`3m+1` climbs) can merge into larger starting inte
 ### 2.4 Correlation Diagnostics, Finite-Bit Control & Simpson's Paradox
 
 - **Truncated-Safe Control ($t_i \le \lfloor \text{bits}/2 \rfloor$):**
-  - `typical` (`31,008` pairs): $r(t_i, t_{i+1}) = -0.0287$ ($z = -5.06$), $r(t_i, u_i) = +0.1647$ ($z = +34.97$).
-  - `glide_top1pct` (`10,683` pairs): $r(t_i, t_{i+1}) = +0.0022$ ($z = +0.23$), $r(u_i, t_{i+1}) = -0.0017$ ($z = -0.18$), $r(t_i, u_i) = +0.0804$ ($z = +8.71$).
-  - `peak_top1pct` (`8,212` pairs): $r(t_i, t_{i+1}) = +0.0467$ ($z = +4.23$), $r(u_i, t_{i+1}) = -0.0769$ ($z = -6.97$).
-  - `peak_top01pct` (`1,228` pairs): $r(u_i, t_{i+1}) = -0.1625$ ($z = -5.69$).
-- **Berkson Survivorship Coupling:** Conditioning on `len(cycles) >= 3` and excluding the exit cycle forces surviving interior cycles to survive above $m$: a large $u_i$ survives iff $t_i$ is also large, inducing $r(t_i, u_i) \approx +0.165$ in `typical` Collatz and $+0.169$ in pure i.i.d. $\mathbb{Z}_2$ MC.
-- **Simpson's Paradox in `peak_top1pct`:** Splitting regenerated interior pairs around `peak_cycle_idx` turns the pooled negative correlation $r(u_i, t_{i+1}) = -0.072$ ($z = -6.6$) into **positive** correlations inside both regimes:
-  - `pre_peak` (`3,493` pairs): $r(u_i, t_{i+1}) = +0.0596$ ($z = +3.52$)
-  - `post_peak` (`4,968` pairs): $r(u_i, t_{i+1}) = +0.0799$ ($z = +5.63$)
+  - `typical` (`31,008` pairs): $`r(t_i, t_{i+1}) = -0.0287`$ ($z = -5.06$), $r(t_i, u_i) = +0.1647$ ($z = +34.97$).
+  - `glide_top1pct` (`10,683` pairs): $`r(t_i, t_{i+1}) = +0.0022`$ ($z = +0.23$), $`r(u_i, t_{i+1}) = -0.0017`$ ($z = -0.18$), $r(t_i, u_i) = +0.0804$ ($z = +8.71$).
+  - `peak_top1pct` (`8,212` pairs): $`r(t_i, t_{i+1}) = +0.0467`$ ($z = +4.23$), $`r(u_i, t_{i+1}) = -0.0769`$ ($z = -6.97$).
+  - `peak_top01pct` (`1,228` pairs): $`r(u_i, t_{i+1}) = -0.1625`$ ($z = -5.69$).
+- **Berkson Survivorship Coupling:** Conditioning on `len(cycles) >= 3` and excluding the exit cycle forces surviving interior cycles to survive above $m$: a large $u_i$ survives iff $t_i$ is also large, inducing $r(t_i, u_i) \approx +0.165$ in `typical` Collatz and $+0.169$ in pure i.i.d. $`\mathbb{Z}_2`$ MC.
+- **Simpson's Paradox in `peak_top1pct`:** Splitting regenerated interior pairs around `peak_cycle_idx` turns the pooled negative correlation $`r(u_i, t_{i+1}) = -0.072`$ ($z = -6.6$) into **positive** correlations inside both regimes:
+  - `pre_peak` (`3,493` pairs): $`r(u_i, t_{i+1}) = +0.0596`$ ($z = +3.52$)
+  - `post_peak` (`4,968` pairs): $`r(u_i, t_{i+1}) = +0.0799`$ ($z = +5.63$)
 
 ### 2.5 Secondary Slices & Strict Records (`odd m <= 199,999`)
 
@@ -105,5 +105,5 @@ An adversarial `pro` critic reviewed `HYPOTHESIS.md`, `experiment.py`, `test_exp
 
 ## 4. Limitations & Next Steps (`H002` Candidates)
 
-- **Stopping-condition gap in MC:** The MC control uses multiplicative stopping $3^M < 2^K$ (omitting $+1$ affine terms $C > 0$ and the 18-bit ceiling). Future work at larger $b$-bit bands (e.g. $b \in \{32, 48, 64\}$ via random sampling) eliminates upward orbit merging (`shared_fraction -> 0`) and $+1/m$ effects simultaneously.
+- **Stopping-condition gap in MC:** The MC control uses multiplicative stopping $3^M < 2^K$ (omitting $+1$ affine terms $C > 0$ and the 18-bit ceiling). Future work at larger $b$-bit bands (e.g. $`b \in \{32, 48, 64\}`$ via random sampling) eliminates upward orbit merging (`shared_fraction -> 0`) and $+1/m$ effects simultaneously.
 - **Natural follow-ups:** Pivoting to **Front 1** (exact modular DP for $C(v) \bmod p$ around $\log_2 3$ convergents) or **Front 3** (joint `mod 2^k * 3^r` coalescent sieving) avoids small-integer upward-merging overlap altogether.

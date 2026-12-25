@@ -72,13 +72,13 @@ Because the $`R - n = (1 - 1/K) R`$ targets $`2^n a^r \le 2^n a^{R-1} < d`$ are 
 \sum_{\substack{0 \le t < k \\ w_t = 1}} 2^{k - 1 - t} a^{s_t} = C_a(\mathrm{rev}(w)) \qquad (\text{in } \mathbb{N}),
 ```
 
-where $`C_a(v) = \sum_{j=0}^{k-1} v_j 2^j a^{\sum_{i > j} v_i}`$. Multiplying by $`z_0 \cdot 2^{-k}`$ yields $`\sum_{w_t = 1} 2^{-1} z_t \equiv z_0 \cdot 2^{-k} C_a(\mathrm{rev}(w)) \pmod{d}`$. Consequently, when $`d \mid (2^k - a^m)`$, extracting the weight-$`m`$ Fourier mode gives
+where $`C_a(v) = \sum_{j=0}^{k-1} v_j 2^j a^{\sum_{i > j} v_i}`$. Multiplying by $`z_0 \cdot 2^{-k}`$ yields $`\sum_{w_t = 1} 2^{-1} z_t \equiv z_0 \cdot 2^{-k} C_a(\mathrm{rev}(w)) \pmod{d}`$. Consequently, when $`d \mid (2^k - a^m)`$, extracting the weight $`m`$ Fourier mode gives
 
 ```math
 \frac{1}{2\pi} \int_0^{2\pi} e^{i m \phi} (A_{\theta, \phi}^k)_{z_0, z_0}\, d\phi = (1 - \theta)^{k - m} \theta^m \sum_{\lvert v \rvert = m} \omega^{z_0 \cdot 2^{-k} C_a(v)}.
 ```
 
-**Proof:** Map $`j = k - 1 - t`$, so $`v_j = w_{k - 1 - j}`$. Then $`s_t = \sum_{r=0}^{t-1} w_r = \sum_{i = k - t}^{k-1} v_i = \sum_{i > j} v_i`$, matching $`C_a(v)`$ term by term in $`\mathbb{N}`$. Reduction mod $d$ yields $`z_0 \cdot 2^{-k} C_a(v) \equiv \sum_{w_t = 1} 2^{-1} (2^{-t} a^{s_t} z_0) = \sum_{w_t = 1} 2^{-1} z_t \pmod{d}`$, and $`2^k \equiv a^m \pmod{d}`$ ensures $`z_k \equiv 2^{-k} a^m z_0 \equiv z_0 \pmod{d}`$ for every weight-$`m`$ word. $`\blacksquare`$
+**Proof:** Map $`j = k - 1 - t`$, so $`v_j = w_{k - 1 - j}`$. Then $`s_t = \sum_{r=0}^{t-1} w_r = \sum_{i = k - t}^{k-1} v_i = \sum_{i > j} v_i`$, matching $`C_a(v)`$ term by term in $`\mathbb{N}`$. Reduction mod $d$ yields $`z_0 \cdot 2^{-k} C_a(v) \equiv \sum_{w_t = 1} 2^{-1} (2^{-t} a^{s_t} z_0) = \sum_{w_t = 1} 2^{-1} z_t \pmod{d}`$, and $`2^k \equiv a^m \pmod{d}`$ ensures $`z_k \equiv 2^{-k} a^m z_0 \equiv z_0 \pmod{d}`$ for every weight $`m`$ word. $`\blacksquare`$
 
 ---
 
@@ -131,7 +131,7 @@ where $`W_{\mathrm{prim}}(m) = \mathrm{span}\{\chi_{z} : \gcd(z, d) = d/m\}`$ is
 - **Core Empirical Question:** Does the true complex spectral radius $`\sup_d \rho_{\mathrm{cauchy}}(\theta; d)`$ stay strictly bounded below $`1`$ across all four adversarial families, or does a specific algebraic structure drive $`\rho_{\mathrm{prim}}(\theta; d)`$ above the `0.7309` bulk ceiling?
 - **Families Tested (Rust `native/crates/h006-spectrum`, restarted Arnoldi + Hessenberg QR + 320/240-step power iteration up to $`d = 5\,077\,565`$):**
   1. **Generic & local control primes:** $`p \le 1\,000\,003`$, including primes immediately adjacent to cycle denominators (`6481, 6491, 84991, 502841`).
-  2. **Mersenne & small-order primes:** $`2^q - 1`$ up to $`524\,287`$, small-$`\mathrm{ord}_p(3)`$ primes (`13, 757, 1093, 3877`), and $`a = 5`$ small-subgroup prime `31`.
+  2. **Mersenne & small-order primes:** $`2^q - 1`$ up to $`524\,287`$, small $`\mathrm{ord}_p(3)`$ primes (`13, 757, 1093, 3877`), and $`a = 5`$ small-subgroup prime `31`.
   3. **Prime powers $`p^e`$ (isolating $`W_{\mathrm{prim}}(p^e)`$):** $`5^1 \dots 5^8`$ (`390,625`), $`7^1 \dots 7^7`$ (`823,543`), $`11^1 \dots 11^5`$, $`13^1 \dots 13^5`$.
   4. **Cycle denominators $`D_3(k, m)`$ & $`D_5(k, m)`$ + $`H_d`$-cosets + $`\theta`$-KL sweep:** $`D_3(k, m)`$ through `(27, 17)` (`d = 5,077,565`), prime cofactors, separate coset eigenvalues $`H_d`$ vs non-identity cosets $`c H_d`$, and exact $`\theta`$-sweep testing the Kullback–Leibler ballot resonance $`\exp(-D_{\mathrm{KL}}(m/k \,\|\, \theta))`$.
 - **Lean 4 Machine Check:** Formalize exact `caWord` bounds & fixed-weight injectivity, `phase_sum_eq_caWord_rev`, `affine_shift_fixed_point_unique` / `affine_fixed_point_unique`, `step_preserves_gcd_and_coset`, `wavepacket_distinct_and_small`, and axiom-free `decide` witnesses in `formal/CollatzLab/H006Spectrum.lean` (using `Init` only, zero `sorry`).

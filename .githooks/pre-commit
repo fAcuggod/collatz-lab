@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Mandatory pre-commit gate: enforce zero GitHub CommonMark + MathJax defects
+# and clean diff formatting before any commit enters history.
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "$ROOT_DIR"
+
+echo "[pre-commit] Running static GitHub CommonMark + MathJax audit across all .md files..."
+python3 tests/test_markdown_mathjax.py
+
+echo "[pre-commit] Checking staged whitespace & conflict markers..."
+git diff --cached --check
+
+echo "[pre-commit] Checking pure ASCII in versioned LaTeX preprints (papers/*/main.tex, references.bib)..."
+python3 - <<'EOF'
+import glob, sys
+bad = []
+for fn in sorted(glob.glob("papers/*/main.tex") + glob.glob("papers/*/references.bib")):
+    data = open(fn, "rb").read()
+    non_ascii = [i for i, b in enumerate(data) if b >= 128]
+    if non_ascii:
+        bad.append((fn, len(non_ascii)))
+if bad:
+    for fn, cnt in bad:
+        print(f"ERROR: {fn} contains {cnt} non-ASCII byte(s) (arXiv requires pure ASCII).")
+    sys.exit(1)
+print("ASCII_LATEX_OK")
+EOF
+
+echo "[pre-commit] All checks passed."

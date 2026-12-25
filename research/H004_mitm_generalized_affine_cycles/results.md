@@ -12,9 +12,9 @@
 
 | Sub-Claim | Verdict | Summary of Verified Evidence |
 | :--- | :---: | :--- |
-| **Track 1 — Exact MitM & Double Primitivity** | **`PROVEN`** & Empirical `0`-error | Exact `u128` coprimality $\gcd(D_a, 2a) = 1$, universal $N_0 = \frac{k}{m} N_{0, v_0 = 1}$ identity (`gcd(k, m) >= 1`), weight-split identity, and commuting Möbius formula verified with `0` discrepancies across `73` pairs, `100` MitM counts, `28` valves, `49` generalized pairs, and `129` step-by-step replayed orbits. |
+| **Track 1 — Exact MitM & Double Primitivity** | **`PROVEN`** & Empirical `0`-error | Exact `u128` coprimality $\gcd(D_a, 2a) = 1$, universal $`N_0 = \frac{k}{m} N_{0, v_0 = 1}`$ identity (`gcd(k, m) >= 1`), weight-split identity, and commuting Möbius formula verified with `0` discrepancies across `73` pairs, `100` MitM counts, `28` valves, `49` generalized pairs, and `129` step-by-step replayed orbits. |
 | **`H004-a` — MitM Beyond `d = 10^6` ($3n + 1$, $k \le 53$)** | **`SUPPORTED_EMPIRICALLY`** | Resolved all `9` previously untested `H002` certified prime cofactors $> 10^6$ in $k \le 53$, uncovering `3` new prime obstructions up to **47 bits** (`(53, 33) p = 118,901,334,075,361`, where DP would need `490 TB`), `3` proper composite obstructions, and `0` obstructions across all `13` dense (`>= 20`) divisors $> 10^6$. |
-| **`H004-b` — Generalized $3n + c$, $5n + 1$, $7n + 1$ Spectra** | **`SUPPORTED_EMPIRICALLY`** | Evaluated `44` `3n + c` valves (`8` Obstructed, `5` RepetitionMirage, `31` PrimitiveUnlocked), `22` pairs of $5n + 1$, `18` pairs of $7n + 1$, and `68` dense (`>= 20`) divisors of $a \in \{5, 7\}$. Zero primitive cycles appeared below $\lambda < 10^{-2}$ and `0 / 68` dense divisors obstructed. |
+| **`H004-b` — Generalized $3n + c$, $5n + 1$, $7n + 1$ Spectra** | **`SUPPORTED_EMPIRICALLY`** | Evaluated `44` `3n + c` valves (`8` Obstructed, `5` RepetitionMirage, `31` PrimitiveUnlocked), `22` pairs of $5n + 1$, `18` pairs of $7n + 1$, and `68` dense (`>= 20`) divisors of $`a \in \{5, 7\}`$. Zero primitive cycles appeared below $\lambda < 10^{-2}$ and `0 / 68` dense divisors obstructed. |
 
 ---
 
@@ -22,9 +22,9 @@
 
 Python [experiment.py](experiment.py) (`verify_rust_results`) independently checks [native_results.json](native_results.json) with **zero discrepancies**:
 - **`73 / 73` upper pairs** (`33` for $a = 3$, `22` for $a = 5$, `18` for $a = 7$) matched against integer Stern–Brocot CF + exact bit-length upper generation.
-- **`100` MitM evaluations** (`k <= 35` across `a = 3` and dense divisors of $a \in \{5, 7\}$) re-evaluated in Python and matched bit-for-bit against Rust `1024`-bucket MitM.
+- **`100` MitM evaluations** (`k <= 35` across `a = 3` and dense divisors of $`a \in \{5, 7\}`$) re-evaluated in Python and matched bit-for-bit against Rust `1024`-bucket MitM.
 - **`28` `3n + c` valve profiles** (`k <= 26`) recomputed via double-Möbius inclusion-exclusion + all `44` valve classification invariants checked.
-- **`49` generalized full-denominator pairs** (`k <= 35` across $a \in \{3, 5, 7\}$) verified, plus **`129` positive integer cycle orbits** replayed step-by-step under exact $T_{a, c}(n)$ checking parity, minimality, and period. *(Note: counts for $36 \le k \le 53$ are guaranteed by Rust's unit-tested engine + orbit replay + smooth scaling, not re-run in interpreted Python due to interpreter speed.)*
+- **`49` generalized full-denominator pairs** (`k <= 35` across $`a \in \{3, 5, 7\}`$) verified, plus **`129` positive integer cycle orbits** replayed step-by-step under exact $`T_{a, c}(n)`$ checking parity, minimality, and period. (Note: counts for $36 \le k \le 53$ are guaranteed by Rust's unit-tested engine + orbit replay + smooth scaling, not re-run in interpreted Python due to interpreter speed.)
 
 ---
 
@@ -49,7 +49,7 @@ Across **`45` divisors $d > 10^6$** evaluated by Meet-in-the-Middle (`a = 3`), *
 ### 3.2 Dense Composites $> 10^6$ & New Proper Composite Obstructions
 
 - **Proper composite obstructions ($k \le 35$):** MitM also uncovered `3` composite sub-divisor obstructions $> 10^6$ where every individual prime survives: `(26, 16) d = 3,437,449` (`0.43 ms`, `233 * 14,753`) and `(31, 19)` at `d = 42,835,747` (`19 * 2,254,513`) and `d = 51,853,799` (`23 * 2,254,513`), alongside all full denominators $D_3(k, m) = 0$ for $3 \le k \le 53$ up to `52`-bit `D_3(53, 33) = 3,448,138,688,185,469`.
-- **Dense composite coverage (`11` 2-prime divisors up to `k <= 48`):** All `11` dense ($\lambda \ge 20$) 2-prime composites $> 10^6$ — spanning `(37, 23) d = 1,364,635` (`N_0 = 4,736`) through `(48, 30) d = 93,209,707` (`N_0 = 91,904`, $\lambda = 1,633.8$) and `d = 1,307,551` (`N_0 = 5,756,464`, $\lambda = 1.165 \times 10^5$) — satisfied $N_0 > 0$. Combined with the `2` dense primes above, **`13 / 13` dense $d > 10^6$ divisors survive** (`[EMPIRICAL]`). *(Note: composite divisors of `3+` primes above $k > 35$ remain untested, as are the `12` remaining `H002` certified prime cofactors at $56 \le k \le 96$.)*
+- **Dense composite coverage (`11` 2-prime divisors up to `k <= 48`):** All `11` dense ($\lambda \ge 20$) 2-prime composites $> 10^6$ — spanning `(37, 23) d = 1,364,635` (`N_0 = 4,736`) through `(48, 30) d = 93,209,707` (`N_0 = 91,904`, $\lambda = 1,633.8$) and `d = 1,307,551` (`N_0 = 5,756,464`, $\lambda = 1.165 \times 10^5$) — satisfied $N_0 > 0$. Combined with the `2` dense primes above, **`13 / 13` dense $d > 10^6$ divisors survive** (`[EMPIRICAL]`). (Note: composite divisors of `3+` primes above $k > 35$ remain untested, as are the `12` remaining `H002` certified prime cofactors at $56 \le k \le 96$.)
 
 ---
 
@@ -57,9 +57,9 @@ Across **`45` divisors $d > 10^6$** evaluated by Meet-in-the-Middle (`a = 3`), *
 
 ### 4.1 `3n + c` Modular Valves (`44` Proper Divisors Tested)
 
-Testing proper divisors $1 < c < D_3$ across all obstructed pairs $k \le 31$ plus non-squarefree `(42, 26)` at $c \in \{5, 25\}$ revealed all three predicted dynamical classes:
+Testing proper divisors $1 < c < D_3$ across all obstructed pairs $k \le 31$ plus non-squarefree `(42, 26)` at $`c \in \{5, 25\}`$ revealed all three predicted dynamical classes:
 
-| $(k, m)$ | $D_3(k, m)$ | Offset $c$ | $d_{\mathrm{eff}}$ | Total $N_0$ | Double-Prim $N_{\mathrm{prim}}$ | Class | Replayed $n_{\min}$ Samples |
+| $(k, m)$ | $D_3(k, m)$ | Offset $c$ | $`d_{\mathrm{eff}}`$ | Total $N_0$ | Double-Prim $`N_{\mathrm{prim}}`$ | Class | Replayed $`n_{\min}`$ Samples |
 | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | `(12, 7)` | `1,909` | `23` | `83` | `0` | `0` | **`Obstructed`** | None (`83` alone blocks) |
 | `(42, 26)` | `1,856,180,682,775` | `25` (`5^2`) | `74,247,227,311` | `0` | `0` | **`Obstructed`** | Non-squarefree probe (`41b` prime blocks) |
@@ -93,7 +93,7 @@ An adversarial `pro` critic (`d7677279-bc4a-4e3d-977b-ce67d6aa4d9c`) audited all
 1. **Formula correction (`HYPOTHESIS.md`):** Fixed the inner sum condition of the double-primitivity Möbius formula to require full $c \mid D_a(k/r, m/r)$ rather than $c/\gcd(c, q)$, matching both implementations verbatim.
 2. **Overflow & empty guards (`h004-mitm/src/lib.rs`):** Upgraded `CycleWitness.n_min` to `u128` with checked multiplication, asserted $2^k > a^m$ explicitly in helper functions, checked coprimality before the `m == 0` early return, filled the empty `d_eff == 1` huge-binomial return guard, and initialized `pow2_mod[0] = (1 % d_eff)` cleanly.
 3. **Prioritized primitive witness reconstruction & timing truth (`lib.rs`, `main.rs`, `experiment.py`):** Switched primitive-cycle detection from inspecting truncated `sample_witnesses` to checking exact `period_primitive_n0 > 0`; added `only_primitive` filtering in `mitm_reconstruct_cycles_u64` so primitive orbits are never crowded out by repetitions; included Möbius sub-pair wall time when `gcd(k, m) > 1`.
-4. **Expanded dense coverage & non-squarefree valves (`lib.rs`, `HYPOTHESIS.md`):** Added all `11` dense 2-prime composites $> 10^6$ (`k <= 48`), added `68` dense (`>= 20`) prime divisors for $a \in \{5, 7\}$ (`k <= 48`), added non-squarefree `c = 5^2 = 25` probe at `(42, 26)`, and plotted all `3` proper composite obstructions in Panel 1.
+4. **Expanded dense coverage & non-squarefree valves (`lib.rs`, `HYPOTHESIS.md`):** Added all `11` dense 2-prime composites $> 10^6$ (`k <= 48`), added `68` dense (`>= 20`) prime divisors for $`a \in \{5, 7\}`$ (`k <= 48`), added non-squarefree `c = 5^2 = 25` probe at `(42, 26)`, and plotted all `3` proper composite obstructions in Panel 1.
 5. **Expanded Python cross-checks & edge-case tests (`experiment.py`, `test_experiment.py`):** Expanded `verify_rust_results` to cover all `73` pairs, `100` MitM evaluations (`k <= 35`), `28` valves (`k <= 26`), `49` generalized pairs (`k <= 35`), and `129` replayed witnesses; added brute-force tests for non-squarefree `c = 25`, composite `c = 21` (`1 < d_eff < D`), and `c = 11` (`c nmid D`).
 
 ---
