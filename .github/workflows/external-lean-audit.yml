@@ -1,0 +1,512 @@
+name: External Lean 4 Sandbox Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_url:
+        description: "HTTPS GitHub repository URL (e.g., https://github.com/owner/repo)"
+        required: true
+        type: string
+      commit_sha:
+        description: "Exact 40-character hexadecimal commit SHA to audit"
+        required: true
+        type: string
+      subdir:
+        description: "Subdirectory containing lakefile.lean or lakefile.toml (default: .)"
+        required: false
+        default: "."
+        type: string
+      target_modules:
+        description: "Space-separated Lean module names to build (e.g., CollatzLab.H003Plateau)"
+        required: true
+        type: string
+      theorems:
+        description: "Space-separated fully-qualified theorem names for #print axioms check"
+        required: false
+        default: ""
+        type: string
+      static_scan_paths:
+        description: "Space-separated paths relative to subdir for static hygiene scan (default: .)"
+        required: false
+        default: "."
+        type: string
+      strict_static_scan:
+        description: "Fail audit if any .lean file in static_scan_paths has sorry/axiom/admit/native_decide/unsafe/implemented_by"
+        required: false
+        default: true
+        type: boolean
+      require_mathlib_cache:
+        description: "Fail fast if repo depends on mathlib and lake exe cache get fails"
+        required: false
+        default: true
+        type: boolean
+
+permissions: {}
+
+jobs:
+  external-lean-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AUDIT_REPO_URL: ${{ inputs.repo_url }}
+      AUDIT_COMMIT_SHA: ${{ inputs.commit_sha }}
+      AUDIT_SUBDIR: ${{ inputs.subdir }}
+      AUDIT_TARGET_MODULES: ${{ inputs.target_modules }}
+      AUDIT_THEOREMS: ${{ inputs.theorems }}
+      AUDIT_STATIC_SCAN_PATHS: ${{ inputs.static_scan_paths }}
+      AUDIT_STRICT_STATIC: ${{ inputs.strict_static_scan }}
+      AUDIT_REQUIRE_MATHLIB_CACHE: ${{ inputs.require_mathlib_cache }}
+    steps:
+      - name: Validate inputs strictly
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import re
+          import sys
+
+          repo_url = os.environ["AUDIT_REPO_URL"].strip()
+          commit_sha = os.environ["AUDIT_COMMIT_SHA"].strip().lower()
+          subdir = os.environ["AUDIT_SUBDIR"].strip() or "."
+          target_modules = os.environ["AUDIT_TARGET_MODULES"].split()
+          theorems = os.environ["AUDIT_THEOREMS"].split()
+          scan_paths = os.environ["AUDIT_STATIC_SCAN_PATHS"].split() or ["."]
+          strict_static = os.environ["AUDIT_STRICT_STATIC"].strip().lower() == "true"
+          require_cache = os.environ["AUDIT_REQUIRE_MATHLIB_CACHE"].strip().lower() == "true"
+
+          errors = []
+          if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?", repo_url):
+              errors.append(f"Invalid repo_url (must be https://github.com/<owner>/<repo>): {repo_url!r}")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+              errors.append(f"Invalid commit_sha (must be exact 40-char hex SHA): {commit_sha!r}")
+          if not re.fullmatch(r"\.|[A-Za-z0-9_./-]+", subdir) or ".." in subdir.split("/") or subdir.startswith("/"):
+              errors.append(f"Invalid subdir: {subdir!r}")
+          if not target_modules:
+              errors.append("target_modules must contain at least one Lean module name")
+          mod_re = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+          for mod in target_modules:
+              if not mod_re.fullmatch(mod):
+                  errors.append(f"Invalid Lean module name: {mod!r}")
+          thm_re = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
+          for thm in theorems:
+              if not thm_re.fullmatch(thm):
+                  errors.append(f"Invalid Lean theorem name: {thm!r}")
+          for p in scan_paths:
+              if not re.fullmatch(r"\.|[A-Za-z0-9_./-]+", p) or ".." in p.split("/") or p.startswith("/"):
+                  errors.append(f"Invalid static_scan_paths entry: {p!r}")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+
+          meta = {
+              "repo_url": repo_url,
+              "commit_sha": commit_sha,
+              "subdir": subdir,
+              "target_modules": target_modules,
+              "theorems": theorems,
+              "scan_paths": scan_paths,
+              "strict_static": strict_static,
+              "require_cache": require_cache,
+              "resolved_sha": None,
+              "toolchain": None,
+              "uses_mathlib": False,
+              "mathlib_cache_status": "not_applicable",
+              "build_status": "not_run",
+          }
+          with open("/tmp/audit_meta.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          print("INPUT_VALIDATION_OK")
+          EOF
+
+      - name: Shallow-fetch exact pinned commit SHA
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          with open("/tmp/audit_meta.json", encoding="utf-8") as f:
+              meta = json.load(f)
+
+          work_dir = "/tmp/external_audit_repo"
+          os.makedirs(work_dir, exist_ok=True)
+          def run(cmd):
+              subprocess.run(cmd, cwd=work_dir, check=True)
+
+          run(["git", "init", "-q"])
+          run(["git", "remote", "add", "origin", meta["repo_url"]])
+          run(["git", "fetch", "--depth", "1", "origin", meta["commit_sha"]])
+          run(["git", "checkout", "-q", "--detach", "FETCH_HEAD"])
+
+          resolved = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=work_dir, text=True).strip().lower()
+          if resolved != meta["commit_sha"]:
+              print(f"ERROR: Resolved SHA {resolved} != requested {meta['commit_sha']}", file=sys.stderr)
+              sys.exit(1)
+
+          proj_dir = os.path.normpath(os.path.join(work_dir, meta["subdir"]))
+          if not os.path.isdir(proj_dir):
+              print(f"ERROR: Subdirectory not found: {meta['subdir']}", file=sys.stderr)
+              sys.exit(1)
+
+          tc_path = os.path.join(proj_dir, "lean-toolchain")
+          if not os.path.isfile(tc_path):
+              print(f"ERROR: Missing lean-toolchain in {meta['subdir']}", file=sys.stderr)
+              sys.exit(1)
+          if not (os.path.isfile(os.path.join(proj_dir, "lakefile.lean")) or os.path.isfile(os.path.join(proj_dir, "lakefile.toml"))):
+              print(f"ERROR: Missing lakefile.lean or lakefile.toml in {meta['subdir']}", file=sys.stderr)
+              sys.exit(1)
+
+          toolchain = open(tc_path, encoding="utf-8").read().strip()
+          uses_mathlib = False
+          for fname in ("lakefile.lean", "lakefile.toml", "lake-manifest.json"):
+              fpath = os.path.join(proj_dir, fname)
+              if os.path.isfile(fpath) and "mathlib" in open(fpath, encoding="utf-8", errors="ignore").read().lower():
+                  uses_mathlib = True
+                  break
+
+          meta["resolved_sha"] = resolved
+          meta["toolchain"] = toolchain
+          meta["uses_mathlib"] = uses_mathlib
+          with open("/tmp/audit_meta.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+
+          print(f"FETCH_OK sha={resolved} toolchain={toolchain} uses_mathlib={uses_mathlib}")
+          EOF
+
+      - name: Run comment- and string-stripped Lean 4 static hygiene scan
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import re
+          import sys
+
+          with open("/tmp/audit_meta.json", encoding="utf-8") as f:
+              meta = json.load(f)
+
+          proj_dir = os.path.normpath(os.path.join("/tmp/external_audit_repo", meta["subdir"]))
+          skip_dirs = {".git", ".lake", "build"}
+
+          def strip_lean_comments_and_strings(src: str) -> str:
+              out = []
+              n = len(src)
+              i = 0
+              block_depth = 0
+              in_line_comment = False
+              in_string = False
+
+              while i < n:
+                  ch = src[i]
+                  nxt = src[i + 1] if i + 1 < n else ""
+
+                  if in_line_comment:
+                      if ch == "\n":
+                          in_line_comment = False
+                          out.append("\n")
+                      else:
+                          out.append(" ")
+                      i += 1
+                      continue
+
+                  if block_depth > 0:
+                      if ch == "/" and nxt == "-":
+                          block_depth += 1
+                          out.extend((" ", " "))
+                          i += 2
+                      elif ch == "-" and nxt == "/":
+                          block_depth -= 1
+                          out.extend((" ", " "))
+                          i += 2
+                      else:
+                          out.append("\n" if ch == "\n" else " ")
+                          i += 1
+                      continue
+
+                  if in_string:
+                      if ch == "\\" and i + 1 < n:
+                          out.append(" ")
+                          out.append("\n" if nxt == "\n" else " ")
+                          i += 2
+                      elif ch == '"':
+                          in_string = False
+                          out.append(" ")
+                          i += 1
+                      else:
+                          out.append("\n" if ch == "\n" else " ")
+                          i += 1
+                      continue
+
+                  if ch == "-" and nxt == "-":
+                      in_line_comment = True
+                      out.extend((" ", " "))
+                      i += 2
+                  elif ch == "/" and nxt == "-":
+                      block_depth = 1
+                      out.extend((" ", " "))
+                      i += 2
+                  elif ch == '"':
+                      in_string = True
+                      out.append(" ")
+                      i += 1
+                  elif ch == "'":
+                      prev = src[i - 1] if i > 0 else ""
+                      if not (prev.isalnum() or prev in ("_", "'")):
+                          if i + 3 < n and src[i + 1] == "\\" and src[i + 3] == "'":
+                              out.extend((" ", " ", " ", " "))
+                              i += 4
+                              continue
+                          if i + 2 < n and src[i + 1] not in ("\\", "'", "\n") and src[i + 2] == "'":
+                              out.extend((" ", " ", " "))
+                              i += 3
+                              continue
+                      out.append(ch)
+                      i += 1
+                  else:
+                      out.append(ch)
+                      i += 1
+
+              return "".join(out)
+
+          patterns = {
+              "sorry": re.compile(r"\bsorry\b"),
+              "axiom": re.compile(r"\baxiom\b"),
+              "admit": re.compile(r"\badmit\b"),
+              "native_decide": re.compile(r"\bnative_decide\b"),
+              "unsafe": re.compile(r"\bunsafe\b"),
+              "implemented_by": re.compile(r"\bimplemented_by\b"),
+          }
+
+          lean_files = []
+          seen = set()
+          for rel in meta["scan_paths"]:
+              target = os.path.normpath(os.path.join(proj_dir, rel))
+              if os.path.isfile(target) and target.endswith(".lean"):
+                  if target not in seen:
+                      seen.add(target)
+                      lean_files.append(target)
+              elif os.path.isdir(target):
+                  for root, dirs, files in os.walk(target):
+                      dirs[:] = [d for d in sorted(dirs) if d not in skip_dirs]
+                      for fn in sorted(files):
+                          if fn.endswith(".lean"):
+                              fp = os.path.join(root, fn)
+                              if fp not in seen:
+                                  seen.add(fp)
+                                  lean_files.append(fp)
+
+          counts = {k: 0 for k in patterns}
+          hits = []
+          for fp in lean_files:
+              raw = open(fp, encoding="utf-8", errors="ignore").read()
+              cleaned = strip_lean_comments_and_strings(raw)
+              rel_fp = os.path.relpath(fp, proj_dir)
+              for lineno, line in enumerate(cleaned.splitlines(), start=1):
+                  for key, rx in patterns.items():
+                      if rx.search(line):
+                          counts[key] += 1
+                          if len(hits) < 100:
+                              hits.append({"kind": key, "file": rel_fp, "line": lineno, "text": line.strip()[:120]})
+
+          total_hits = sum(counts.values())
+          report = {
+              "files_scanned": len(lean_files),
+              "counts": counts,
+              "total_hits": total_hits,
+              "hits": hits,
+              "passed": (total_hits == 0) or (not meta["strict_static"]),
+          }
+          with open("/tmp/audit_static.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, indent=2)
+
+          print(f"STATIC_SCAN files={len(lean_files)} total_hits={total_hits} counts={counts}")
+          for h in hits[:30]:
+              print(f"  [{h['kind']}] {h['file']}:{h['line']}: {h['text']}")
+
+          if meta["strict_static"] and total_hits > 0:
+              print("ERROR: Static hygiene scan failed under strict_static_scan=true.", file=sys.stderr)
+              sys.exit(1)
+          EOF
+
+      - name: Install elan (isolated Lean 4 toolchain manager)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache (when applicable) and build target Lean modules
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          with open("/tmp/audit_meta.json", encoding="utf-8") as f:
+              meta = json.load(f)
+
+          proj_dir = os.path.normpath(os.path.join("/tmp/external_audit_repo", meta["subdir"]))
+
+          if meta["uses_mathlib"]:
+              print("Mathlib dependency detected; running `lake exe cache get`...")
+              res = subprocess.run(["lake", "exe", "cache", "get"], cwd=proj_dir)
+              if res.returncode != 0:
+                  meta["mathlib_cache_status"] = f"failed (exit {res.returncode})"
+                  with open("/tmp/audit_meta.json", "w", encoding="utf-8") as f:
+                      json.dump(meta, f, indent=2)
+                  if meta["require_cache"]:
+                      print("ERROR: `lake exe cache get` failed with require_mathlib_cache=true; aborting to avoid building Mathlib from scratch.", file=sys.stderr)
+                      sys.exit(1)
+              else:
+                  meta["mathlib_cache_status"] = "ok"
+
+          cmd = ["lake", "build", *meta["target_modules"]]
+          print("Running:", " ".join(cmd))
+          res = subprocess.run(cmd, cwd=proj_dir)
+          meta["build_status"] = "ok" if res.returncode == 0 else f"failed (exit {res.returncode})"
+          with open("/tmp/audit_meta.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          if res.returncode != 0:
+              sys.exit(res.returncode)
+          EOF
+
+      - name: Verify #print axioms in Lean 4 kernel
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          with open("/tmp/audit_meta.json", encoding="utf-8") as f:
+              meta = json.load(f)
+
+          theorems = meta["theorems"]
+          if not theorems:
+              with open("/tmp/audit_axioms.json", "w", encoding="utf-8") as f:
+                  json.dump({"checked": False, "results": [], "passed": True}, f, indent=2)
+              print("NO_THEOREMS_SPECIFIED_SKIPPING_AXIOM_CHECK")
+              sys.exit(0)
+
+          proj_dir = os.path.normpath(os.path.join("/tmp/external_audit_repo", meta["subdir"]))
+          lines = [f"import {mod}" for mod in meta["target_modules"]]
+          lines.extend(f"#print axioms {thm}" for thm in theorems)
+          script = "\n".join(lines) + "\n"
+
+          proc = subprocess.run(
+              ["lake", "env", "lean", "--stdin"],
+              input=script,
+              cwd=proj_dir,
+              text=True,
+              capture_output=True,
+          )
+          combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+          print(combined.strip())
+
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          parsed = {}
+          for line in combined.splitlines():
+              m1 = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
+              if m1:
+                  name = m1.group(1)
+                  axs = [a.strip() for a in m1.group(2).split(",") if a.strip()]
+                  parsed[name] = axs
+                  continue
+              m2 = re.match(r"^'([^']+)' does not depend on any axioms$", line.strip())
+              if m2:
+                  parsed[m2.group(1)] = []
+
+          results = []
+          all_ok = (proc.returncode == 0)
+          for thm in theorems:
+              if thm not in parsed:
+                  results.append({"theorem": thm, "axioms": None, "verdict": "FAIL (not resolved)"})
+                  all_ok = False
+              else:
+                  axs = parsed[thm]
+                  forbidden = [a for a in axs if a not in allowed]
+                  if forbidden:
+                      results.append({"theorem": thm, "axioms": axs, "verdict": f"FAIL (forbidden: {', '.join(forbidden)})"})
+                      all_ok = False
+                  else:
+                      results.append({"theorem": thm, "axioms": axs, "verdict": "PASS"})
+
+          with open("/tmp/audit_axioms.json", "w", encoding="utf-8") as f:
+              json.dump({"checked": True, "returncode": proc.returncode, "results": results, "passed": all_ok}, f, indent=2)
+
+          if not all_ok:
+              print("ERROR: Kernel #print axioms verification failed.", file=sys.stderr)
+              sys.exit(1)
+          print("AXIOM_AUDIT_OK")
+          EOF
+
+      - name: Publish Audit Certificate to GitHub Step Summary
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+
+          def load_json(path):
+              if os.path.isfile(path):
+                  with open(path, encoding="utf-8") as f:
+                      return json.load(f)
+              return None
+
+          meta = load_json("/tmp/audit_meta.json") or {}
+          static = load_json("/tmp/audit_static.json")
+          axioms = load_json("/tmp/audit_axioms.json")
+
+          lines = [
+              "## External Lean 4 Sandbox Audit Certificate",
+              "",
+              "| Field | Value |",
+              "| :--- | :--- |",
+              f"| Repository | `{meta.get('repo_url', 'N/A')}` |",
+              f"| Resolved Commit SHA | `{meta.get('resolved_sha', meta.get('commit_sha', 'N/A'))}` |",
+              f"| Subdirectory | `{meta.get('subdir', '.')}` |",
+              f"| Lean Toolchain | `{meta.get('toolchain', 'N/A')}` |",
+              f"| Uses Mathlib | `{meta.get('uses_mathlib', False)}` (cache: `{meta.get('mathlib_cache_status', 'N/A')}`) |",
+              f"| Target Modules | `{', '.join(meta.get('target_modules', []))}` |",
+              f"| Lake Build | `{meta.get('build_status', 'not_run')}` |",
+              "",
+          ]
+
+          if static is not None:
+              c = static["counts"]
+              lines.extend([
+                  "### Static Hygiene Scan (Comment- and String-Stripped)",
+                  "",
+                  f"- Files scanned: `{static['files_scanned']}` | Strict mode: `{meta.get('strict_static')}` | Total hits: `{static['total_hits']}`",
+                  f"- Breakdown: `sorry={c['sorry']}`, `axiom={c['axiom']}`, `admit={c['admit']}`, `native_decide={c['native_decide']}`, `unsafe={c['unsafe']}`, `implemented_by={c['implemented_by']}`",
+                  "",
+              ])
+              if static["hits"]:
+                  lines.append("<details><summary>Static scan hits (up to 30)</summary>\n")
+                  lines.append("```text")
+                  for h in static["hits"][:30]:
+                      lines.append(f"[{h['kind']}] {h['file']}:{h['line']}: {h['text']}")
+                  lines.append("```\n</details>\n")
+
+          if axioms is not None and axioms.get("checked"):
+              lines.extend([
+                  "### Lean 4 Kernel `#print axioms` Verification",
+                  "",
+                  "| Theorem | Axioms | Verdict |",
+                  "| :--- | :--- | :--- |",
+              ])
+              for r in axioms["results"]:
+                  ax_str = "none (pure kernel)" if r["axioms"] == [] else (", ".join(r["axioms"]) if r["axioms"] is not None else "N/A")
+                  lines.append(f"| `{r['theorem']}` | `{ax_str}` | **{r['verdict']}** |")
+              lines.append("")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          report_md = "\n".join(lines) + "\n"
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write(report_md)
+          print(report_md)
+          EOF

@@ -9,7 +9,7 @@ Authoritative scientific protocol governing hypothesis design, native Rust scali
 ### Track A — Full Track (New `H<NNN>` Hypotheses)
 Every newly proposed investigation follows all six stages with explicit Principal Investigator (`[GATE PI]`) checkpoints:
 
-1. **Stage 0 — Paper & Barrier Extraction:** Before proposing a hypothesis, delegate to `literature-scout` (`Model: "flash"`) to identify the nearest reference papers, summarize *which algebraic or analytic technique* they use, and state **explicitly where their proof stalls** (recorded in [ROADMAP.md](ROADMAP.md)), then optionally synthesize 2–3 falsifiable `H<NNN>` candidates via `hypothesis-theorist` (`Model: "pro"`).
+1. **Stage 0 — Paper & Barrier Extraction:** Before proposing a hypothesis, delegate to `literature-scout` (`Model: "flash"`) to identify the nearest reference papers, summarize *which algebraic or analytic technique* they use, and state **explicitly where their proof stalls** (recorded in [ROADMAP.md](ROADMAP.md)), then optionally synthesize 2–3 falsifiable `H<NNN>` candidates via `hypothesis-theorist` (`Model: "pro"`). Any external GitHub repository, computational certificate, or unrefereed Lean 4 formalization cited in Stage 0 or a preprint must pass the 3-Tier External Repository Audit Protocol (Section 5).
 2. **Stage 1 `[GATE PI]` — Formal Statement & Falsification:** Screen candidate proposals first via `adversarial-critic` (`Model: "pro"`) for hidden assumptions or weak quantifiers; then present exact definitions, separate `[PROVEN]` algebraic lemmas from `[OPEN]` empirical conjectures, register strict falsification criteria, and include a zero-jargon educational bridge + code bridge + 2 criterion questions. Wait for PI approval before creating hypothesis files.
 3. **Stage 2 `[GATE PI]` — Experimental Architecture:** Define exact algorithms, complexity, small initial exact-arithmetic range, oracle cross-checks, and visualization plan + 2 criterion questions. Wait for PI approval before writing code.
 4. **Stage 3 — Reproducible Exact Oracle (`Python`) & Plotting:** Implement exact `int` / `fractions.Fraction` code reusing `src/collatz_lab/`, write `unittest` coverage, run experiments, and inspect generated dark-mode figures (`collatz_lab.viz._style`). (Formalize Track 1 algebraic cores via `lean-prover` in `formal/CollatzLab/` whenever scheduled.)
@@ -84,3 +84,33 @@ The 6 workteam roles live persistently in the workspace plugin `.agents/plugins/
   13. Keep all math delimiters and `{`/`}` braces balanced (`python3 tests/test_markdown_mathjax.py --live-github` must report `0` static and `0` live GitHub defects).
   14. Maintain 100% English across all repository files (`mod`, not `modulo`), keeping learning logs strictly in the out-of-repo artifact directory.
 - **Mandatory Pre-Commit / Pre-Push Automation Gate:** Activate versioned git hooks with `git config core.hooksPath .githooks`. `.githooks/pre-commit` enforces `python3 tests/test_markdown_mathjax.py`, `git diff --cached --check`, and pure-ASCII LaTeX preprint checks on every commit; `.githooks/pre-push` runs `PYTHONPATH=src python3 -m unittest discover -s tests -q` plus `python3 tests/test_markdown_mathjax.py --live-github` on all changed `.md` files before pushing; and `.github/workflows/markdown-mathjax-audit.yml` mirrors the full static + live GitHub `/markdown` audit in CI on every push and pull request.
+
+---
+
+## 5. External Repository & Citation Audit Protocol
+
+Never cite an unrefereed GitHub repository, computational certificate, or Lean 4 formalization on faith. Audit external dependencies proportionally across three tiers to guarantee kernel-level rigor without saturating local workstation resources (`13 GiB` RAM class):
+
+| Tier | Trigger | Environment & Resource Cap | Required Verification |
+| :--- | :--- | :--- | :--- |
+| **Tier 0** | Mandatory in Stage 0 for every external repo | Remote `gh api` / read-only (`0 B` disk, `< 30 s`) | Record exact 40-char commit SHA, `lean-toolchain`, `lakefile`, CI status, anti-vacuity check of core mathematical definitions, and remote search for `sorry` / `axiom` / `native_decide`. |
+| **Tier 1** | Citing unrefereed code, tables, or numerical certificates | Out-of-repo shallow clone (`< 100 MiB` temp disk, `< 20 s`, no Mathlib) | Comment- and string-stripped static hygiene sweep (`sorry`, `axiom`, `admit`, `native_decide`, `unsafe`, `implemented_by`) plus clean-room exact Python (`int` / `Fraction`) re-verification of certificate data; remove sandbox immediately. |
+| **Tier 2** | Depending on an unrefereed Lean 4 proof or preparing an arXiv preprint | Ephemeral GitHub Actions cloud sandbox (preferred) or single-repo capped local fallback | Build target logical core + representative shards, run `#print axioms` on every cited theorem, verify axioms lie strictly inside `{propext, Classical.choice, Quot.sound}` (or empty set), and log SHA + axioms in out-of-repo `diario-de-aprendizaje.md`. |
+
+### Tier 2 Execution Standards
+
+- **Preferred Path — Ephemeral Cloud Sandbox (`.github/workflows/external-lean-audit.yml`):**
+  Trigger manually via `workflow_dispatch`:
+  ```bash
+  gh workflow run external-lean-audit.yml \
+    -f repo_url="https://github.com/<owner>/<repo>" \
+    -f commit_sha="<40-char-sha>" \
+    -f subdir="." \
+    -f target_modules="<Module.One Module.Two>" \
+    -f theorems="<Namespace.thm1 Namespace.thm2>"
+  ```
+  The runner executes on a clean `ubuntu-latest` VM with `permissions: {}` (`0 B` local disk, `0%` local CPU/RAM, isolated from host credentials) and emits a permanent, publicly verifiable audit certificate in `$GITHUB_STEP_SUMMARY`.
+- **Fallback Path — Capped Local Sandbox (only when CI is unavailable and the target is lightweight):**
+  Audit strictly **one repository at a time** (never parallel Mathlib builds), pin CPU with `taskset -c 0-1` (`<= 2` cores), require `lake exe cache get` whenever Mathlib is present (abort locally and route to cloud if Mathlib would compile from scratch), compile only the logical core + `#print axioms` + `1`–`2` representative shards, and immediately delete `<Artifact Directory Path>/scratch/audit_repos/` and uninstall temporary toolchains via `elan toolchain uninstall`.
+- **Kernel Acceptance Standard & Honest Scope:**
+  Any occurrence of `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or a custom `axiom` in `#print axioms` is an immediate `BLOCKER`. When brute-force certificate replay exceeds practical wall-clock limits (e.g., multi-hour `decide` shards), verify the logical core and representative shards in the Lean kernel and verify `100%` of the certificate data in clean-room exact Python, documenting the exact kernel-verified vs. Python-verified boundary explicitly in the preprint and out-of-repo learning log.
