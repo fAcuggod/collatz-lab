@@ -372,7 +372,7 @@ jobs:
               sys.exit(res.returncode)
           EOF
 
-      - name: Verify #print axioms in Lean 4 kernel
+      - name: "Verify #print axioms in Lean 4 kernel"
         run: |
           python3 - <<'EOF'
           import json
