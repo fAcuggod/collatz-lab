@@ -1,11 +1,11 @@
 # Preprint Bundle (`H013`)
 
-Self-contained arXiv (`math.NT`, secondary `math.DS` / `cs.LO`) and Overleaf LaTeX source for the revised `H013` preprint, reframed strictly along the axis orthogonal to `u/fourier_wren` (Oct 2026, rStation Paper 14 v3) and N. El Jaouhari (Nov 2026, Zenodo `10.5281/zenodo.24143728`) --- generalized `qn + c` unit-group cycle dichotomy (`T5c`), exact transcritical bifurcation at `q = 4` and Galton--Watson wall (`T5d`), explicit universal spread bound $`4^{3^{k-1}-1}`$, standalone finite-level `H010` marginal consistency (`T5a`), and multi-`q` Rust scaling probing open `O(1/k)` sharpness:
+Self-contained arXiv (`math.NT`, secondary `math.DS` / `cs.LO`) and Overleaf LaTeX source for the revised `H013` preprint, reframed strictly along the axis orthogonal to `u/fourier_wren` (Oct 2026, rStation Paper 14 v3) and N. El Jaouhari (Nov 2026, Zenodo `10.5281/zenodo.24143728`) --- generalized `qn + c` unit-group orbit structure and `3n +- 1` conjugacy (`T5c`), exact transcritical bifurcation at `q = 4` and branching-process infeasibility wall (`T5d`, recovering Kontorovich--Lagarias 2010 Theorem 8.10 at `q = 5`), explicit universal spread bound $`4^{3^{k-1}-1}`$, standalone finite-level `H010` marginal consistency (`T5a`), and multi-`q` Rust scaling probing open `O(1/k)` sharpness:
 
 - `main.tex` -- Complete manuscript (`\documentclass[11pt]{article}`, pure ASCII, standard arXiv TeXLive packages only, zero `hyperref`/overfull warnings).
-- `references.bib` -- Pure-ASCII BibTeX bibliography (`12` verified entries, zero uncited keys).
+- `references.bib` -- Pure-ASCII BibTeX bibliography (`13` verified entries, zero uncited keys).
 - `figures/` -- Local copies of all three `H013` summary figures (`h013_fig1_kl_h010_bridge.png`, `h013_fig2_oscillation_decay.png`, `h013_fig3_q_phase_dichotomy.png`).
-- `main.pdf` -- Compiled `16`-page PDF preview rendered via `pdflatex` + `bibtex`.
+- `main.pdf` -- Compiled PDF preview rendered via `pdflatex` + `bibtex`.
 
 ## Compilation Instructions
 
