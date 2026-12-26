@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h014)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h015)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013)
-├── research/                   # Hypothesis-driven research log (H001–H014)
+├── research/                   # Hypothesis-driven research log (H001–H015)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -65,7 +65,8 @@ collatz-lab/
 │   ├── H011_inverse_word_duality/
 │   ├── H012_comparative_affine_dynamics/
 │   ├── H013_kl_spine_duality/
-│   └── H014_qadic_projective_measure/
+│   ├── H014_qadic_projective_measure/
+│   └── H015_generalized_kl_tilted_duality/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -373,10 +374,25 @@ MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H014_qadic_projecti
 PYTHONPATH=src python3 -m unittest -q research/H014_qadic_projective_measure/test_experiment.py
 ```
 
+### [H015](research/H015_generalized_kl_tilted_duality/results.md) — Generalized Prime `q >= 5` Krasikov–Lagarias Hierarchy, Universal `q = 4` Transcritical Bifurcation & Tilted-Measure Linearized Duality (`CLOSED`)
+
+* **Stage 0b Multi-Portal Non-Duplication Audit (26 Dec 2026):** Full four-portal-family sweep plus GitHub `.lean` code search confirmed `[OPEN / NO PRIOR PROOF FOUND IN CHECKED VENUES]` for all `H015` targets, explicitly avoiding overlap with `q = 3` prior art (`u/fourier_wren`, El Jaouhari, Ali), Chronopoulos (Aug 2026), and the external Tier-0 repository `EvanOman/collatz-lean` (`SHA e7008a06`, `Wave246`–`Wave255`, whose KL modules `Wave19`–`Wave22` cover `q = 3` only).
+* **Track 1 — Universal Real `q > 4` Bifurcation, All Non-Wieferich Prime `q >= 5` KL Hierarchy & Linearized `A`-Duality (`[PROVEN]` in Lean 4 + `Mathlib4`):** Added `2` modules in [formal_mathlib/](formal_mathlib/README.md) ([H015BifurcationAndTiltedDual.lean](formal_mathlib/CollatzAnalytic/H015BifurcationAndTiltedDual.lean) and [H015PrimeKLHierarchy.lean](formal_mathlib/CollatzAnalytic/H015PrimeKLHierarchy.lean); `4,763` lines, `111` public theorems + `110` lemmas = `221` proved declarations, `6449` Lake jobs, `0` warnings, `0` `sorry`, all `221/221` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`; `formal/`, `h013-kl-duality/`, and `h014-adic-measure/` untouched): (1) proves strict concavity of $`\gamma \mapsto \log \Phi_q(2^\gamma)`$, existence/uniqueness of $`\gamma_{\mathrm{crit}}(q) \in (0, 1)`$ ($`2^\gamma - 1 = q^{\gamma - 1}`$), and $`\Phi_q(\lambda) > 1`$ across $`(\lambda_{\mathrm{crit}}(q), 2)`$ for every real $q > 4$; (2) unifies $`\gamma_{\mathrm{crit}}(q)`$ identically with the sub-unit Rényi crossing $`k_c(q)`$ ($`\Phi_q(2^k) = 1 \iff \frac{\log(2^k - 1)}{(k - 1)\log q} = 1`$); (3) proves the universal supercritical tilt bound $`\rho_{\mathrm{crit}}(q)\log q < \log 2`$ for all real $q > 4$ and the exact closed-form $L^2$ diagonal threshold $`\alpha_2(q, \rho_{\mathrm{crit}}(q)) = 1 \iff q = q_2 := 3 + 2\sqrt{2}`$ (separating `q = 5` from `q >= 7`); (4) proves universal non-Wieferich LTE $`\mathrm{ord}_{q^k}(2^{d_q}) = q^{k-1}`$ (kernel-certified for `q = 5, 7, 11, 13, 17`), full folded KL `T1–T4` and `T5b` for every non-Wieferich prime $q \ge 5$ (`c = +1`), and exact linearized `A`-duality showing $`\pi_k^{(q, \rho_{\mathrm{crit}})}`$ uniquely fixes $`A_{q, k, \lambda_{\mathrm{crit}}}`$.
+* **Track 2 — Prime KL Convergence (`H015-a`) & Tilted $L^2$ Dichotomy Across $`q_2 = 3 + 2\sqrt{2}`$ (`H015-b`, `h015-kl-tilted-dual` + Python):** Dedicated zero-dependency Rust engine (`82.54 s` on `8` threads, `488.52 MiB` peak OS RSS = `11.9%` of `4 GiB` cap, `max T5b = 3.90e-14`, `max mass_err = 1.78e-15`, `A`-dual relative residual `<= 3.65e-14` up to `N = 390,625`; Python exact `Fraction` matrix-power parity `diff = 0`, Rust bit-parity `overall_max_err = 1.535e-12`, `H015-b = 5.995e-15`): `H015-a` (`SUPPORTED_EMPIRICALLY` on `q = 5, 7, 11, 13` up to `k = 11, 9, 7, 6`) observes $`1 - \Phi_q(\lambda_k) \asymp k^{-\beta_\Phi}`$ with $`\beta_\Phi \in [1.002, 1.203]`$ ($`R^2 \ge 0.994`$) and conservative geometric tails covering `53.4%–72.9%` of $`g_{\mathrm{obs}}`$ (asymptotic limit `[OPEN]`); `H015-b` (`SUPPORTED_EMPIRICALLY` on all four primes up to `r = 12, 10, 8, 7`) confirms geometric $L^2$ divergence at `q = 5` (top ratio `1.10908` vs. $`\alpha_2 = 1.10920`$, $`\lvert \varepsilon_{12} \rvert = 1.15 \times 10^{-4}`$) contrasted with off-diagonal phase cancellation defeating the `> 1` triangle ceiling at `q = 7, 11, 13` (top ratios `0.8997, 0.7453, 0.7079` vs. $`\alpha_2 = 0.9011, 0.7455, 0.7076`$, $`\lvert \varepsilon \rvert \le 1.55 \times 10^{-3}`$).
+* **Full Test Suite & Diagnostics:** `6/6` `H015` Python oracle/parity tests + `45/45` core Python tests + `10/10` `h015-kl-tilted-dual` Rust tests (`97/97` release workspace tests, `0` clippy warnings on `h015-kl-tilted-dual`) + `6449/6449` `formal_mathlib/` Lake jobs, summarized in [research/H015_generalized_kl_tilted_duality/results.md](research/H015_generalized_kl_tilted_duality/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h015-kl-tilted-dual --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h015-kl-tilted-dual -- --threads 8 --out research/H015_generalized_kl_tilted_duality/native_results.json
+PYTHONPATH=src:. python3 research/H015_generalized_kl_tilted_duality/experiment.py --verify-rust
+PYTHONPATH=src:. python3 -m unittest discover -s research/H015_generalized_kl_tilted_duality -p "test_*.py" -q
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Low-saturation `q >= 5` analytic measure frontier (`H015` queue) extending `H014`: proving the matching Hausdorff dimension lower bound $`\dim_H(\pi_\infty^{(q)}) \ge 2 / \log_2 q`$ (motivated by `H014-b (b1)` refutation at $q = 7$) and/or asymptotic Rajchman pointwise Fourier shell decay $`M_\infty(q, r) \to 0`$ for odd $q \ge 5$ extending `Lemma A3`.
+* Generalized `q >= 5` analytic frontiers extending `H014` and `H015`: proving unconditional convergence $`\lim_{k \to \infty} \gamma_k(q) = \gamma_{\mathrm{crit}}(q)`$ via the smooth tilted `A`-dual $`\pi_\infty^{(q, \rho_{\mathrm{crit}})}`$ (especially in the $`L^2`$-favorable regime $q \ge 7$ beyond $`q_2 = 3 + 2\sqrt{2}`$), proving off-diagonal cancellation $`\varepsilon_r(q, \rho_{\mathrm{crit}}) \to 0`$, and investigating singular-regime Rajchman decay $`M_\infty(q, r) \to 0`$ for unbiased $`\rho = 1/2`$, $q \ge 5$.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

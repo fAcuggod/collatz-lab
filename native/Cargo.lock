@@ -89,3 +89,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h015-kl-tilted-dual"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]

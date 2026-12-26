@@ -1,0 +1,215 @@
+{
+  "track1": {
+    "non_wieferich": {
+      "5": true,
+      "7": true,
+      "11": true,
+      "13": true,
+      "17": true,
+      "1093": false
+    },
+    "q2_alpha2_err": 1.1102230246251565e-16,
+    "fraction_checks": {
+      "q5_r3_rho1_3": {
+        "matrix_power_diff": 0,
+        "total_mass_err": 0,
+        "base_sum_err": 0,
+        "l2_formula_err": 0
+      },
+      "q5_r3_rho2_5": {
+        "matrix_power_diff": 0,
+        "total_mass_err": 0,
+        "base_sum_err": 0,
+        "l2_formula_err": 0
+      },
+      "q7_r3_rho1_4": {
+        "matrix_power_diff": 0,
+        "total_mass_err": 0,
+        "base_sum_err": 0,
+        "l2_formula_err": 0
+      },
+      "q11_r2_rho1_5": {
+        "matrix_power_diff": 0,
+        "total_mass_err": 0,
+        "base_sum_err": 0,
+        "l2_formula_err": 0
+      }
+    },
+    "a_dual_max_err": 3.469446951953614e-18,
+    "t5b_max_err": 1.4432899320127035e-15
+  },
+  "metadata": {
+    "mode": "full",
+    "threads": 8,
+    "q2_threshold": 5.82842712474619,
+    "peak_rss_mib": 488.515625,
+    "peak_vec_mib": 447.0348358154297,
+    "timing_ms": {
+      "h015a": 78251.065934,
+      "h015b": 4288.699916,
+      "total": 82539.766602
+    }
+  },
+  "parity": {
+    "h015a_max_err": 1.5347723092418164e-12,
+    "h015b_max_err": 5.995204332975845e-15,
+    "overall_max_err": 1.5347723092418164e-12
+  },
+  "h015a_verdicts": {
+    "5": {
+      "q": 5,
+      "k_max": 11,
+      "gamma_crit": 0.6509186398979747,
+      "gamma_k_max": 0.48885001263910427,
+      "g_obs": 0.16206862725887045,
+      "top3_ratios": [
+        0.8993005047250024,
+        0.8627496629486981,
+        0.8832521069811436
+      ],
+      "tail_geo": 0.08648221209111659,
+      "alpha_alg": 1.2033758017513696,
+      "r2_delta": 0.9910344247718191,
+      "tail_alg": 0.6179650826411074,
+      "beta_phi": 1.0019151681388343,
+      "r2_phi": 0.996695096594638,
+      "max_t5b_err": 2.839395385478838e-14,
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "7": {
+      "q": 7,
+      "k_max": 9,
+      "gamma_crit": 0.3735010344307702,
+      "gamma_k_max": 0.2956314358318864,
+      "g_obs": 0.07786959859888382,
+      "top3_ratios": [
+        0.8209306546147782,
+        0.8887762264220171,
+        0.8329347453126484
+      ],
+      "tail_geo": 0.05167087448631472,
+      "alpha_alg": 1.1916251375750755,
+      "r2_delta": 0.9910911462057307,
+      "tail_alg": 0.4887902192120028,
+      "beta_phi": 1.0285695133308426,
+      "r2_phi": 0.9952450042883784,
+      "max_t5b_err": 1.8318679906315083e-14,
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "11": {
+      "q": 11,
+      "k_max": 7,
+      "gamma_crit": 0.19585243845252545,
+      "gamma_k_max": 0.1640165581965913,
+      "g_obs": 0.031835880255934146,
+      "top3_ratios": [
+        0.6357408066614828,
+        0.7576392282762624,
+        0.7693717639233942
+      ],
+      "tail_geo": 0.023196629138818738,
+      "alpha_alg": 1.756671402871152,
+      "r2_delta": 0.9959841641679753,
+      "tail_alg": 0.06023243552908882,
+      "beta_phi": 1.20319106553855,
+      "r2_phi": 0.9978815761193922,
+      "max_t5b_err": 3.902433931557425e-14,
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "13": {
+      "q": 13,
+      "k_max": 6,
+      "gamma_crit": 0.15720818939125442,
+      "gamma_k_max": 0.1285682714101781,
+      "g_obs": 0.028639917981076318,
+      "top3_ratios": [
+        0.5294668759458494,
+        0.7763537714090741,
+        0.7343836270222867
+      ],
+      "tail_geo": 0.02045348248094856,
+      "alpha_alg": 1.6871029183610566,
+      "r2_delta": 0.982494569377397,
+      "tail_alg": 0.05967375115866664,
+      "beta_phi": 1.1626563377206889,
+      "r2_phi": 0.994235889726132,
+      "max_t5b_err": 2.5118795932144167e-14,
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    }
+  },
+  "h015b_verdicts": {
+    "5": {
+      "q": 5,
+      "r_max": 12,
+      "alpha2_crit": 1.109203280971025,
+      "tri_upper_factor": 1.5460412527885263,
+      "l2_max": 10.538401970990815,
+      "top3_ratios": [
+        1.1090080463727836,
+        1.1090548450307423,
+        1.109075541003368
+      ],
+      "last_eps_abs": 0.00011516371241293566,
+      "max_mass_err": 8.881784197001252e-16,
+      "max_a_dual_err": 1.3877787807814457e-17,
+      "regime": "L2_DIVERGENT_TARGET",
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "7": {
+      "q": 7,
+      "r_max": 10,
+      "alpha2_crit": 0.901091827706781,
+      "tri_upper_factor": 2.435873797573096,
+      "l2_max": 7.869111683872517,
+      "top3_ratios": [
+        0.8979827341136435,
+        0.8991463745154769,
+        0.8996992888300357
+      ],
+      "last_eps_abs": 0.001545390640473654,
+      "max_mass_err": 8.881784197001252e-16,
+      "max_a_dual_err": 2.7755575615628914e-17,
+      "regime": "L2_FINITE_TARGET",
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "11": {
+      "q": 11,
+      "r_max": 8,
+      "alpha2_crit": 0.7455055329839497,
+      "tri_upper_factor": 1.262026406116547,
+      "l2_max": 1.7551615268927732,
+      "top3_ratios": [
+        0.7453384669619728,
+        0.7455966576467112,
+        0.7453452163435387
+      ],
+      "last_eps_abs": 0.00021504419929574414,
+      "max_mass_err": 8.881784197001252e-16,
+      "max_a_dual_err": 2.0816681711721685e-17,
+      "regime": "L2_FINITE_TARGET",
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    },
+    "13": {
+      "q": 13,
+      "r_max": 7,
+      "alpha2_crit": 0.7075946528747323,
+      "tri_upper_factor": 1.2322504666042482,
+      "l2_max": 1.6322048130745583,
+      "top3_ratios": [
+        0.7052904084037408,
+        0.7063271863528957,
+        0.7079443073796603
+      ],
+      "last_eps_abs": 0.0004941452051783202,
+      "max_mass_err": 1.7763568394002505e-15,
+      "max_a_dual_err": 6.938893903907228e-18,
+      "regime": "L2_FINITE_TARGET",
+      "verdict": "SUPPORTED_EMPIRICALLY"
+    }
+  },
+  "figures": [
+    "/home/facu/.gemini/antigravity/scratch/collatz-lab/research/H015_generalized_kl_tilted_duality/figures/fig1_h015_bifurcation_phase_diagram.png",
+    "/home/facu/.gemini/antigravity/scratch/collatz-lab/research/H015_generalized_kl_tilted_duality/figures/fig2_h015a_kl_convergence.png",
+    "/home/facu/.gemini/antigravity/scratch/collatz-lab/research/H015_generalized_kl_tilted_duality/figures/fig3_h015b_tilted_l2_transition.png"
+  ]
+}

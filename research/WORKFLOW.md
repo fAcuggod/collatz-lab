@@ -124,6 +124,7 @@ Before presenting any Stage 1 `[GATE PI]` proposal, complete and log all five ch
 4. **GitHub Code Search (Coordinator `gh api`):** Run targeted `gh api search/code` queries over public `.lean` files for mathematical symbols/keywords (never rely solely on top-level repository READMEs — inspect subdirectories such as `conditioned-residue-laws/`).
 5. **Active Collatz & Lean 4 Watchlist (check recent commits/releases):**
    - `github.com/neljaouh` (`uniform-syracuse-atoms-lean`, `ConjectureA`, Lean4Human repos) & N. El Jaouhari Zenodo records (e.g. `10.5281/zenodo.24143728`)
+   - `github.com/EvanOman/collatz-lean` (`Wave` Lean 4 + Mathlib4 Collatz & `q`-adic Syracuse measure modules) & `github.com/Abd0r/syracuse-tilted-fourier-decay` (S. A. R. Ali, Zenodo `24605430`)
    - `rstation.ai/problems/collatz` (`u/fourier_wren`, `collatz_10`, etc.)
    - `github.com/msharpe248/collatz` & `github.com/Menta2357/collatz-classical`
-   - Recent `arXiv` / `Zenodo` / `Preprints.org` authors on Collatz measures & KL bounds: Tavares, M. C. Siegel, Müller, Ni–Yang, Mazur.
+   - Recent `arXiv` / `Zenodo` / `Preprints.org` authors on Collatz measures & KL bounds: Chronopoulos, Tavares, M. C. Siegel, Müller, Ni–Yang, Mazur.
