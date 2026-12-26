@@ -15,4 +15,5 @@ members = [
     "crates/h013-kl-duality",
     "crates/h014-adic-measure",
     "crates/h015-kl-tilted-dual",
+    "crates/h016-golden-bridge",
 ]

@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h015)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h016)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013)
-├── research/                   # Hypothesis-driven research log (H001–H015)
+├── research/                   # Hypothesis-driven research log (H001–H016)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -66,7 +66,8 @@ collatz-lab/
 │   ├── H012_comparative_affine_dynamics/
 │   ├── H013_kl_spine_duality/
 │   ├── H014_qadic_projective_measure/
-│   └── H015_generalized_kl_tilted_duality/
+│   ├── H015_generalized_kl_tilted_duality/
+│   └── H016_golden_bridge_and_barrier/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -389,10 +390,25 @@ PYTHONPATH=src:. python3 research/H015_generalized_kl_tilted_duality/experiment.
 PYTHONPATH=src:. python3 -m unittest discover -s research/H015_generalized_kl_tilted_duality -p "test_*.py" -q
 ```
 
+### [H016](research/H016_golden_bridge_and_barrier/results.md) — The Golden Bridge from Tilted Syracuse Atom Floors to Prime KL Convergence & Fermat-Quotient Multi-Step `L^2` Barrier (`CLOSED`)
+
+* **Stage 0b Multi-Portal Non-Duplication Audit (26 Dec 2026):** Full four-portal-family sweep plus GitHub `.lean` code search confirmed `[OPEN / NO PRIOR PROOF FOUND IN CHECKED VENUES]` for both Track 1 pillars and Track 2 diagnostics (excluding all `q = 3` prior art and external Tier-0 `EvanOman/collatz-lean` up to `Wave285`).
+* **Track 1 — Multiscale Golden Bridge (`G1`–`G3C`), Universal 1-Step `L^2` Barrier (`B1`) & 2-Step Non-Wieferich Orthogonality (`B2`, `[PROVEN]` in Lean 4 + `Mathlib4`):** Added [H016GoldenBridgeAndBarrier.lean](formal_mathlib/CollatzAnalytic/H016GoldenBridgeAndBarrier.lean) in [formal_mathlib/](formal_mathlib/README.md) (`2,517` lines, `24` public theorems + `23` lemmas = `47` proved public declarations, `6451` Lake jobs, `0` warnings, `0` `sorry`, all `47/47` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`): (1) proves the multiscale weighted Golden Bridge $`(F_{q, k, \lambda}\, c_k - c_k)(i) \ge \sum_{m=2}^k (w_{m-1}/\Phi_q(\lambda) - w_m) f_m^{(\lambda)}(i) - w_1 C_1(\lambda)`$ for every non-Wieferich prime $q \ge 5$ (`c = +1`), strict concavity of $`\Phi_q`$ on $`[1, \lambda_{\mathrm{crit}}(q)]`$ with $`\Phi_q'(\lambda_{\mathrm{crit}}(q)) > 0`$, and three closing reductions: sub-exponential atom floor ($`\alpha_{\max} = 1`$, no uniformity in $\lambda$) $`\implies \lim \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ (`G3A`), uniform Cesàro floor $`\implies O_q(1/k)`$ (`G3B`), and uniform polynomial floor $`c\,k^{-A}`$ $`\implies O_q(\log k / k)`$ (`G3C`); (2) proves unconditionally that the 1-step `Lemma A3` / spatial Jensen factor satisfies $`\alpha_2(q, \rho)\frac{1 + (1 - \rho)^{d_q}}{1 - (1 - \rho)^{d_q}} > \frac{q}{d_q} > 1`$ for every odd $q \ge 3$ and every $`\rho \in (0, 1)`$; and (3) bridges `phiTiltedF` to `H015` `piTilted`, proving the 2-step Fermat-quotient resonance condition $`-2 w_k + 2^{-n_1} - 2^{-n_2} \equiv 0 \pmod{q}`$ ($r \ge 3$, preserving the $`2^{-k}`$ twist for $r \ge 4$) and exact non-Wieferich diagonal annihilation ($`n_1 = n_2`$) whenever $`q \nmid m`$.
+* **Track 2 — Tilted Atom-Floor Regimes (`H016-a`) & 3-Factor Phase-Cancellation Decomposition (`H016-b`, `h016-golden-bridge` + Python):** Dedicated zero-dependency Rust engine (`11.66 s` on `8` threads, `524.68 MiB` peak OS RSS = `12.8%` of `4 GiB` cap, `max mass_err = 1.89e-15`, `max 2step_err = 8.50e-16`, `max diag_leak = 1.05e-15`; Python bit-parity `overall_max_err = 6.994e-15`): in `H016-a`, `(a1)` remains `INCONCLUSIVE` at `r <= 12` (monotone top-4 descent toward `1` with zero refutations) while `(a2)` separates `UNIFORM_FLOOR_SUPPORTED` in the sub-critical interior (`q = 7 mid`, `q = 11 mid/sub90`, with positive `bridge_1line_margin` already attained at `q = 11 mid` and `q = 13 mid`) from `POLYNOMIAL_DECAY_SUPPORTED` near $`\lambda_{\mathrm{crit}}`$ (`R^2 = 0.986–0.998`, validating `G3C`/`G3A`); in `H016-b`, exact 2-step identity checks pass to `<= 8.50e-16` while honest `REFUTED` inter-pair `eta_sign` at `q = 7` (`1/9` resonant pair -> `1.0000`, vs. `0.1930` `SUPPORTED_EMPIRICALLY` at `q = 13` and `INCONCLUSIVE` at `q = 5, 11`) plus the 3-factor decomposition of `eta_vs_cs = 0.0050–0.0188` (`6.6x–117x` below the exact stability threshold $`(1 - \alpha_2) / B_2`$) show `89.4%–95.4%` pure intra-shell $`S_{r-2}`$ cancellation and `44.5%–70.6%` Cauchy–Schwarz/triangle slack.
+* **Full Test Suite & Diagnostics:** `7/7` `H016` Python oracle/parity tests + `45/45` core Python tests + `10/10` `h016-golden-bridge` Rust tests (`107/107` release workspace tests, `0` clippy warnings on `h016-golden-bridge`) + `6451/6451` `formal_mathlib/` Lake jobs, summarized in [research/H016_golden_bridge_and_barrier/results.md](research/H016_golden_bridge_and_barrier/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h016-golden-bridge --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h016-golden-bridge -- --threads 8 --out research/H016_golden_bridge_and_barrier/native_results.json
+PYTHONPATH=src:. python3 research/H016_golden_bridge_and_barrier/experiment.py --verify-rust
+PYTHONPATH=src:. python3 -m unittest discover -s research/H016_golden_bridge_and_barrier -p "test_*.py" -q
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Generalized `q >= 5` analytic frontiers extending `H014` and `H015`: proving unconditional convergence $`\lim_{k \to \infty} \gamma_k(q) = \gamma_{\mathrm{crit}}(q)`$ via the smooth tilted `A`-dual $`\pi_\infty^{(q, \rho_{\mathrm{crit}})}`$ (especially in the $`L^2`$-favorable regime $q \ge 7$ beyond $`q_2 = 3 + 2\sqrt{2}`$), proving off-diagonal cancellation $`\varepsilon_r(q, \rho_{\mathrm{crit}}) \to 0`$, and investigating singular-regime Rajchman decay $`M_\infty(q, r) \to 0`$ for unbiased $`\rho = 1/2`$, $q \ge 5$.
+* Generalized `q >= 5` analytic synthesis (`H014`–`H016`, `526` original `Mathlib4` declarations): compiling a standalone preprint covering `H014`–`H016`, proving $`\alpha_{\max}(\pi_\infty^{(q, \rho(\lambda))}) = 1`$ to discharge Corollary `G3A` unconditionally, and bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

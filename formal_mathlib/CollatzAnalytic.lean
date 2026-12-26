@@ -9,3 +9,4 @@ public import CollatzAnalytic.H014ProjectiveSingularity
 public import CollatzAnalytic.H014FourierShells
 public import CollatzAnalytic.H015BifurcationAndTiltedDual
 public import CollatzAnalytic.H015PrimeKLHierarchy
+public import CollatzAnalytic.H016GoldenBridgeAndBarrier
