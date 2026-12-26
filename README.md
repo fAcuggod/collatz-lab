@@ -47,7 +47,7 @@ collatz-lab/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h016)
-├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013)
+├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016)
 ├── research/                   # Hypothesis-driven research log (H001–H016)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
@@ -405,10 +405,19 @@ PYTHONPATH=src:. python3 research/H016_golden_bridge_and_barrier/experiment.py -
 PYTHONPATH=src:. python3 -m unittest discover -s research/H016_golden_bridge_and_barrier -p "test_*.py" -q
 ```
 
+## Standalone Preprints (PDF & LaTeX)
+
+| Manuscript | Scope & Verification | PDF / Source |
+| :--- | :--- | :--- |
+| **Generalized `q >= 5` Syracuse & KL Theory (`H014`–`H016`)** | Strictly `q >= 5` projective singularity & $d_q$-orthogonal Fourier shells, universal `q > 4` bifurcation & $`q_2 = 3 + 2\sqrt{2}`$ tilted duality, non-Wieferich KL hierarchy, Golden Bridge, and 2-step Fermat-quotient barrier (`25` pp.; `6` Lean 4 + `Mathlib4` modules, `515` public + `26` private declarations, `0` `sorry`; `3` Rust crates) | [main.pdf](papers/h014_h016/main.pdf) \| [LaTeX & README](papers/h014_h016/README.md) |
+| **Generalized `qn + c` KL Operators (`H013`)** | Orthogonal `qn + c` orbit structure (`T5c`), `q = 4` bifurcation (`T5d`), explicit spread bound, and multi-`q` scaling (`16` pp.; `4` Lean 4 + `Mathlib4` modules, `166` declarations; updated with full `q = 3` and Kontorovich–Lagarias 2010 attribution) | [main.pdf](papers/h013/main.pdf) \| [LaTeX & README](papers/h013/README.md) |
+| **Inverse Syracuse Laws & Affine Dynamics (`H010`–`H012`)** | Spine-folded transfer laws, `2`-adic/`3`-adic duality, and comparative `3n + c`, `5n + 1`, `7n + 1` dynamics (`Init`-only Lean 4) | [main.pdf](papers/h010_h012/main.pdf) \| [LaTeX & README](papers/h010_h012/README.md) |
+| **Modular Cycle Obstructions (`H005`–`H009`)** | Spectral survival, single-bridge limits, and universal quasimodes (`Init`-only Lean 4) | [main.pdf](papers/h005_h009/main.pdf) \| [LaTeX & README](papers/h005_h009/README.md) |
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Generalized `q >= 5` analytic synthesis (`H014`–`H016`, `526` original `Mathlib4` declarations): compiling a standalone preprint covering `H014`–`H016`, proving $`\alpha_{\max}(\pi_\infty^{(q, \rho(\lambda))}) = 1`$ to discharge Corollary `G3A` unconditionally, and bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$.
+* Remaining open frontiers from the standalone `q >= 5` preprint ([papers/h014_h016/main.pdf](papers/h014_h016/main.pdf), `515` public + `26` private `Mathlib4` declarations): proving $`\alpha_{\max}(\pi_\infty^{(q, \rho(\lambda))}) = 1`$ to discharge Corollary `G3A` unconditionally, bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$, unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

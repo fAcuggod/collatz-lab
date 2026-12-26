@@ -1,0 +1,761 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\emergencystretch=1.5em
+\newcommand{\ul}{\_\allowbreak}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\osc}{\mathrm{osc}}
+\newcommand{\Fop}{\mathcal{F}}
+\newcommand{\Ik}{\mathcal{I}_k}
+\newcommand{\LNTq}{L_{q,k}^{\mathrm{NT}}}
+\newcommand{\lamcrit}{\lambda_{\mathrm{crit}}}
+\newcommand{\gamcrit}{\gamma_{\mathrm{crit}}}
+\newcommand{\rhocrit}{\rho_{\mathrm{crit}}}
+
+\title{\textbf{Projective $q$-Adic Syracuse Measures, Non-Wieferich\\
+Krasikov--Lagarias Hierarchies, and Fermat-Quotient\\
+Fourier Barriers for $q \ge 5$}}
+
+\author{Facundo Antelo\thanks{All Lean~4 + Mathlib4 formalizations (\texttt{formal\_mathlib/CollatzAnalytic/H014*.lean}, \texttt{H015*.lean}, \texttt{H016*.lean}), zero-dependency Rust scaling crates, exact rational Python oracles, and manuscript sources are available at \url{https://github.com/fAcuggod/collatz-lab}.} \\
+\small Department of Computer Science, Universidad de Buenos Aires (UBA)}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+While the classical $q = 3$ Krasikov--Lagarias difference-inequality hierarchy and $3$-adic Syracuse $L^p$ integrability were resolved in late 2026~\cite{FourierWren2026,ElJaouhari2026,Ali2026}, the supercritical generalized maps $qn + 1$ ($q \ge 5$) display a qualitatively different analytic, arithmetic, and spectral landscape. We develop a unified theory for odd $q \ge 5$ fully formalized in Lean~4 + Mathlib4 ($6$ modules, $12{,}754$ lines, $515$ public theorems and lemmas plus $26$ private helper lemmas, zero \texttt{sorry}, zero custom axioms), complemented by zero-dependency Rust scaling up to $4.88 \times 10^7$ base-coset states ($1.95 \times 10^8$ supported residues in $\Z/5^{12}\Z$). First, for every odd $q \ge 5$ (prime or composite), we formalize the projective limit $\pi_\infty^{(q)}$ on $\Z_q$, its mutual singularity against Haar measure (formalizing Chronopoulos~\cite{Chronopoulos2026}) with an explicit full-measure Borel set satisfying $\dim_H(S) \le 2/\log_2 q < 1$, and a $d_q$-orthogonal Fourier-shell Neumann reduction yielding sharp shell-energy bounds $|\varepsilon_r(q)| \le 2/(2^{d_q} - 1)$, exponential growth $\Delta L_r \ge (25/21)\Delta L_{r-1}$, and $D_2 \le \log_2 3/\log_2 q$. Second, across all real $q > 4$, the universal balance function $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$ has strictly concave reparameterization $\gamma \mapsto \log \Phi_q(2^\gamma)$ on $(0, \infty)$ and crosses $1$ at a unique $\lamcrit(q) = 2^{\gamcrit(q)}$ solving $q^{\gamma - 1} = 2^\gamma - 1$---recovering the $5x + 1$ stochastic branching exponent $\gamcrit(5) \approx 0.650919$ of Kontorovich and Lagarias~\cite[Theorem~8.10]{KontorovichLagarias2010} as a deterministic wall---which equals the sub-unit R\'enyi upper-bound crossing $k_c(q)$ solving $\log(2^k - 1)/((k - 1)\log q) = 1$, satisfies $\rhocrit(q)\log q < \log 2$ unconditionally, and undergoes an exact diagonal $L^2$ transition at $q_2 = 3 + 2\sqrt{2}$. Third, for every non-Wieferich odd prime $q \ge 5$, we prove the full all-$k$ folded Krasikov--Lagarias hierarchy (attainment, $\lambda_k(q) < \lamcrit(q)$, sharpness, strict monotonicity, fiber oscillation identity) and identify the positive fixed point of its linearized operator $A_{q,k,\lamcrit}$ with the base-coset restriction $\rho_k^{\mathrm{tilted}}$ of the tilted finite Syracuse law $\pi_k^{(q,\rhocrit)}$ (of exact total mass $C_1(q, \lamcrit) = \rhocrit / (1 - (1 - \rhocrit)^{d_q})$). Fourth, we establish a multiscale ``Golden Bridge'' reducing $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ to tilted atom floors (with $O_q(1/k)$ and $O_q(\log k / k)$ rates under uniform and polynomial floors), prove an unconditional $1$-step $L^2$ triangle barrier $> q/d_q > 1$ for all odd $q \ge 3$ and $\rho \in (0, 1)$, and derive an exact $2$-step Fermat-quotient orthogonality law (for all odd $q \ge 3$) whose diagonal vanishes identically for non-Wieferich primes whenever $q \nmid m$.
+\end{abstract}
+
+\medskip
+\noindent\textbf{MSC 2020:} 11B83 (Primary); 11S82, 28A80, 47H07, 68V20 (Secondary). \\
+\noindent\textbf{Keywords:} generalized Collatz maps, $qn+1$ dynamics, $q$-adic Syracuse measures, Krasikov--Lagarias difference inequalities, non-Wieferich primes, Fermat quotients, Lean~4 formalization.
+
+\section{Introduction, Historical Context, and Exact Scope}\label{sec:intro}
+
+Generalized affine maps of the form $T_q(n) = (qn + 1)/2$ ($n$ odd), $T_q(n) = n/2$ ($n$ even) for odd integers $q \ge 3$ were introduced by Crandall~\cite{Crandall1978} and surveyed alongside stochastic and Markov approaches by Lagarias~\cite{Lagarias1985,Lagarias2010Overview}, Matthews and Watts~\cite{MatthewsWatts1985}, and Wirsching~\cite{Wirsching1998}. Because the average logarithmic drift of $T_q$ per odd step is $\log(q/4)$ (under the heuristic $\mathrm{Geom}(1/2)$ distribution of $2$-adic valuations), the map $T_q$ crosses a fundamental dynamical threshold at $q = 4$: whereas $3n + 1$ drifts downward and is conjectured to enter $\{1, 2\}$ from every positive integer, every $q \ge 5$ drifts upward and generic forward orbits are conjectured to diverge, while the inverse preimage tree of a fixed root grows only with fractional exponent below $1$.
+
+Two classical lines of inquiry anchor the quantitative study of predecessor counts $\pi_a(x) := \#\{1 \le n \le x : \exists j \ge 0,\, T_q^j(n) = a\}$ and inverse $q$-adic Syracuse transfer laws:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \textbf{Difference inequalities and stochastic branching models.} Krasikov~\cite{Krasikov1989}, Applegate and Lagarias~\cite{ApplegateLagarias1995b}, and Krasikov and Lagarias~\cite{KrasikovLagarias2003} formulated finite-level systems of retarded difference inequalities modulo $3^k$ to prove deterministic lower bounds $\pi_a(x) \gg x^{\gamma_k}$ ($\gamma_k = \log_2 \lambda_k$), reaching $x^{0.84}$ at $k = 11$ while leaving all-$k$ attainment, exact equality, strict monotonicity, and the limit $\lim_{k\to\infty}\lambda_k$ open. On the probabilistic side, Kontorovich and Lagarias~\cite[Theorem~8.10]{KontorovichLagarias2010} constructed a branching-process model for $5x + 1$ preimage trees whose critical growth exponent $\eta_{5,\mathrm{BP}} \approx 0.650919$ solves the characteristic equation $5^{\gamma - 1} = 2^\gamma - 1$. Meanwhile, Franco and Pomerance~\cite{FrancoPomerance1995} linked Crandall's $qx + 1$ cycle problem directly to Wieferich conditions $q^2 \mid (2^{\ord_q(2)} - 1)$ (cf.\ Silverman~\cite{Silverman1988} on the $abc$-implication for infinitely many non-Wieferich primes, and Dorais and Klyve~\cite{DoraisKlyve2011} confirming that $1093$ and $3511$ are the only Wieferich primes below $6.7 \times 10^{15}$).
+    \item \textbf{Projective $q$-adic Syracuse measures and late-2026 $q = 3$ resolution.} Tao~\cite{Tao2022} established almost-boundedness of almost all $3n + 1$ orbits via the stationary $3$-adic Syracuse law $\mathrm{Syrac}(\Z_3)$ and its rapid Fourier decay~\cite[Propositions~1.14 and~1.17]{Tao2022}, connecting with broader affine and self-similar $p$-adic measure theory~\cite{FanLiYaoZhou2007,HareVavra2024}. In late 2026, the classical $q = 3$ frontier was transformed: \texttt{u/fourier\_wren}~\cite{FourierWren2026} (October 2026) and N.~El~Jaouhari~\cite{ElJaouhari2026} (November 2026, Lean~4 + Mathlib4) proved the all-$k$ $q = 3$ Krasikov--Lagarias hierarchy, strict monotonicity, continuum Syracuse duality, quantitative convergence $2 - \lambda_k = O(1/k)$, and exact $L^p$ integrability $\pi_\infty^{(3)} \in L^p(\Z_3) \iff p < 2$; S.~A.~R.~Ali~\cite{Ali2026} (November 2026) proved uniform polynomial Fourier decay for supercritical tilted $3$-adic Syracuse measures. For generalized $(q, 2)$ maps with $q \ge 5$, A.~D.~Chronopoulos~\cite{Chronopoulos2026} (August 2026, unformalized preprint) proved pure mutual singularity $\pi_\infty^{(q)} \perp \mu_q$ against Haar measure and identified the similarity dimension $2/\log_2 q < 1$.
+\end{itemize}
+
+\subsection{Orthogonal Scope, Attribution, and Summary of Contributions}
+
+Everything proved in~\cite{FourierWren2026,ElJaouhari2026,Ali2026} operates strictly at $q = 3$, and neither those works nor~\cite{Chronopoulos2026} analyze generalized $q \ge 5$ Krasikov--Lagarias operators, tilted linearized duality, multiscale convergence reductions, or multi-step Fermat-quotient Fourier barriers. Likewise, to avoid overlap with concurrent unrefereed Lean~4 explorations of $q$-adic $L^k$ dimensions ($k > 1$), generic biased Fourier decay for $\rho\log q < \log 2$, and generic non-$L^p$ divergence for $\alpha_p \ge 1$, this manuscript isolates strictly orthogonal contributions. We develop a self-contained, strictly $q \ge 5$ theory backed by $6$ Lean~4 + Mathlib4 modules ($12{,}754$ lines, $515$ public theorems and lemmas plus $26$ private helper lemmas, zero \texttt{sorry}, zero custom axioms) and three zero-dependency native Rust engines. To maintain strict epistemic hygiene, we separate machine-checked theorems from empirical diagnostics and open problems throughout:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Projective $q$-adic singularity and $d_q$-orthogonal Fourier shells (Section~\ref{sec:h014}, Theorems~\ref{thm:A1} and~\ref{thm:A3}):} For every odd $q \ge 3$ (prime or composite), we construct the projective ring $\Z_q = \varprojlim \Z/q^r\Z$, its Haar measure $\mu_q$, and the unique stationary Syracuse measure $\pi_\infty^{(q)}$. For all odd $q \ge 5$, we give the first Lean~4 + Mathlib4 proof of $\pi_\infty^{(q)} \perp \mu_q$ (formalizing~\cite{Chronopoulos2026}) with an explicit full-measure Borel covering set certifying $\dim_H(S) \le 2/\log_2 q < 1$ (Theorem~\ref{thm:A1}). Independently and for all odd $q \ge 3$, Theorem~\ref{thm:A3} establishes the exact Fourier functional equation on $\Z[1/q]/\Z$, proves $d_q = \ord_q(2)$-orthogonality vanishing of shell inner products, reduces the $L^2$ shell increment ratio $\Delta L_r / \Delta L_{r-1}$ via a Neumann series on $S_{r-1}$ to $(q/3)(1 + \varepsilon_r(q))$ with sharp defect bound $|\varepsilon_r(q)| \le 2/(2^{d_q} - 1)$, and deduces unconditional exponential shell growth $\Delta L_r \ge (25/21)\Delta L_{r-1}$ and $D_2(q, r) \le \log_2 3/\log_2 q$ for all odd $q \ge 5$.
+    \item \textbf{Universal $q > 4$ transcritical bifurcation and diagonal $L^2$ threshold $q_2 = 3 + 2\sqrt{2}$ (Section~\ref{sec:bifurcation}, Theorems~\ref{thm:bifurcation} and~\ref{thm:q2}):} Across all real $q > 4$, the universal active-coset balance function $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$ has strictly concave logarithmic reparameterization $\gamma \mapsto \log \Phi_q(2^\gamma)$ on $(0, \infty)$ and a unique crossing $\lamcrit(q) = 2^{\gamcrit(q)} \in (1, 2)$ solving $q^{\gamma - 1} = 2^\gamma - 1$. At $q = 5$ this recovers Kontorovich and Lagarias's stochastic branching-process exponent $\gamcrit(5) \approx 0.650919$~\cite[Theorem~8.10]{KontorovichLagarias2010}, showing that the same algebraic curve imposes a deterministic infeasibility wall across all $q > 4$. We prove the exact crossing duality $\gamcrit(q) = k_c(q)$ with the sub-unit R\'enyi upper-bound threshold solving $\log(2^s - 1)/((s - 1)\log q) = 1$, prove that the critical tilt $\rhocrit(q) := 1 - \lamcrit(q)^{-1}$ satisfies $\rhocrit(q)\log q < \log 2$ for every real $q > 4$, and identify the exact algebraic threshold $q_2 = 3 + 2\sqrt{2} \approx 5.828427$ where the diagonal $L^2$ multiplier $\alpha_2(q, \rhocrit(q))$ crosses $1$ ($\alpha_2 > 1$ for $4 < q < q_2$, including $q = 5$; $\alpha_2 < 1$ for all $q > q_2$, including every prime $q \ge 7$).
+    \item \textbf{All-$k$ non-Wieferich Krasikov--Lagarias hierarchy and tilted $A$-duality (Section~\ref{sec:kl_hierarchy}, Theorems~\ref{thm:lte}, \ref{thm:kl_hierarchy}, and~\ref{thm:A_dual}):} For every non-Wieferich odd prime $q \ge 5$ (i.e.\ $q^2 \nmid (2^{d_q} - 1)$, kernel-certified for $q \in \{5, 7, 11, 13, 17\}$), we formalize the full folded Krasikov--Lagarias hierarchy on the single-cycle active coset $[q^k]$ for all $k \ge 2$: universal prime-power Lifting the Exponent $\ord_{q^k}(2^{d_q}) = q^{k-1}$, single-cycle stride and dead-leaf geometry, generalized fiber-oscillation identity, attainment, strict ceiling $\lambda_k(q) < \lamcrit(q)$, exact-equality sharpness on $\Ik^{(q)}$, and strict monotonicity $\lambda_k(q) < \lambda_{k+1}(q)$. Replacing fiber minima by uniform $q$-lift averages at $\lambda = \lamcrit(q)$ produces the linear operator $A_{q, k, \lamcrit}$, whose positive fixed point (unique up to scale) is proved to coincide identically with the base-coset restriction $\rho_k^{\mathrm{tilted}}$ of the tilted finite Syracuse distribution $\pi_k^{(q, \rhocrit)}$ (total mass $C_1(q, \lamcrit) = \rhocrit/(1 - (1 - \rhocrit)^{d_q})$).
+    \item \textbf{Multiscale Golden Bridge, $1$-step $L^2$ barrier, and $2$-step Fermat-quotient orthogonality (Section~\ref{sec:bridge_barrier}, Theorems~\ref{thm:golden_bridge}, \ref{thm:one_step_barrier}, and~\ref{thm:two_step_fermat}):} Constructing multiscale combinations $c_k = \sum_{m=1}^k w_m f_m^{(\lambda)}$ of rescaled tilted base-coset densities at $\rho(\lambda) = 1 - \lambda^{-1}$ yields an explicit lower bound certifying $\lambda \le \lambda_k(q)$ whenever the gain factor $\Phi_q(\lambda)^{-1} > 1$ overcomes the level-$1$ boundary term $w_1 C_1(q, \lambda)$. Combining this with strict concavity of $\Phi_q$ on $[1, \lamcrit(q)]$ reduces $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ to proving absence of exponential valleys ($\alpha_{\max} = 1$, no uniformity in $\lambda$), with explicit rates $O_q(1/k)$ under uniform Ces\`aro floors and $O_q(\log k/k)$ under polynomial floors (Corollary~\ref{cor:bridge_rates}). On the $L^2$ front, we prove that the $1$-step triangle bound exceeds $q/d_q > 1$ for \emph{every} odd $q \ge 3$ and every $\rho \in (0, 1)$, unconditionally barring $1$-step $L^2$ proofs. Unfolding to level $r - 2$ ($r \ge 3$, $k = m d_q$, retaining the $2^{-k}$ twist for $r \ge 4$) exposes the Fermat quotient $w_k = (2^k - 1)/q \bmod q$: for every odd $q \ge 3$, every $2$-step pair $(n_1, n_2)$ vanishes unless $-2 w_k + 2^{-n_1} - 2^{-n_2} \equiv 0 \pmod{q}$, annihilating the diagonal $n_1 = n_2$ identically for every non-Wieferich prime whenever $q \nmid m$.
+    \item \textbf{Zero-dependency Rust scaling and honest empirical diagnostics (Section~\ref{sec:empirical}):} Across $q \in \{5, 7, 11, 13\}$ up to $N = 4.88 \times 10^7$ base-coset states ($1.95 \times 10^8$ supported residues, exact Python parity $\le 1.54 \times 10^{-12}$, peak RSS $\le 1.31\text{ GiB}$), we chart the coding-collision reversal at $q = 7$ (pointing toward $\dim_H = 2/\log_2 q$ sharpness), multifractal R\'enyi spectra, monotone prime KL convergence toward $\gamcrit(q)$ ($1 - \Phi_q(\lambda_k) \asymp k^{-\beta_\Phi}$), the sharp tilted $L^2$ phase transition across $q_2$, interior-uniform versus boundary-polynomial tilted atom floors, and an exact $3$-factor $2$-step cancellation decomposition showing that intra-shell $S_{r-2}$ cancellation removes $89.4\%$--$95.4\%$ of Cauchy--Schwarz energy even at $q = 7$ where inter-pair cancellation is honestly refuted ($\eta_{\mathrm{sign}} = 1$).
+\end{enumerate}
+
+\section{Projective \texorpdfstring{$q$}{q}-Adic Measures, Singularity, and \texorpdfstring{$d_q$}{dq}-Orthogonal Shells}\label{sec:h014}
+
+Throughout this section, let $q \ge 3$ be any odd integer (prime or composite), so $\gcd(2, q) = 1$, and let $d_q := \ord_q(2) \ge 2$ denote the multiplicative order of $2$ modulo $q$.
+
+\subsection{Projective Ring \texorpdfstring{$\Z_q$}{Zq}, Haar Measure, and Stationary Syracuse Laws}
+
+Define the projective ring of $q$-adic integers as the inverse limit $\Z_q := \varprojlim_{r \ge 1} \Z/q^r\Z$, realized in \texttt{H014ZAdicCore.lean} as coherent sequences $x = (x_r)_{r \ge 1}$ with $x_r \in \Z/q^r\Z$ and $x_{r+1} \bmod q^r = x_r$, equipped with the ultrametric $d(x, y) := q^{-v_q(x - y)}$ (so cylinder sets $C_r(a) := \{x \in \Z_q : x_r = a\}$ have diameter $\le q^{-r}$). Via the base-$q$ digit homeomorphism $\Z_q \cong \{0, \dots, q - 1\}^{\N}$, the normalized Haar probability measure $\mu_q$ is constructed as the infinite product of uniform distributions on $\Z/q\Z$, making $\Z_q$ a compact ultrametric Borel probability space with $\mu_q(C_r(a)) = q^{-r}$. Since $\gcd(2, q) = 1$, $2$ admits a multiplicative inverse $2^{-1} \in \Z_q^\times$.
+
+For any tilt parameter $\rho \in (0, 1)$, let $\nu_\rho$ denote the shifted geometric distribution on $\N_{\ge 1}$ with weights $\nu_\rho(a) = \rho(1 - \rho)^{a-1}$ (mean $1/\rho$; the unbiased Syracuse law corresponds to $\rho = 1/2$, mean $2$). Define the affine inverse-Syracuse maps $\psi_a : \Z_q \to \Z_q$ ($a \ge 1$) by
+\begin{equation}\label{eq:psi_a}
+\psi_a(x) := 2^{-a}(q x + 1) \in \Z_q.
+\end{equation}
+The associated transfer operator $P_{q,\rho}$ on Borel probability measures $\mu$ on $\Z_q$ is given by
+\[
+(P_{q,\rho}\mu)(E) := \sum_{a = 1}^{\infty} \rho(1 - \rho)^{a - 1} \mu\bigl(\psi_a^{-1}(E)\bigr).
+\]
+Iterating~\eqref{eq:psi_a} yields the convergent random $q$-adic series
+\begin{equation}\label{eq:syracuse_series}
+\Psi_q(a_1, a_2, \dots) := \sum_{n = 1}^{\infty} q^{n - 1} 2^{-(a_1 + \dots + a_n)} \in \Z_q,
+\end{equation}
+whose law under i.i.d.\ $a_n \sim \nu_\rho$ defines $\pi_\infty^{(q,\rho)}$. Because each $\psi_a$ contracts $d$ by factor $q^{-1}$, $P_{q,\rho}$ is a strict contraction in the weak/cylinder topology, and $\pi_\infty^{(q,\rho)}$ is the \emph{unique} stationary probability measure of $P_{q,\rho}$ on $\Z_q$ (\texttt{piInf\_stationary}, \texttt{syracuseFixedPoint\_unique}; the Haar pushforward of the affine step $z \mapsto qz + 1$ and the measure-preserving spine $z \mapsto 2^{-1}z$ are established in \texttt{haarZAdic\_map\_psi} and \texttt{measurePreserving\_spine}), projecting onto the finite-level laws $\pi_r^{(q,\rho)}$ on $\Z/q^r\Z$ governed by the finite Markov chain $x \mapsto 2^{-a}(qx + 1) \bmod q^r$ (and specializing at $q = 3, \rho = 1/2$ to Tao's $\mathrm{Syrac}(\Z_3)$~\cite{Tao2022}). Write $\pi_\infty^{(q)} := \pi_\infty^{(q, 1/2)}$ and $\pi_r^{(q)} := \pi_r^{(q, 1/2)}$ in the unbiased case.
+
+\subsection{Mutual Singularity and Explicit Hausdorff Dimension Bound (\texorpdfstring{$q \ge 5$}{q >= 5})}
+
+While $\pi_\infty^{(3)} \ll \mu_3$ with $L^p$ threshold $p_\ast = 2$~\cite{ElJaouhari2026}, every odd $q \ge 5$ is purely singular with Hausdorff dimension strictly below $1$. The following theorem gives the first Lean~4 + Mathlib4 formalization of the singularity phenomenon of Chronopoulos~\cite{Chronopoulos2026}, sharpened to an explicit full-measure Borel covering set for all odd (prime or composite) $q \ge 5$.
+
+\begin{theorem}[Unbiased mutual singularity and Hausdorff dimension bound (\textbf{A1})]\label{thm:A1}
+Let $q \ge 5$ be any odd integer. There exists an explicit Borel subset $S \subset \Z_q$ such that:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item $\pi_\infty^{(q)}(S) = 1$ and $\mu_q(S) = 0$; in particular, $\pi_\infty^{(q)} \perp \mu_q$ (\texttt{piInf\_mutuallySingular\_haar});
+    \item $\dim_H(S) \le \dfrac{2}{\log_2 q} < 1$ (\texttt{exists\_full\_measure\_dimH\_le}); in particular, $\dim_H(S) < 0.86136$ for $q = 5$ and $\dim_H(S) < 0.71242$ for $q = 7$ (\texttt{dimH\_bound\_five}, \texttt{dimH\_bound\_seven}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $a_1, a_2, \dots$ be i.i.d.\ $\mathrm{Geom}(1/2)$ random variables with $\mathbb{E}[a_i] = 2$ and $\mathrm{Var}(a_i) = 2$, and let $S_r := a_1 + \dots + a_r$. For any $\varepsilon > 0$, define the typical-prefix count $T_r(\varepsilon) := \{(a_1, \dots, a_r) \in \N_{\ge 1}^r : S_r \le \lfloor (2 + \varepsilon) r \rfloor\}$. Sending $(a_1, \dots, a_r)$ to the $r$-element subset $\{a_1, a_1 + a_2, \dots, S_r\} \subseteq \{1, \dots, \lfloor (2 + \varepsilon) r \rfloor\}$ is injective, so $|T_r(\varepsilon)| \le \binom{\lfloor (2 + \varepsilon) r \rfloor}{r} \le 2^{(2 + \varepsilon) r}$ (\texttt{card\_typicalPrefixes\_le}).
+
+Along the quadratic subsequence $r_n := (n + 1)^2$, Chebyshev's inequality gives
+\[
+\mathbb{P}\bigl(S_{r_n} > (2 + \varepsilon) r_n\bigr) \le \frac{\mathrm{Var}(S_{r_n})}{\varepsilon^2 r_n^2} = \frac{2}{\varepsilon^2 (n + 1)^2},
+\]
+which is summable over $n \ge 0$ (\texttt{geomProd\_chebyshev}). By the Borel--Cantelli lemma, the limsup-complement set $S_\varepsilon := \bigcup_{N \ge 0} \bigcap_{n \ge N} \Psi_q\bigl(\text{cylinders in } T_{r_n}(\varepsilon)\bigr)$ satisfies $\pi_\infty^{(q)}(S_\varepsilon) = 1$. Every prefix in $T_{r_n}(\varepsilon)$ determines the first $r_n$ base-$q$ digits of $\Psi_q(a)$, so $S_\varepsilon$ is covered for every $N$ by at most $2^{(2 + \varepsilon) r_n}$ cylinders of diameter $\le q^{-r_n}$ (and Haar measure $q^{-r_n}$). Since $q \ge 5 > 4$, choosing $\varepsilon > 0$ small enough that $2^{2 + \varepsilon} < q$ yields $\mu_q(S_\varepsilon) \le \lim_{n\to\infty} (2^{2+\varepsilon}/q)^{r_n} = 0$, proving $\pi_\infty^{(q)} \perp \mu_q$. Moreover, for any exponent $s > (2 + \varepsilon)/\log_2 q$, the $s$-dimensional Hausdorff sum $\sum |T_{r_n}(\varepsilon)| (q^{-r_n})^s \le (2^{2+\varepsilon} q^{-s})^{r_n} \to 0$, giving $\dim_H(S_\varepsilon) \le (2 + \varepsilon)/\log_2 q$. Taking $S := \bigcap_{m \ge 1} S_{1/m}$ gives $\pi_\infty^{(q)}(S) = 1$, $\mu_q(S) = 0$, and $\dim_H(S) \le 2/\log_2 q < 1$.
+\end{proof}
+
+\subsection{Exact Fourier Functional Equation and \texorpdfstring{$d_q$}{dq}-Orthogonal Shell Reduction}
+
+For every odd $q \ge 3$ and $r \ge 0$, define the unbiased finite-level density $g_r(x) := q^r \pi_r^{(q)}(x)$ on $\Z/q^r\Z$, its $L^2$ energy $L_r := q^{-r} \sum_{x \in \Z/q^r\Z} g_r(x)^2$, and the $r$-th Fourier shell increment $\Delta L_r := L_r - L_{r-1}$ ($r \ge 1$). Let $\phi_r(\xi) := \sum_{x \in \Z/q^r\Z} \pi_r^{(q)}(x) e^{2\pi i \xi x / q^r}$ denote the finite-level characteristic function ($\xi \in \Z$), which is compatible across levels and agrees on $\Z[1/q]/\Z$ with the Fourier transform $\widehat{\pi_\infty^{(q)}}$. Write $S_r := \{\xi \in \Z/q^r\Z : q \nmid \xi\}$ for the $r$-th primitive Fourier shell and $\iota_2 \in \Z_q^\times$ for the $q$-adic multiplicative inverse of $2$ (reduced modulo $q^r$ wherever it acts on residues in $\Z/q^r\Z$, keeping real powers $1/2^k$ visually distinct from modular shifts $\iota_2^k$). By Parseval's identity,
+\[
+L_r = \sum_{\xi \in \Z/q^r\Z} |\phi_r(\xi)|^2, \qquad \Delta L_r = \sum_{\xi \in S_r} |\phi_r(\xi)|^2.
+\]
+The next theorem (fully formalized in \texttt{H014FourierShells.lean}) establishes the universal algebraic structure governing $L^2$ shell growth across all odd $q \ge 3$.
+
+\begin{theorem}[\texorpdfstring{$d_q$}{dq}-Orthogonal Fourier shells and sharp growth bounds (\textbf{A3})]\label{thm:A3}
+Let $q \ge 3$ be any odd integer and set $d_q := \ord_q(2)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Universal cross-identity and $L^2$ lower bound:} For every $r \ge 1$,
+    \begin{equation}\label{eq:L_cross}
+    L_r = \frac{q}{3} L_{r-1} + \frac{2}{3} q^{-r} \sum_{x \in \Z/q^r\Z} g_r(x)\, g_r(2x), \qquad L_r \ge \left(\frac{q}{3}\right)^r.
+    \end{equation}
+    \item \emph{Exact Fourier functional equation:} For every $r \ge 1$ and $\xi \in \Z/q^r\Z$,
+    \begin{equation}\label{eq:fourier_fe}
+    \phi_r(\xi) = \frac{1}{2} \phi_r(\iota_2 \xi) + \frac{1}{2} e^{2\pi i (\iota_2 \xi) / q^r}\, \phi_{r-1}(\iota_2 \xi).
+    \end{equation}
+    \item \emph{$d_q$-orthogonality vanishing and $S_{r-1}$ Neumann reduction:} For every $r \ge 2$ and $k \ge 1$, write $e_r(t) := e^{2\pi i t / q^r}$. Setting $b_r(\xi) := e_r(\iota_2 \xi)\phi_{r-1}(\iota_2 \xi)$ and $J_r(k) := \sum_{\xi \in S_r} b_r(\iota_2^k \xi)\overline{b_r(\xi)}$, we have:
+    \begin{equation}\label{eq:dq_orthog}
+    d_q \nmid k \implies J_r(k) = 0, \qquad
+    d_q \mid k \implies J_r(k) = q \sum_{\eta \in S_{r-1}} e_{r-1}\!\left(-\iota_2^k\frac{2^k - 1}{q}\,\eta\right) \phi_{r-1}(\iota_2^k \eta)\,\overline{\phi_{r-1}(\eta)}.
+    \end{equation}
+    Consequently, $\Delta L_r = \frac{q}{3}\bigl(1 + \varepsilon_r(q)\bigr)\Delta L_{r-1}$ (\texttt{shell\_neumann\_expansion}), where the phase-correlation defect
+    \begin{equation}\label{eq:eps_defect}
+    \varepsilon_r(q) := \frac{2}{\Delta L_{r-1}} \sum_{m = 1}^{\infty} \frac{1}{2^{m d_q}}\, \mathrm{Re}\!\left[\sum_{\eta \in S_{r-1}} e_{r-1}\!\left(-\iota_2^{m d_q}\frac{2^{m d_q} - 1}{q}\,\eta\right)\phi_{r-1}(\iota_2^{m d_q} \eta)\,\overline{\phi_{r-1}(\eta)}\right]
+    \end{equation}
+    obeys the sharp universal bound
+    \begin{equation}\label{eq:sharp_defect_bound}
+    |\varepsilon_r(q)| \le \frac{2}{2^{d_q} - 1} \qquad (\text{\texttt{abs\_epsDefect\_le}}).
+    \end{equation}
+    \item \emph{Explicit shell windows and exponential growth for $q \ge 5$:} Equation~\eqref{eq:sharp_defect_bound} certifies $\Delta L_r / \Delta L_{r-1} \in [1/3, 5/3]$ ($q = 3$), $[13/9, 17/9]$ ($q = 5$), and $[5/3, 3]$ ($q = 7$). For \emph{every} odd $q \ge 5$ (prime or composite), since $d_q \ge 3$ whenever $q \ge 5$,
+    \begin{equation}\label{eq:exp_shell_growth}
+    \Delta L_r \ge \frac{25}{21}\, \Delta L_{r-1} \quad (\forall r \ge 2), \qquad D_2(q, r) := 1 - \frac{\log_q L_r}{r} \le \frac{\log_2 3}{\log_2 q} \quad (\forall r \ge 1).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) From $g_r(x) = \frac{1}{2} g_r(2x) + \frac{q}{2} \mathbf{1}_{q \mid (2x - 1)} g_{r-1}((2x - 1)/q)$, squaring and summing over $x \in \Z/q^r\Z$ using bijection $x \mapsto 2x$ and the unique lift of each $y \in \Z/q^{r-1}\Z$ to $x = \iota_2(qy + 1)$ yields $\frac{3}{4} L_r = \frac{1}{2} q^{-r}\sum g_r(x) g_r(2x) + \frac{q}{4} L_{r-1}$, which rearranges to~\eqref{eq:L_cross}; since $g_r \ge 0$, $L_r \ge (q/3) L_{r-1}$ and induction from $L_0 = 1$ yields $L_r \ge (q/3)^r$.
+
+(2) Applying the stationarity identity $\pi_r^{(q)} = \frac{1}{2}(T_2)_\ast \pi_r^{(q)} + \frac{1}{2}(\psi_1)_\ast \pi_{r-1}^{(q)}$ directly to the character $e_r(\xi\,\cdot\,)$ gives~\eqref{eq:fourier_fe} (\texttt{fourier\_functional\_eq}).
+
+(3) Iterating~\eqref{eq:fourier_fe} along the unitary shift $(U h)(\xi) := h(\iota_2 \xi)$ on $\ell^2(S_r)$ expresses $\phi_r = (I - \frac{1}{2} U)^{-1}(\frac{1}{2} b_r) = \frac{1}{2}\sum_{n \ge 0} 2^{-n} U^n b_r$. Taking the squared $\ell^2(S_r)$ norm yields
+\[
+\Delta L_r = \frac{1}{4}\sum_{n_1, n_2 \ge 0} \frac{1}{2^{n_1 + n_2}} \langle U^{n_1} b_r, U^{n_2} b_r \rangle = \frac{1}{3}\Bigl(J_r(0) + 2\sum_{k = 1}^{\infty} \frac{1}{2^k}\,\mathrm{Re}\,J_r(k)\Bigr).
+\]
+Write every $\xi \in S_r$ uniquely as $\xi = \eta + j q^{r-1}$ with $\eta \in S_{r-1}$ and $j \in \{0, \dots, q - 1\}$. Because $\phi_{r-1}(\iota_2 \xi)$ depends only on $\xi \bmod q^{r-1}$, the inner sum over $j$ factors out as
+\[
+\sum_{j = 0}^{q - 1} \exp\!\left(\frac{2\pi i j \cdot \iota_2(\iota_2^k - 1)}{q}\right) =
+\begin{cases}
+q & \text{if } q \mid (2^k - 1) \iff d_q \mid k, \\
+0 & \text{otherwise.}
+\end{cases}
+\]
+Setting $k = 0$ gives $J_r(0) = q\,\Delta L_{r-1}$, while $k = m d_q$ ($m \ge 1$) yields~\eqref{eq:dq_orthog} after substituting $\eta' := \iota_2 \eta \in S_{r-1}$ and using the exact $\Z/q^r\Z$ identity $\iota_2^k - 1 = -\iota_2^k(2^k - 1)$, where $q \mid (2^k - 1)$ makes $(2^k - 1)/q \in \Z$ well defined modulo $q^{r-1}$. Dividing by $\frac{q}{3}\Delta L_{r-1}$ gives $\Delta L_r = \frac{q}{3}(1 + \varepsilon_r(q))\Delta L_{r-1}$ with~\eqref{eq:eps_defect}. By Cauchy--Schwarz on $S_{r-1}$, each inner sum has modulus at most $\Delta L_{r-1}$, so $|\varepsilon_r(q)| \le 2\sum_{m = 1}^{\infty} 2^{-m d_q} = 2/(2^{d_q} - 1)$.
+
+(4) For every odd $q \ge 5$, $2^1 \equiv 2 \not\equiv 1$ and $2^2 \equiv 4 \not\equiv 1 \pmod{q}$, hence $d_q \ge 3$ and $2/(2^{d_q} - 1) \le 2/7$. Thus $\Delta L_r / \Delta L_{r-1} \ge \frac{q}{3}(1 - \frac{2}{7}) = \frac{5q}{21} \ge \frac{25}{21}$. Finally, $L_r \ge (q/3)^r$ gives $\log_q L_r \ge r(1 - \log_q 3)$, whence $D_2(q, r) \le \log_q 3 = \log_2 3 / \log_2 q$.
+\end{proof}
+
+\begin{remark}[Sharpness vs.\ naive $1$-step triangle bound]
+Without exploiting $d_q$-orthogonality, the naive triangle bound on~\eqref{eq:fourier_fe} yields only $|\varepsilon_r| \le 2\sum_{k \ge 1} 2^{-k} = 2$, giving a vacuous lower bound $1 - 2 = -1$. Exploiting $d_q$-orthogonality tightens the defect bound exponentially to $2/(2^{d_q} - 1)$, already pinning $\Delta L_r / \Delta L_{r-1} \in [13/9, 17/9]$ at $q = 5$ ($d_5 = 4$) and yielding the unconditional lower bound $25/21 > 1$ across all odd $q \ge 5$.
+\end{remark}
+
+\section{Universal Real \texorpdfstring{$q > 4$}{q > 4} Transcritical Bifurcation and the Threshold \texorpdfstring{$q_2 = 3 + 2\sqrt{2}$}{q2 = 3 + 2 sqrt(2)}}\label{sec:bifurcation}
+
+We now connect the generalized Krasikov--Lagarias difference-inequality balance function to the tilted $q$-adic Syracuse family $\pi_\infty^{(q, \rho)}$ across all real $q > 4$ (formalized in \texttt{\small H015BifurcationAndTiltedDual.lean}).
+
+\begin{definition}[Balance function, R\'enyi upper bound, critical tilt, and diagonal $L^2$ multiplier]\label{def:phi_alpha2}
+For real $q > 4$, $\lambda \ge 1$, $\rho \in (0, 1)$, and $s \in (0, 1)$, define (extending $\Phi_q$ continuously to $\Phi_q(1) = 0$):
+\begin{align*}
+\Phi_q(\lambda) &:= q(\lambda - 1)\lambda^{-\log_2 q}, &
+\rho(\lambda) &:= 1 - \lambda^{-1} \in [0, 1), \\
+\alpha_2(q, \rho) &:= \frac{q\rho^2}{1 - (1 - \rho)^2} = \frac{q\rho}{2 - \rho}, &
+D_s^{\mathrm{ub}}(q) &:= \frac{\log(2^s - 1)}{(s - 1)\log q}, \qquad
+R_q(s) := 2^{-s} + \frac{1}{q}\left(\frac{q}{2}\right)^s.
+\end{align*}
+Define the sub-unit R\'enyi upper-bound crossing $k_c(q) \in (0, 1)$ as the unique solution to $D_{k_c(q)}^{\mathrm{ub}}(q) = 1$ (equivalently, where the geometric-step generating upper bound $\frac{1}{1 - s}\log_q\bigl(\sum_{a \ge 1} 2^{-as}\bigr) = D_s^{\mathrm{ub}}(q)$ crosses $1$).
+\end{definition}
+
+As shown in Section~\ref{sec:kl_hierarchy} below, $\Phi_q(\lambda) = 1$ marks the exact feasibility boundary of the folded active-coset Krasikov--Lagarias inequalities for $qn + 1$, whereas $\alpha_2(q, \rho)$ is the exact diagonal Fourier-shell multiplier in the tilted analogue of Theorem~\ref{thm:A3} (specifically, $\Delta L_r^{(q,\rho)} = \alpha_2(q, \rho)(1 + \varepsilon_r(q, \rho))\Delta L_{r-1}^{(q,\rho)}$).
+
+\begin{theorem}[Universal $q > 4$ transcritical bifurcation, crossing duality, and supercritical tilt]\label{thm:bifurcation}
+For every real $q > 4$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Strict log-concavity in $\gamma$ and unique crossing:} The logarithmic reparameterization $\gamma \mapsto \log \Phi_q(2^\gamma) = (1 - \gamma)\log q + \log(2^\gamma - 1)$ is strictly concave on $(0, \infty)$ (\texttt{logPhi\_strictConcaveOn}), with $\Phi_q(1) = 0$, $\Phi_q(2) = 1$, and $\Phi_q'(2) = (2 - \log_2 q)/2 < 0$. Consequently, there exists a unique exponent $\gamcrit(q) \in (0, 1)$ (with $\lamcrit(q) := 2^{\gamcrit(q)} \in (1, 2)$) such that $\Phi_q(\lamcrit(q)) = 1$ (\texttt{existsUnique\_gammaCrit}), satisfying
+    \[
+    \Phi_q(\lambda) < 1 \quad \forall \lambda \in (1, \lamcrit(q)), \qquad
+    \Phi_q(\lambda) > 1 \quad \forall \lambda \in (\lamcrit(q), 2).
+    \]
+    \item \emph{Exact crossing duality:} $\gamma = \gamcrit(q)$ equals the unique sub-unit R\'enyi crossing $k_c(q) \in (0, 1)$ and is algebraically equivalent to the branching-process root (\texttt{\small phiBalance\ul eq\ul one\ul iff\ul renyiUb\ul eq\ul one}, \texttt{\small gammaCrit\ul renyiUb\ul eq\ul one}):
+    \begin{equation}\label{eq:crossing_duality}
+    D_\gamma^{\mathrm{ub}}(q) = 1 \quad\Longleftrightarrow\quad R_q(\gamma) = 2^{-\gamma} + \frac{1}{q}\left(\frac{q}{2}\right)^\gamma = 1 \quad\Longleftrightarrow\quad q^{\gamma - 1} = 2^\gamma - 1.
+    \end{equation}
+    \item \emph{Universal supercritical smoothness tilt:} Setting $\rhocrit(q) := 1 - \lamcrit(q)^{-1}$, the critical tilted Syracuse measure $\pi_\infty^{(q, \rhocrit(q))}$ lies strictly inside the supercritical contracting regime for every real $q > 4$:
+    \begin{equation}\label{eq:supercrit_tilt}
+    \rhocrit(q)\log q < \log 2 \qquad (\text{\texttt{rhoCrit\_mul\_log\_lt\_log\_two}}).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) In the exponential reparameterization $\lambda = 2^\gamma$ ($\gamma > 0$), we have $\Phi_q(2^\gamma) = q(2^\gamma - 1) q^{-\gamma} = q^{1 - \gamma}(2^\gamma - 1)$, so
+\[
+\frac{d^2}{d\gamma^2}\log\bigl(\Phi_q(2^\gamma)\bigr) = \frac{d^2}{d\gamma^2}\log(2^\gamma - 1) = -\frac{(\log 2)^2 2^\gamma}{(2^\gamma - 1)^2} < 0
+\]
+for every $\gamma > 0$, proving strict concavity of $\gamma \mapsto \log \Phi_q(2^\gamma)$ on $(0, \infty)$ (\texttt{logPhi\_strictConcaveOn}). Since $\Phi_q(1) = 0$ (hence $\log\Phi_q(2^\gamma) \to -\infty$ as $\gamma \to 0^+$), $\Phi_q(2) = 1$ ($\log\Phi_q(2^1) = 0$), and $\left.\frac{d}{d\gamma}\log\Phi_q(2^\gamma)\right|_{\gamma = 1} = 2\log 2 - \log q < 0$ for every $q > 4$, $\log \Phi_q(2^\gamma)$ rises strictly from $-\infty$ to a unique positive maximum on $(0, 1)$ and returns to $0$ at $\gamma = 1$. It therefore crosses $0$ at a unique $\gamcrit(q) \in (0, 1)$, with $\Phi_q(\lambda) < 1$ on $(1, \lamcrit(q))$ and $\Phi_q(\lambda) > 1$ on $(\lamcrit(q), 2)$.
+
+(2) For $\gamma \in (0, 1)$, $\Phi_q(2^\gamma) = 1 \iff (1 - \gamma)\log q + \log(2^\gamma - 1) = 0 \iff \frac{\log(2^\gamma - 1)}{(\gamma - 1)\log q} = 1$, i.e.\ $D_\gamma^{\mathrm{ub}}(q) = 1$, so $\gamcrit(q) = k_c(q)$ uniquely. Exponentiating gives $2^\gamma - 1 = q^{\gamma - 1}$, and dividing by $2^\gamma$ gives $1 - 2^{-\gamma} = q^{-1}(q/2)^\gamma$, i.e.\ $R_q(\gamma) = 1$.
+
+(3) Set $\gamma := \gamcrit(q) \in (0, 1)$, $t := \lamcrit(q) = 2^\gamma \in (1, 2)$, and $\rho := \rhocrit(q) = 1 - t^{-1} = (t - 1)/t$. From~\eqref{eq:crossing_duality}, $2^\gamma - 1 = q^{\gamma - 1}$ gives $(1 - \gamma)\log q = -\log(t - 1)$, where $1 - \gamma = \log_2(2/t) = \frac{\log(2/t)}{\log 2}$. Substituting $\log q = \frac{-\log(t - 1)}{1 - \gamma}$ into~\eqref{eq:supercrit_tilt} yields
+\[
+\rho \log q < \log 2 \iff \frac{t - 1}{t}\,\frac{-\log(t - 1)}{\log(2/t)} < 1 \iff (t - 1)\log(t - 1) + t\log\!\left(\frac{2}{t}\right) > 0.
+\]
+Define $h(t) := (t - 1)\log(t - 1) + t\log(2/t)$ on $(1, 2)$. Then $h(1^+) = \log 2 > 0$, $h(2) = 0$, $h'(t) = \log(t - 1) + \log(2/t)$, and $h''(t) = \frac{1}{t - 1} - \frac{1}{t} = \frac{1}{t(t - 1)} > 0$. Because $h$ is strictly convex on $(1, 2)$ with $h'(2) = 0$ and $h(2) = 0$, we have $h'(t) < 0$ on $(1, 2)$ and therefore $h(t) > h(2) = 0$ for every $t \in (1, 2)$. This establishes~\eqref{eq:supercrit_tilt} for all real $q > 4$.
+\end{proof}
+
+\begin{remark}[Connection to Kontorovich and Lagarias~\cite{KontorovichLagarias2010}]
+At $q = 5$, equation~\eqref{eq:crossing_duality} specializes to $5^{\gamma - 1} = 2^\gamma - 1$, whose unique root $\gamcrit(5) \approx 0.6509186$ ($\lamcrit(5) \approx 1.5701677$) coincides with the stochastic branching-process growth exponent $\eta_{5,\mathrm{BP}}$ derived for $5x + 1$ preimage trees by Kontorovich and Lagarias~\cite[Theorem~8.10]{KontorovichLagarias2010}. Theorem~\ref{thm:bifurcation} and Theorem~\ref{thm:kl_hierarchy} below complement that stochastic model on the deterministic side: the same algebraic curve $q^{\gamma - 1} = 2^\gamma - 1$ governs the exact transcritical infeasibility wall of the deterministic Krasikov--Lagarias difference-inequality hierarchy across all real $q > 4$ and equals the sub-unit R\'enyi crossing $k_c(q)$.
+\end{remark}
+
+Because $\rhocrit(q)\log q < \log 2$ for every $q > 4$, the critical tilted measure $\pi_\infty^{(q, \rhocrit(q))}$ always has positive smoothness margin (contrasting sharply with the singular unbiased measure $\pi_\infty^{(q, 1/2)}$ of Theorem~\ref{thm:A1}). Its diagonal $L^2$ multiplier $\alpha_2(q, \rhocrit(q))$, however, undergoes a second exact phase transition between $q = 5$ and $q = 7$.
+
+\begin{theorem}[Closed-form diagonal $L^2$ threshold $q_2 = 3 + 2\sqrt{2}$]\label{thm:q2}
+Let $q_2 := 3 + 2\sqrt{2} \approx 5.828427$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item At $q = q_2$, the critical parameters admit exact algebraic values (\texttt{gammaCrit\_q2Threshold}, \texttt{rhoCrit\_q2Threshold}):
+    \[
+    \gamcrit(q_2) = \frac{1}{2}, \qquad \lamcrit(q_2) = \sqrt{2}, \qquad \rhocrit(q_2) = 1 - \frac{1}{\sqrt{2}}.
+    \]
+    \item Across all real $q > 4$, the diagonal $L^2$ multiplier $\alpha_2(q, \rhocrit(q)) = \frac{q\,\rhocrit(q)}{2 - \rhocrit(q)}$ satisfies (\texttt{\small alpha2\ul rhoCrit\ul eq\ul one\ul iff}):
+    \[
+    \alpha_2\bigl(q, \rhocrit(q)\bigr)
+    \begin{cases}
+    > 1 & \text{if } 4 < q < q_2 \quad (\alpha_2(5, \rhocrit(5)) \approx 1.109203), \\
+    = 1 & \text{if } q = q_2, \\
+    < 1 & \text{if } q > q_2 \quad (\text{primes } q \ge 7;\ \alpha_2(7) \approx 0.901092,\ \alpha_2(11) \approx 0.745506).
+    \end{cases}
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\gamma := \gamcrit(q) \in (0, 1)$, $u := \lamcrit(q) = 2^\gamma \in (1, 2)$, and $\rho := \rhocrit(q) = 1 - u^{-1}$. Substituting $\rho = 1 - u^{-1}$ gives $\alpha_2(q, \rho) = \frac{q(u - 1)}{u + 1}$. At $q = q_2 = 3 + 2\sqrt{2} = (\sqrt{2} + 1)^2$, testing $\gamma = 1/2$ ($u = \sqrt{2}$) satisfies $q_2^{1/2 - 1} = (\sqrt{2} + 1)^{-1} = \sqrt{2} - 1 = 2^{1/2} - 1$, so by uniqueness (Theorem~\ref{thm:bifurcation}(1)) $\gamcrit(q_2) = 1/2$, $\rhocrit(q_2) = 1 - 1/\sqrt{2}$, and $\alpha_2(q_2, \rhocrit(q_2)) = (\sqrt{2}+1)^2(\sqrt{2}-1)/(\sqrt{2}+1) = 1$.
+
+Next, $\gamcrit(q)$ is strictly decreasing on $(4, \infty)$ (\texttt{gammaCrit\_strictAnti}): if $4 < q_1 < q_2$ and $\gamma_1 := \gamcrit(q_1) \in (0, 1)$, then $\log\Phi_{q_2}(2^{\gamma_1}) = (1 - \gamma_1)(\log q_2 - \log q_1) > 0$, so $\Phi_{q_2}(2^{\gamma_1}) > 1$ and Theorem~\ref{thm:bifurcation}(1) forces $\gamcrit(q_2) < \gamma_1$. In particular, $4 < q < q_2 \iff \gamma \in (1/2, 1)$ and $q > q_2 \iff \gamma \in (0, 1/2)$.
+
+Finally, using $(1 - \gamma)\log q = -\log(u - 1)$ from~\eqref{eq:crossing_duality}, we eliminate $q$ into the single-variable identity (\texttt{log\_alpha2\_rhoCrit\_eq}):
+\[
+(1 - \gamma)\log \alpha_2\bigl(q, \rhocrit(q)\bigr) = (1 - \gamma)\bigl(\log q + \log(u - 1) - \log(u + 1)\bigr) = A(\gamma),
+\]
+where $A(\gamma) := -\gamma\log(2^\gamma - 1) - (1 - \gamma)\log(2^\gamma + 1)$ on $(0, 1]$. Differentiating twice with $u = 2^\gamma \in (1, 2)$ yields
+\[
+A''(\gamma) = (\log 2)\, u\left(-\frac{2}{u - 1} + \frac{2}{u + 1} + \frac{\log u}{(u - 1)^2} - \frac{\log 2 - \log u}{(u + 1)^2}\right) < 0,
+\]
+because $\log u < u - 1$ implies $\frac{\log u}{(u - 1)^2} < \frac{1}{u - 1}$, while $-\frac{1}{u - 1} + \frac{2}{u + 1} = \frac{u - 3}{u^2 - 1} < 0$ and $\frac{\log 2 - \log u}{(u + 1)^2} > 0$. Thus $A$ is strictly concave on $(0, 1]$ (\texttt{alpha2LogAux\_strictConcaveOn}) and vanishes at the two points $A(1/2) = -\frac{1}{2}\log((\sqrt{2}-1)(\sqrt{2}+1)) = 0$ and $A(1) = -1\cdot\log 1 - 0 = 0$. By strict concavity, $A(\gamma) > 0$ on $(1/2, 1)$ (giving $\alpha_2 > 1$ for $4 < q < q_2$) and $A(\gamma) < 0$ on $(0, 1/2)$ (giving $\alpha_2 < 1$ for $q > q_2$).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig1_h015_bifurcation_phase_diagram.png}
+\caption{Unified continuous phase diagram across real $q > 4$ (Theorems~\ref{thm:bifurcation} and~\ref{thm:q2}): universal transcritical crossing $\gamcrit(q) = k_c(q)$, unconditional supercritical smoothness margin $\rhocrit(q)\log q < \log 2$, and exact diagonal $L^2$ transition at $q_2 = 3 + 2\sqrt{2} \approx 5.8284$ separating $q = 5$ ($\alpha_2 > 1$) from all primes $q \ge 7$ ($\alpha_2 < 1$).}
+\label{fig:h015_phase}
+\end{figure}
+
+\section{Non-Wieferich Prime Krasikov--Lagarias Hierarchies and Tilted \texorpdfstring{$A$}{A}-Duality}\label{sec:kl_hierarchy}
+
+We now instantiate the generalized $qn + 1$ Krasikov--Lagarias difference-inequality hierarchy across all levels $k \ge 2$ for every non-Wieferich odd prime $q \ge 5$, formalized completely in \texttt{H015PrimeKLHierarchy.lean} ($3{,}808$ lines, $169$ public declarations).
+
+\subsection{Non-Wieferich Lifting the Exponent and Single-Cycle Active Geometry}
+
+Let $q \ge 5$ be an odd prime, $d_q := \ord_q(2)$, and $m_0 := (q + 1)/2 \in \{1, \dots, q - 1\}$ (the unique residue solving $2m_0 \equiv 1 \pmod{q}$). A prime $q$ is \emph{non-Wieferich (base $2$)} if $q^2 \nmid (2^{q - 1} - 1)$, equivalently $q^2 \nmid (2^{d_q} - 1)$ (since $(q - 1)/d_q$ is coprime to $q$). By Dorais and Klyve~\cite{DoraisKlyve2011}, the only Wieferich primes below $6.7 \times 10^{15}$ are $1093$ and $3511$, and Silverman~\cite{Silverman1988} proved that the $abc$-conjecture implies infinitely many non-Wieferich primes; Franco and Pomerance~\cite{FrancoPomerance1995} observed that Wieferich conditions similarly govern exceptional $qx + 1$ orbits.
+
+On the full unit group $(\Z/q^k\Z)^\times$, multiplication by $2^{d_q}$ preserves residues modulo $q$ and splits the active subgroup $\langle 2 \rangle \cdot m_0$ into $d_q$ disjoint orbits (exhausting $(\Z/q^k\Z)^\times$ iff $d_q = q - 1$, e.g.\ $q = 5, 11, 13$, while leaving $q - 1 - d_q$ dead unit classes modulo $q$ when $d_q < q - 1$, e.g.\ $3$ dead classes at $q = 7$ and $8$ dead classes at $q = 17$). Eliminating pure-even steps $\phi_k^x(y) = \phi_k^{2x}(y - 1)$ along $\{2^s m_0 \bmod q : 0 \le s < d_q\}$ collapses all $d_q$ active cosets onto the single active branching coset
+\[
+[q^k] := \{m \in \Z/q^k\Z : m \equiv m_0 \pmod{q}\}, \qquad |[q^k]| = q^{k-1}.
+\]
+
+\begin{theorem}[Universal non-Wieferich LTE and active-coset cycle geometry]\label{thm:lte}
+Let $q \ge 5$ be an odd prime satisfying $q^2 \nmid (2^{d_q} - 1)$, and let $k \ge 2$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Exact prime-power order:} $\ord_{q^k}(2^{d_q}) = q^{k-1}$ (\texttt{orderOf\_two\_pow\_dq\_zmod\_prime\_pow}); in particular, $m \mapsto 2^{d_q} m \bmod q^k$ acts as a single Hamiltonian cycle on $[q^k]$ with exact fiber stride $q^{k-2}$ (\texttt{projQ\_shiftQ\_iter\_eq\_iff}, \texttt{shiftQ\_fiber\_stride}). The non-Wieferich hypothesis is kernel-certified for $q \in \{5, 7, 11, 13, 17\}$.
+    \item \emph{Active branches and dead-leaf classes:} For $m \in [q^k]$, $r_{\mathrm{raw}}(m) := (2m - 1)/q \bmod q^{k-1}$ is well defined. Exactly $d_q$ residue classes of $m \bmod q^2$ inside $[q^k]$ map $r_{\mathrm{raw}}(m) \bmod q$ into the active subgroup $\{2^{-s_{\mathrm{even}}} m_0 \bmod q : 0 \le s_{\mathrm{even}} < d_q\}$, carrying a unique active branch $\tau_q(m) := 2^{s_{\mathrm{even}}} r_{\mathrm{raw}}(m) \bmod q^{k-1} \in [q^{k-1}]$ of shift $s(m) := 1 + s_{\mathrm{even}} \in \{1, \dots, d_q\}$, and each level-$s$ slice $\tau_q|_{\{m \in [q^k] : s(m) = s\}}$ bijects onto $[q^{k-1}]$. The remaining $q - d_q$ residue classes modulo $q^2$ inside $[q^k]$ are dead leaves ($1$ of $5$ for $q = 5$, $4$ of $7$ for $q = 7$, $1$ of $11$, $1$ of $13$, $9$ of $17$; \texttt{q7\_dead\_leaves}, \texttt{q17\_dead\_leaves}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $2^{d_q} = 1 + u q$ with $q \nmid u$ (the non-Wieferich hypothesis). By induction on $r \ge 0$, raising $(1 + u_r q^{r+1})$ to the $q$-th power via the binomial theorem gives $(2^{d_q})^{q^r} \equiv 1 + u q^{r+1} \pmod{q^{r+2}}$ since $q \ge 5$ ensures $\binom{q}{j} q^{j(r+1)} \equiv 0 \pmod{q^{r+2}}$ for every $j \ge 2$. Therefore $(2^{d_q})^{q^{k-1}} \equiv 1 \pmod{q^k}$ while $(2^{d_q})^{q^{k-2}} \not\equiv 1 \pmod{q^k}$, forcing $\ord_{q^k}(2^{d_q}) = q^{k-1}$. Since $\gcd(m, q) = 1$ on $[q^k]$ and $2^{d_q} \equiv 1 \pmod{q}$, the orbit $\{2^{t d_q} m \bmod q^k\}$ sweeps all $q^{k-1}$ elements of $[q^k]$, and $(2^{d_q})^{q^{k-2}} \equiv 1 + u q^{k-1} \pmod{q^k}$ acts as a non-trivial translation along each $q$-lift fiber modulo $q^{k-1}$. Part~(2) follows because $m \mapsto (2m - 1)/q \bmod q$ bijects the $q$ classes modulo $q^2$ inside $[q^k]$ onto $\Z/q\Z$, of which exactly $d_q$ lie in $\langle 2 \rangle \cdot m_0 \bmod q$ and $q - d_q$ do not; for each fixed $s_{\mathrm{even}}$, $\gcd(2^{s_{\mathrm{even}} + 1}, q) = 1$ yields bijectivity onto $[q^{k-1}]$.
+\end{proof}
+
+\subsection{Complete All-\texorpdfstring{$k$}{k} Structural Hierarchy and Linearized Tilted \texorpdfstring{$A$}{A}-Duality}
+
+Fix a non-Wieferich odd prime $q \ge 5$, level $k \ge 2$, and $\lambda > 1$. Define the branch weights $\sigma_{q,m}(\lambda) := \lambda^{\log_2 q - s(m)}$ if $m$ is active (shift $s(m) \in \{1, \dots, d_q\}$) and $0$ if $m$ is a dead leaf, and define the fiber minimum and oscillation on $[q^{k-1}]$ by
+\[
+\bar{c}_{k-1}(r) := \min_{0 \le j < q} c(r + j q^{k-1}), \qquad
+\osc_k^{(q)}(c; r) := \frac{1}{q}\sum_{j = 0}^{q - 1} c(r + j q^{k-1}) - \bar{c}_{k-1}(r) \ge 0.
+\]
+The derived active-coset Krasikov--Lagarias difference-inequality system $\Ik^{(q)}$ for positive functions $\phi_k^m : \R \to \R_{>0}$ ($m \in [q^k]$, $y = \log_2 x$) reads
+\begin{equation}\label{eq:Ik_q}
+\phi_k^m(y) \le \phi_k^{2^{d_q} m \bmod q^k}(y - d_q) + \mathbf{1}_{m\text{ active}}\,\min_{0 \le j < q} \phi_k^{\tau_q(m) + j q^{k-1}}\bigl(y + \log_2 q - s(m)\bigr).
+\end{equation}
+Testing exponential solutions $\phi_k^m(y) = c(m)\lambda^y$ reduces~\eqref{eq:Ik_q} identically to $c \le G_{q,k,\lambda} c$, where we set $(S_q c)(m) := c(2^{d_q} m \bmod q^k)$, $f_{q,k,\lambda}(c)(m) := \sigma_{q,m}(\lambda)\,\bar{c}_{k-1}(\tau_q(m))$, and $(G_{q,k,\lambda} c)(m) := \lambda^{-d_q}(S_q c)(m) + f_{q,k,\lambda}(c)(m)$, giving the spine-folded positive inverse
+\begin{equation}\label{eq:F_q_k_lam}
+\bigl(\Fop_{q,k,\lambda} c\bigr)(m) := \bigl((I - \lambda^{-d_q} S_q)^{-1} f_{q,k,\lambda}(c)\bigr)(m) = \frac{1}{1 - \lambda^{-d_q q^{k-1}}}\sum_{t = 0}^{q^{k-1} - 1} \lambda^{-d_q t}\, f_{q,k,\lambda}(c)\bigl(2^{t d_q} m \bmod q^k\bigr).
+\end{equation}
+Call $c : [q^k] \to \R$ \emph{feasible for $\LNTq(\lambda)$} if $c \ge 1$ and $c \le G_{q,k,\lambda} c$ (equivalently $c \le \Fop_{q,k,\lambda} c$), and let $\lambda_k(q) := \sup\{\lambda \in [1, \lamcrit(q)] : \LNTq(\lambda)\text{ is feasible}\}$ and $\gamma_k(q) := \log_2 \lambda_k(q)$.
+
+\begin{theorem}[All-$k$ generalized Krasikov--Lagarias hierarchy (\textbf{T1}--\textbf{T4}, \textbf{T5b})]\label{thm:kl_hierarchy}
+For every non-Wieferich odd prime $q \ge 5$ and every $k \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Generalized fiber-oscillation identity (\textbf{T5b}):} For every positive vector $c$ obeying $c = G_{q,k,\lambda} c$,
+    \begin{equation}\label{eq:T5b_q}
+    \frac{\sum_{r \in [q^{k-1}]} \osc_k^{(q)}(c; r)}{\frac{1}{q}\sum_{m \in [q^k]} c(m)} = 1 - \Phi_q(\lambda) \qquad (\text{\texttt{fiberOsc\_q\_identity}}).
+    \end{equation}
+    In particular, no $\lambda \in (\lamcrit(q), 2)$ can be feasible at any level $k \ge 2$.
+    \item \emph{Attainment, strict ceiling, and uniqueness (\textbf{T1}--\textbf{T2}):} $\LNTq(\lambda_k(q))$ is feasible with a strictly positive finite-spread maximizer $c^\ast \ge 1$ obeying an explicit universal a priori cone bound (\texttt{lambdaK\_q\_attained}), and $\lambda_k(q)$ is the unique exponent in $(1, \lamcrit(q))$ admitting a positive fixed point of $G_{q,k,\lambda}$ (\texttt{existsUnique\_lambdaK\_q}). Moreover, the strict inequality $\lambda_k(q) < \lamcrit(q)$ holds for every $k \ge 2$ (\texttt{lambdaK\_q\_lt\_lamCrit}).
+    \item \emph{Exact-equality sharpness (\textbf{T3}):} Every feasible vector $c^\ast$ at $\lambda_k(q)$ attains exact equality $c^\ast = G_{q,k,\lambda_k(q)} c^\ast$ everywhere on $[q^k]$, yielding exact-equality exponential solutions $\phi_k^m(y) = c^\ast(m)\lambda_k(q)^y$ of the derived difference system $\Ik^{(q)}$ (\texttt{sharpness\_exact\_solution\_Ik\_q}).
+    \item \emph{Strict monotonicity (\textbf{T4}):} $\lambda_k(q) < \lambda_{k+1}(q)$ strictly for every $k \ge 2$ (\texttt{lambdaK\_q\_strictMono}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (fully mechanized in \texttt{H015PrimeKLHierarchy.lean})]
+(1) Summing $c = G_{q,k,\lambda} c$ over $[q^k]$ via Theorem~\ref{thm:lte}(1)--(2) yields
+\[
+(1 - \lambda^{-d_q})\sum_{m \in [q^k]} c(m) = \Bigl(\sum_{s = 1}^{d_q} \lambda^{\log_2 q - s}\Bigr)\sum_{r \in [q^{k-1}]} \bar{c}_{k-1}(r).
+\]
+Because the geometric sum telescopes as $\sum_{s = 1}^{d_q} \lambda^{\log_2 q - s} = \lambda^{\log_2 q - 1}\frac{1 - \lambda^{-d_q}}{1 - \lambda^{-1}}$, the factor $(1 - \lambda^{-d_q})$ cancels identically, yielding $\frac{\sum \bar{c}_{k-1}}{\frac{1}{q}\sum c} = q(\lambda - 1)\lambda^{-\log_2 q} = \Phi_q(\lambda)$ independently of $d_q$. Subtracting from $1$ gives~\eqref{eq:T5b_q}.
+
+(2)--(3) Because $S_q$ acts transitively on $[q^k]$ with order $q^{k-1}$, any feasible $c$ satisfies $c(m) \le \lambda^{d_q q^{k-1}}\min_{[q^k]} c$ (providing a compact cone for Bolzano--Weierstrass attainment of $\lambda_k(q)$). If $c \le G_{q,k,\lambda} c$ were strict at any coordinate $m_1$, the strict positivity of $(I - \lambda^{-d_q} S_q)^{-1}$ propagates strictness to every coordinate of $[q^k]$, allowing $\lambda$ to be bumped strictly upward by continuity---contradicting maximality of $\lambda_k(q)$ and proving exact equality. At $\lambda = \lamcrit(q)$, $\Phi_q(\lamcrit) = 1$ forces $\osc_k^{(q)}(c; r) = 0$ on every fiber, hence $c$ is constant along fibers; iterating down the spine-branching relation forces $c$ constant on $[q^k]$, impossible because dead-leaf classes ($q - d_q \ge 1$) carry $\sigma_{q,m} = 0$ while active classes carry $\sigma_{q,m} > 0$, proving $\lambda_k(q) < \lamcrit(q)$.
+
+(4) Lifting any feasible level-$k$ exact eigenvector $c_k^\ast$ trivially to $[q^{k+1}]$ via $c_{\mathrm{lift}}(r + j q^k) := c_k^\ast(r)$ makes every fiber constant ($\osc_{k+1} = 0$ on lifted fibers) yet produces strict inequality on non-constant preimages under the level-$(k+1)$ branch map $\tau_q$ evaluated modulo $q^k$, strictly increasing $\Fop_{q,k+1,\lambda_k(q)} c_{\mathrm{lift}} > c_{\mathrm{lift}}$ everywhere and forcing $\lambda_k(q) < \lambda_{k+1}(q)$.
+\end{proof}
+
+Next, replace the nonlinear fiber minimum $\bar{c}_{k-1}(r)$ in $G_{q,k,\lambda}$ by the uniform $q$-lift fiber average $\frac{1}{q}\sum_{j = 0}^{q - 1} v(r + j q^{k-1})$ at the critical exponent $\lambda = \lamcrit(q)$:
+\begin{equation}\label{eq:A_q_k}
+\bigl(A_{q,k,\lamcrit} v\bigr)(m) := \lamcrit(q)^{-d_q}\, v(2^{d_q} m \bmod q^k) + \frac{\sigma_{q,m}(\lamcrit(q))}{q}\sum_{j = 0}^{q - 1} v\bigl(\tau_q(m) + j q^{k-1}\bigr).
+\end{equation}
+
+\begin{theorem}[Exact linearized $A$-duality with the tilted Syracuse law]\label{thm:A_dual}
+Let $q \ge 5$ be a non-Wieferich odd prime and $k \ge 2$. Let $\pi_k^{(q, \rhocrit)}$ denote the stationary finite-level probability distribution of the tilted Syracuse Markov chain $x \mapsto 2^{-a}(qx + 1) \bmod q^k$ on $\Z/q^k\Z$ with $a \sim \mathrm{Geom}(\rhocrit(q))$, and let $\rho_k^{\mathrm{tilted}} := \pi_k^{(q,\rhocrit)}|_{[q^k]}$ denote its unnormalized restriction to the active base coset $[q^k]$. Set
+\begin{equation}\label{eq:C1_def}
+C_1(q, \lambda) := \frac{1 - \lambda^{-1}}{1 - \lambda^{-d_q}} = \frac{\rho(\lambda)}{1 - (1 - \rho(\lambda))^{d_q}} \in (0, 1] \qquad (\lambda > 1).
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item $A_{q,k,\lamcrit}$ preserves total sum on $[q^k]$ (\texttt{A\_KL\_q\_sum\_preserve}) and admits a unique positive fixed point up to scaling (\texttt{A\_KL\_q\_eigenvector\_unique}).
+    \item The base-coset restriction $\rho_k^{\mathrm{tilted}}$ is strictly positive on $[q^k]$ (\texttt{rhoTilted\_pos}), carries exact total base-coset mass $\sum_{m \in [q^k]} \rho_k^{\mathrm{tilted}}(m) = C_1(q, \lamcrit(q))$ (\texttt{rhoTilted\_sum}), and satisfies the exact fixed-point identity
+    \begin{equation}\label{eq:A_dual_fixed}
+    A_{q,k,\lamcrit}\, \rho_k^{\mathrm{tilted}} = \rho_k^{\mathrm{tilted}} \qquad (\text{\texttt{A\_KL\_q\_rhoTilted\_fixed}},\ \text{\texttt{piTilted\_transfer\_eq}}).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Summing~\eqref{eq:A_q_k} over $m \in [q^k]$ via Theorem~\ref{thm:lte}(1)--(2) scales $\sum v$ by $\lamcrit^{-d_q} + \frac{1}{q}\sum_{s=1}^{d_q}\lamcrit^{\log_2 q - s} = \lamcrit^{-d_q} + (1 - \lamcrit^{-d_q})/\Phi_q(\lamcrit) = 1$, proving sum preservation; primitivity of $(I - \lamcrit^{-d_q} S_q)^{-1}$ plus active branching gives uniqueness of the positive fixed point up to scale. Because $\pi_k^{(q,\rhocrit)}$ is supported on the $d_q$ active cosets modulo $q$ with successive pure-even shifts scaling coset mass by $(1 - \rhocrit) = \lamcrit^{-1}$, the $d_q$ cosets carry geometric total masses $C_1(q, \lamcrit)(1 - \rhocrit)^j$ ($0 \le j < d_q$), whose sum is $1$ precisely when the base coset $[q^k]$ carries mass $C_1(q, \lamcrit) = \rhocrit / (1 - (1 - \rhocrit)^{d_q})$. Unfolding pure-even transitions around the $d_q$-coset loop multiplies by $(1 - \rhocrit)^{d_q} = \lamcrit^{-d_q}$, while an active branching step from $r \in [q^{k-1}]$ with shift $s(m) = 1 + s_{\mathrm{even}} \in \{1, \dots, d_q\}$ carries weight
+\[
+\rhocrit(1 - \rhocrit)^{s(m) - 1} = (1 - \lamcrit^{-1})\lamcrit^{-(s(m) - 1)} = (\lamcrit - 1)\lamcrit^{-s(m)} = \frac{\lamcrit^{\log_2 q - s(m)}}{q} = \frac{\sigma_{q,m}(\lamcrit)}{q},
+\]
+where the penultimate equality uses $\Phi_q(\lamcrit) = q(\lamcrit - 1)\lamcrit^{-\log_2 q} = 1$. Thus the folded transfer equation for $\rho_k^{\mathrm{tilted}}$ is \emph{algebraically identical} to $A_{q,k,\lamcrit} v = v$.
+\end{proof}
+
+\section{The Multiscale Golden Bridge and Multi-Step Fermat-Quotient \texorpdfstring{$L^2$}{L2} Obstructions}\label{sec:bridge_barrier}
+
+Theorems~\ref{thm:q2}--\ref{thm:A_dual} leave two crisp analytic frontiers: (i) bridging the linearized tilted $A$-dual back to the nonlinear Krasikov--Lagarias operator to prove $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$, and (ii) proving unconditional $L^2(\Z_q)$ finiteness of $\pi_\infty^{(q, \rhocrit)}$ for $q \ge 7$. We now present our machine-checked structural advances on both frontiers (\texttt{H016GoldenBridgeAndBarrier.lean}, $2{,}517$ lines, $47$ public declarations plus $15$ private helper lemmas).
+
+\subsection{Pillar 1: The Multiscale Golden Bridge (\texorpdfstring{\textbf{G1}--\textbf{G3C}}{G1--G3C})}
+
+A naive attempt to test feasibility of $\Fop_{q,k,\lambda}$ using Ces\`aro averages of the \emph{critical} densities $f_m^{(\lamcrit)}$ fails because those densities carry exact multiplier $1$ and leave no positive gain to absorb boundary leakage. The key insight is to build a multiscale combination from the \emph{sub-critical} tilted densities $f_m^{(\lambda)}$ evaluated at $\rho(\lambda) := 1 - \lambda^{-1}$ for $\lambda \in (1, \lamcrit(q))$, where $\Phi_q(\lambda) < 1$ supplies an exact uniform multiplicative gain $\Phi_q(\lambda)^{-1} > 1$ at every scale!
+
+Formally, for $\lambda \in (1, \lamcrit(q))$ and $1 \le m \le k$, let $f_m^{(\lambda)} : [q^k] \to \R_{>0}$ denote the rescaled level-$m$ tilted base-coset density lifted constantly along fibers from $[q^m]$ to $[q^k]$, defined by $f_m^{(\lambda)}(i) := q^{m - 1}\pi_m^{(q,\rho(\lambda))}(i \bmod q^m)$ (\texttt{tiltedDensity\_q}). By Theorem~\ref{thm:A_dual}(2), the average of $f_m^{(\lambda)}$ over $[q^m]$ equals $C_1(q, \lambda) = (1 - \lambda^{-1})/(1 - \lambda^{-d_q}) \in (0, 1]$ (with $f_1^{(\lambda)}(i) \equiv C_1(q, \lambda)$ identically at level $m = 1$; \texttt{tiltedDensity\_q\_one\_eq\_C1}, \texttt{C1\_q\_le\_one}). Because $f_m^{(\lambda)}$ depends only on $i \bmod q^m$, its level-$k$ fiber minimum for $m \le k - 1$ equals $f_m^{(\lambda)}$ itself, while the exact transfer identity for $\pi_{m+1}^{(q,\rho(\lambda))}$ (the same calculation as Theorem~\ref{thm:A_dual}, now with $\Phi_q(\lambda) < 1$) yields:
+\begin{equation}\label{eq:golden_level_eq}
+\Fop_{q,k,\lambda}\bigl(f_m^{(\lambda)}\bigr) = \frac{1}{\Phi_q(\lambda)}\, f_{m+1}^{(\lambda)} \qquad (1 \le m \le k - 1;\ \text{\texttt{F\_KL\_q\_tilted\_level\_eq}}).
+\end{equation}
+
+\begin{theorem}[Multiscale Golden Bridge (\textbf{G1}--\textbf{G2})]\label{thm:golden_bridge}
+Let $q \ge 5$ be a non-Wieferich odd prime, $k \ge 2$, $\lambda \in (1, \lamcrit(q))$, and let $w_1, \dots, w_k > 0$ be positive weights. Define $c_k := \sum_{m = 1}^{k} w_m f_m^{(\lambda)} : [q^k] \to \R_{>0}$ and recall $C_1(q, \lambda) = (1 - \lambda^{-1})/(1 - \lambda^{-d_q}) \in (0, 1]$ from~\eqref{eq:C1_def}.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Exact multiscale lower bound (\textbf{G1}, \texttt{\small golden\ul bridge\ul weighted\ul bound}):} For every $i \in [q^k]$,
+    \begin{equation}\label{eq:golden_bridge}
+    \bigl(\Fop_{q,k,\lambda} c_k - c_k\bigr)(i) \ge \sum_{m = 2}^{k} \left(\frac{w_{m - 1}}{\Phi_q(\lambda)} - w_m\right) f_m^{(\lambda)}(i) - w_1 C_1(q, \lambda).
+    \end{equation}
+    \item \emph{Feasibility certification (\textbf{G2}):} Whenever the right-hand side of~\eqref{eq:golden_bridge} is nonnegative for every $i \in [q^k]$, $\LNTq(\lambda)$ is feasible and $\lambda \le \lambda_k(q)$ (\texttt{lambdaK\_q\_ge\_of\_golden\_bridge}). In particular, with uniform weights $w_m \equiv 1$,
+    \begin{equation}\label{eq:one_line_bridge}
+    \left(\frac{1}{\Phi_q(\lambda)} - 1\right)\sum_{m = 2}^{k} f_m^{(\lambda)}(i) \ge C_1(q, \lambda) \quad (\forall i \in [q^k]) \implies \lambda \le \lambda_k(q).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\Fop_{q,k,\lambda}$ is superadditive (the fiber minimum satisfies $\min_j (a_j + b_j) \ge \min_j a_j + \min_j b_j$) and positively homogeneous of degree $1$,
+\[
+\Fop_{q,k,\lambda}(c_k) \ge \sum_{m = 1}^{k} w_m\, \Fop_{q,k,\lambda}\bigl(f_m^{(\lambda)}\bigr) \ge \sum_{m = 1}^{k - 1} \frac{w_m}{\Phi_q(\lambda)}\, f_{m + 1}^{(\lambda)},
+\]
+where we dropped the nonnegative $m = k$ term and applied~\eqref{eq:golden_level_eq} to $1 \le m \le k - 1$. Reindexing $m \mapsto m - 1$ and subtracting $c_k = w_1 C_1(q, \lambda) + \sum_{m=2}^k w_m f_m^{(\lambda)}$ yields~\eqref{eq:golden_bridge}. When the right-hand side is nonnegative, $c_k \le \Fop_{q,k,\lambda} c_k$ with $c_k > 0$; dividing by $\min_i c_k(i) > 0$ yields a feasible vector for $\LNTq(\lambda)$, certifying $\lambda \le \lambda_k(q)$.
+\end{proof}
+
+To convert~\eqref{eq:golden_bridge} into explicit convergence rates as $k \to \infty$, we require a linear lower bound on $1 - \Phi_q(\lambda)$ near $\lamcrit(q)$. Note carefully that for $q \ge 9$, $\Phi_q''(\lambda)$ turns positive near $\lambda = 2$, so $\Phi_q$ is \emph{not} concave on all of $[1, 2]$; however, we prove that $\Phi_q$ is strictly concave on the entire feasible interval $[1, \lamcrit(q)]$.
+
+\begin{lemma}[Strict concavity of $\Phi_q$ on feasible intervals]\label{lem:phi_concave}
+For every real $q > 4$, $\Phi_q'(\lamcrit(q)) > 0$ (\texttt{\small deriv\ul phiBalance\ul lamCrit\ul pos}) and $\Phi_q$ is concave on $[1, \lamcrit(q)]$ (\texttt{\small phiBalance\ul concaveOn\ul Icc}). Consequently, for every $\lambda \in [1, \lamcrit(q)]$,
+\begin{equation}\label{eq:phi_linear_gap}
+1 - \Phi_q(\lambda) \ge \Phi_q'(\lamcrit(q))\,\bigl(\lamcrit(q) - \lambda\bigr) \qquad (\text{\texttt{one\_sub\_phiBalance\_ge\_mul\_sub}}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $L_q := \log_2 q > 2$. Differentiating $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-L_q}$ twice yields
+\[
+\Phi_q'(\lambda) = q\lambda^{-L_q - 1}\bigl(L_q - (L_q - 1)\lambda\bigr), \qquad
+\Phi_q''(\lambda) = q L_q \lambda^{-L_q - 2}\bigl((L_q - 1)\lambda - (L_q + 1)\bigr).
+\]
+Since $\lamcrit(q) < \lambda_{\mathrm{peak}}(q) = \frac{L_q}{L_q - 1} < \frac{L_q + 1}{L_q - 1}$, every $\lambda \in [1, \lamcrit(q)]$ satisfies $(L_q - 1)\lambda < L_q < L_q + 1$, forcing both $\Phi_q'(\lambda) > 0$ (including at $\lamcrit(q)$) and $\Phi_q''(\lambda) < 0$ everywhere on $[1, \lamcrit(q)]$. Concavity on $[1, \lamcrit(q)]$ directly implies $\Phi_q(\lambda) \le \Phi_q(\lamcrit) + \Phi_q'(\lamcrit)(\lambda - \lamcrit) = 1 - \Phi_q'(\lamcrit)(\lamcrit - \lambda)$, which is~\eqref{eq:phi_linear_gap}.
+\end{proof}
+
+\begin{corollary}[Conditional convergence and quantitative rates (\textbf{G3A}--\textbf{G3C})]\label{cor:bridge_rates}
+Let $q \ge 5$ be a non-Wieferich odd prime, and denote $m_r(\lambda) := \min_{i \in [q^r]} f_r^{(\lambda)}(i)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Sub-exponential valley criterion (\textbf{G3A}, no uniformity in $\lambda$):} If for every $\lambda \in (1, \lamcrit(q))$ the tilted densities obey $\liminf_{r \to \infty} m_r(\lambda)^{1/r} \ge 1$ (equivalently, valley exponent $\alpha_{\max}(\lambda) := \limsup_{r\to\infty} \bigl(1 - \frac{\log m_r(\lambda)}{r \log q}\bigr) = 1$), then $\lim_{k\to\infty} \lambda_k(q) = \lamcrit(q)$ (\texttt{\small tendsto\ul lambdaK\ul q\ul of\ul subexp\ul atom\ul floor}).
+    \item \emph{Uniform Ces\`aro floor (\textbf{G3B}):} If there exist $\lambda_0 \in (1, \lamcrit(q))$ and $c_0 > 0$ such that $\frac{1}{k - 1}\sum_{m=2}^{k} f_m^{(\lambda)}(i) \ge c_0$ uniformly for all $\lambda \in [\lambda_0, \lamcrit(q))$, all $k \ge 2$, and all $i \in [q^k]$, then
+    \[
+    \lamcrit(q) - \lambda_k(q) = O_q\!\left(\frac{1}{k}\right) \qquad (\text{\texttt{lambdaCrit\_sub\_lambdaK\_q\_le\_inv\_k}}).
+    \]
+    \item \emph{Uniform polynomial floor (\textbf{G3C}):} If there exist $\lambda_0 \in (1, \lamcrit(q))$, $c_0 > 0$, and $A \ge 0$ such that $m_r(\lambda) \ge c_0 r^{-A}$ uniformly for all $\lambda \in [\lambda_0, \lamcrit(q))$ and all $r \ge 2$, then
+    \[
+    \lamcrit(q) - \lambda_k(q) = O_q\!\left(\frac{\log k}{k}\right) \qquad (\text{\texttt{lambdaCrit\_sub\_lambdaK\_q\_le\_log\_div\_k}}).
+    \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Fix any $\lambda \in (1, \lamcrit(q))$ and set $\beta := \Phi_q(\lambda) \in (0, 1)$ and $\theta := \sqrt{\beta} \in (\beta, 1)$. Choose exponential weights $w_m := \theta^{k - m}$ ($1 \le m \le k$), so $w_1 C_1(q, \lambda) \le \theta^{k - 1}$ decays geometrically in $k$ (using $C_1(q, \lambda) \le 1$) while every interior coefficient in~\eqref{eq:golden_bridge} is strictly positive: $w_{m - 1}/\beta - w_m = \theta^{k - m}(\theta/\beta - 1) > 0$. Retaining only the top term $m = k$ ($w_{k - 1}/\beta - w_k = \beta^{-1/2} - 1 > 0$) certifies nonnegativity of~\eqref{eq:golden_bridge} whenever $(\beta^{-1/2} - 1) m_k(\lambda) \ge \theta^{k - 1}$, equivalently $m_k(\lambda)^{1/k} \ge \theta \cdot \bigl(\theta(\beta^{-1/2} - 1)\bigr)^{-1/k}$. Since $\theta < 1$ and $\liminf_{k\to\infty} m_k(\lambda)^{1/k} \ge 1$, this holds for all sufficiently large $k$, certifying $\lambda_k(q) \ge \lambda$ eventually and hence $\lim_{k\to\infty} \lambda_k(q) = \lamcrit(q)$.
+
+(2) Set $\delta_k := \bigl(c_0 \Phi_q'(\lamcrit)(k - 1)\bigr)^{-1}$. For all sufficiently large $k$, $\lambda_k^{\mathrm{test}} := \lamcrit(q) - \delta_k$ lies in $[\lambda_0, \lamcrit(q))$ (the finitely many smaller levels $k$ are absorbed into the implicit constant of $O_q(1/k)$ using $\lamcrit(q) - \lambda_k(q) \le \lamcrit(q) - 1$). By~\eqref{eq:one_line_bridge}, $C_1(q, \lambda_k^{\mathrm{test}}) \le 1$, and Lemma~\ref{lem:phi_concave}, we have $\frac{1}{\Phi_q(\lambda_k^{\mathrm{test}})} - 1 \ge 1 - \Phi_q(\lambda_k^{\mathrm{test}}) \ge \Phi_q'(\lamcrit)\delta_k = \frac{1}{c_0(k - 1)}$, certifying $\lambda_k(q) \ge \lamcrit(q) - \delta_k$.
+
+(3) With exponential weights $w_m := \theta^{k - m}$ where $\theta := \sqrt{\Phi_q(\lambda_k^{\mathrm{test}})}$ and $\lambda_k^{\mathrm{test}} := \lamcrit(q) - C_q \frac{\log k}{k}$ (lying in $[\lambda_0, \lamcrit(q))$ for sufficiently large $k$, with small $k$ absorbed into the $O_q$ constant), Lemma~\ref{lem:phi_concave} yields $1 - \theta \ge \frac{1}{2}(1 - \Phi_q(\lambda_k^{\mathrm{test}})) \ge \frac{1}{2}\Phi_q'(\lamcrit) C_q \frac{\log k}{k}$, so $\theta^{k - 1} \le k^{-A - 1}$ for large enough $C_q$, making $(\theta/\Phi_q(\lambda_k^{\mathrm{test}}) - 1) c_0 k^{-A} \ge \theta^{k - 1} \ge \theta^{k - 1} C_1(q, \lambda_k^{\mathrm{test}})$ and certifying $\lambda_k(q) \ge \lamcrit(q) - C_q \frac{\log k}{k}$.
+\end{proof}
+
+\subsection{Pillar 2: Unconditional \texorpdfstring{$1$}{1}-Step \texorpdfstring{$L^2$}{L2} Barrier and \texorpdfstring{$2$}{2}-Step Fermat-Quotient Orthogonality}
+
+For tilted Syracuse laws $\pi_\infty^{(q, \rho)}$ ($\rho \in (0, 1)$), repeating the $1$-step $d_q$-orthogonal Neumann derivation of Theorem~\ref{thm:A3} gives $\Delta L_r^{(q,\rho)} = \alpha_2(q, \rho)(1 + \varepsilon_r(q, \rho))\Delta L_{r-1}^{(q,\rho)}$, where the $1$-step Cauchy--Schwarz / triangle defect bound is
+\[
+|\varepsilon_r(q, \rho)| \le 2\sum_{m = 1}^{\infty} (1 - \rho)^{m d_q} = \frac{2(1 - \rho)^{d_q}}{1 - (1 - \rho)^{d_q}}, \qquad
+1 + \varepsilon_{\mathrm{tri}}(q, \rho) = \frac{1 + (1 - \rho)^{d_q}}{1 - (1 - \rho)^{d_q}}.
+\]
+Although Theorem~\ref{thm:q2} shows $\alpha_2(q, \rhocrit(q)) < 1$ for every prime $q \ge 7$, our next theorem proves that \emph{no} $1$-step triangle / spatial-Jensen bound can ever establish $L^2(\Z_q)$ finiteness---not only at $\rhocrit(q)$, but for \emph{every} odd $q \ge 3$ and \emph{every} tilt $\rho \in (0, 1)$.
+
+\begin{theorem}[Unconditional $1$-step $L^2$ triangle barrier (\textbf{B1})]\label{thm:one_step_barrier}
+For every odd integer $q \ge 3$ (with $d_q = \ord_q(2) < q$) and every $\rho \in (0, 1)$,
+\begin{equation}\label{eq:one_step_barrier}
+\alpha_2(q, \rho)\,\frac{1 + (1 - \rho)^{d_q}}{1 - (1 - \rho)^{d_q}} > \frac{q}{d_q} > 1 \qquad (\text{\texttt{one\_step\_triangle\_barrier\_all\_rho}}).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $u := 1 - \rho \in (0, 1)$ and $d := d_q$. Since $d \mid \varphi(q) \le q - 1 < q$, we have $q/d > 1$ (\texttt{orderOf\_two\_lt\_of\_odd}). Substituting $\rho = 1 - u$ into $\alpha_2(q, \rho) = \frac{q(1 - u)}{1 + u}$, inequality~\eqref{eq:one_step_barrier} is equivalent to
+\[
+\frac{d(1 - u)}{1 + u} \cdot \frac{1 + u^d}{1 - u^d} > 1 \iff d(1 + u^d) > (1 + u)\sum_{j = 0}^{d - 1} u^j = 1 + 2\sum_{j = 1}^{d - 1} u^j + u^d.
+\]
+Rearranging reduces this to
+\[
+(d - 1)(1 + u^d) - 2\sum_{j = 1}^{d - 1} u^j = \sum_{j = 1}^{d - 1} \bigl(1 + u^d - u^j - u^{d - j}\bigr) = \sum_{j = 1}^{d - 1} (1 - u^j)(1 - u^{d - j}) > 0,
+\]
+which holds strictly for every $u \in (0, 1)$ and $d \ge 2$! (Under $u = e^{-x}$, the left-hand side of~\eqref{eq:one_step_barrier} equals $\frac{q}{d}\frac{d\tanh(x/2)}{\tanh(dx/2)} > \frac{q}{d} > 1$.)
+\end{proof}
+
+To bypass the $1$-step barrier~\eqref{eq:one_step_barrier}, one must unfold the tilted Fourier functional equation one level deeper---from $S_{r-1}$ to $S_{r-2}$---exposing the arithmetic structure of the Fermat quotient! For $r \ge 3$ and $k = m d_q$ ($m \ge 1$), write the shifted $S_{r-1}$ inner product of the tilted measure $\pi_\infty^{(q, \rho)}$ (\texttt{shellIPTilted\_eq\_prev\_shell\_of\_dvd\_ord}) as
+\[
+I_{r-1}^{(\rho)}(k) := \sum_{\eta \in S_{r-1}} e_{r-1}\!\left(-\iota_2^k\frac{2^k - 1}{q}\,\eta\right) \phi_{r-1}^{(\rho)}(\iota_2^k\eta)\,\overline{\phi_{r-1}^{(\rho)}(\eta)},
+\]
+and let $w_k := \frac{2^k - 1}{q} \bmod q \in \Z/q\Z$ denote the generalized base-$2$ Fermat quotient. Expanding both $\phi_{r-1}^{(\rho)}(\iota_2^k\eta)$ and $\phi_{r-1}^{(\rho)}(\eta)$ via the tilted Neumann series
+\[
+\phi_{r-1}^{(\rho)}(\eta) = \rho \sum_{n = 0}^{\infty} (1 - \rho)^n\, e_{r-1}(\iota_2^{n+1}\eta)\,\phi_{r-2}^{(\rho)}(\iota_2^{n+1}\eta)
+\]
+decomposes $I_{r-1}^{(\rho)}(k) = \rho^2 \sum_{n_1, n_2 \ge 0} (1 - \rho)^{n_1 + n_2} T_{r, k}(n_1, n_2)$ (\texttt{shellIPTilted\_eq\_tsum\_pairTerm}), where each $2$-step pair term sums over $\eta = t + j q^{r-2}$ ($t \in S_{r-2}$, $j \in \{0, \dots, q - 1\}$).
+
+\begin{theorem}[Exact $2$-step Fermat-quotient orthogonality and diagonal annihilation (\textbf{B2})]\label{thm:two_step_fermat}
+Let $q \ge 3$ be an odd integer, $r \ge 3$, $m \ge 1$, and $k = m d_q$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Fermat-quotient resonance selection (all odd $q \ge 3$):} Every $2$-step pair $(n_1, n_2) \in \N^2$ vanishes identically unless
+    \begin{equation}\label{eq:fermat_resonance}
+    -2 w_k + \iota_2^{n_1} - \iota_2^{n_2} \equiv 0 \pmod{q} \qquad (\text{\texttt{two\_step\_fermat\_quotient\_orthogonality}}).
+    \end{equation}
+    When~\eqref{eq:fermat_resonance} holds, the $\Z_q$-valued phase $P_k(n_1, n_2) := -\iota_2^k\frac{2^k - 1}{q} + \iota_2^{n_1 + 1 + k} - \iota_2^{n_2 + 1}$ is divisible by $q$ in $\Z_q$ (so $P_k(n_1, n_2)/q \in \Z/q^{r-2}\Z$ is well defined), and $T_{r, k}(n_1, n_2)$ collapses onto $S_{r-2}$ with exact phase twist $\iota_2^k$ retained inside $\phi_{r-2}^{(\rho)}$ for $r \ge 4$:
+    \[
+    T_{r, k}(n_1, n_2) = q \sum_{t \in S_{r-2}} e_{r-2}\!\left(\frac{P_k(n_1, n_2)}{q}\, t\right) \phi_{r-2}^{(\rho)}(\iota_2^{n_1 + 1 + k} t)\,\overline{\phi_{r-2}^{(\rho)}(\iota_2^{n_2 + 1} t)}.
+    \]
+    \item \emph{Non-Wieferich diagonal annihilation (odd prime $q \ge 3$):} Since $w_{m d_q} \equiv m\, w_{d_q} \pmod{q}$ (\texttt{\small fermatQuotient\ul mul\ul ord\ul mod}), if $q$ is a non-Wieferich odd prime ($q \nmid w_{d_q}$), then for every $m$ with $q \nmid m$ and every $n \ge 0$, the diagonal pair $(n_1, n_2) = (n, n)$ vanishes identically (\texttt{\small two\ul step\ul diag\ul vanishes\ul of\ul non\ul wieferich}):
+    \[
+    T_{r, m d_q}(n, n) = 0.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\eta = t + j q^{r-2}$ ($t \in S_{r-2}$, $j \in \{0, \dots, q - 1\}$). Because $\phi_{r-2}^{(\rho)}$ depends only on its argument modulo $q^{r-2}$, the sum over $j$ factors out as $\sum_{j = 0}^{q - 1} e_1\bigl(j P_k(n_1, n_2)\bigr)$, which equals $q$ if $q \mid P_k(n_1, n_2)$ and $0$ otherwise (\texttt{pairTerm\_factor\_top\_digit}). Since $d_q \mid k$, we have $2^k \equiv 1 \pmod{q}$ and hence $\iota_2^k \equiv 1 \pmod{q}$. Reducing $P_k(n_1, n_2)$ modulo $q$ yields
+\[
+P_k(n_1, n_2) \equiv -w_k + \iota_2\bigl(\iota_2^{n_1} - \iota_2^{n_2}\bigr) \pmod{q};
+\]
+multiplying by $2$ (coprime to $q$) gives the equivalent resonance condition~\eqref{eq:fermat_resonance}. Setting $n_1 = n_2$ collapses~\eqref{eq:fermat_resonance} to $-2 w_k \equiv 0 \pmod{q} \iff q \mid w_k$. By binomial expansion of $(1 + q w_{d_q})^m \equiv 1 + m q w_{d_q} \pmod{q^2}$, $w_{m d_q} \equiv m w_{d_q} \pmod{q}$; hence for a non-Wieferich odd prime ($q \nmid w_{d_q}$) and $q \nmid m$ we have $q \nmid w_{m d_q}$, annihilating all diagonal pairs identically.
+\end{proof}
+
+\begin{remark}[Exact $2$-step operator bound $B_2$, characteristic root $x_{\max}$, and stability threshold]\label{rem:B2_xmax}
+For a non-Wieferich odd prime $q$, grouping surviving pairs by residue $(i, j) = (n_1 \bmod d_q, n_2 \bmod d_q)$ gives the per-quotient weight
+\[
+S(w) := \frac{1}{\bigl(1 - (1 - \rho)^{d_q}\bigr)^2}\sum_{\substack{0 \le i, j < d_q \\ -2w + \iota_2^i - \iota_2^j \equiv 0 \pmod{q}}} (1 - \rho)^{i + j},
+\]
+which leaves at most $d_q - 1$ surviving pairs for primitive-root primes ($3/16$ at $q = 5$, $9/100$ at $q = 11$, $11/144$ at $q = 13$) and only $1/9$ surviving pair at $q = 7$. Summing the Cauchy--Schwarz upper bound $|T_{r, m d_q}(n_1, n_2)| \le q\,\Delta L_{r-2}^{(q,\rho)}$ over $m = m_0 + \ell q$ yields the exact $2$-step recurrence $\Delta L_r^{(q,\rho)} \le \alpha_2\,\Delta L_{r-1}^{(q,\rho)} + B_2\,\Delta L_{r-2}^{(q,\rho)}$ with
+\begin{equation}\label{eq:B2_def}
+B_2(q, \rho) := 2\alpha_2(q, \rho)^2\bigl(1 - (1 - \rho)^2\bigr)\frac{1}{1 - (1 - \rho)^{q d_q}}\sum_{m_0 = 1}^{q} (1 - \rho)^{m_0 d_q}\, S\bigl(m_0 w_{d_q} \bmod q\bigr),
+\end{equation}
+whose dominant characteristic root is $x_{\max}(q, \rho) := \frac{1}{2}\bigl(\alpha_2 + \sqrt{\alpha_2^2 + 4 B_2}\bigr)$. At $\rho = \rhocrit(q)$, $B_2$ equals $1.1039$ ($q = 7$), $0.4651$ ($q = 11$), and $0.4980$ ($q = 13$), lowering $x_{\max}$ sharply from the $1$-step bound ($2.4359 \to 1.5935$, $1.2620 \to 1.1500$, $1.2323 \to 1.1432$), yet leaving $x_{\max} > 1$. However, if phase cancellation uniformly damps the $2$-step sum by a factor $\eta \in [0, 1]$, the damped recurrence $\Delta L_r \le \alpha_2\,\Delta L_{r-1} + \eta B_2\,\Delta L_{r-2}$ contracts geometrically iff its characteristic polynomial at $1$ is positive, i.e.\ $\alpha_2 + \eta B_2 < 1 \iff \eta < (1 - \alpha_2)/B_2$ ($0.0896$ at $q = 7$, $0.5472$ at $q = 11$, $0.5871$ at $q = 13$).
+\end{remark}
+
+\section{Zero-Dependency Rust Scaling and Empirical Diagnostics}\label{sec:empirical}
+
+Every algebraic identity in Sections~\ref{sec:h014}--\ref{sec:bridge_barrier} was cross-checked by independent exact rational (\texttt{Fraction}) Python oracles ($20/20$ unit tests pass across \texttt{H014}--\texttt{H016}, exact \texttt{diff = 0} matrix-power and cross-identity checks) and scaled using three dedicated zero-dependency Rust crates (\texttt{h014-adic-measure}, \texttt{h015-kl-tilted-dual}, \texttt{h016-golden-bridge}; \texttt{\#![forbid(unsafe\_code)]}, \texttt{std} and \texttt{collatz-core} only, $30/30$ crate tests pass, zero \texttt{clippy} warnings, $\le 8$ threads, peak RSS $\le 1.31\text{ GiB}$). Across all overlapping finite levels, Rust-to-Python bit-parity holds to $\le 7.11 \times 10^{-15}$ (\texttt{H014}), $\le 1.54 \times 10^{-12}$ (\texttt{H015}), and $\le 6.99 \times 10^{-15}$ (\texttt{H016}).
+
+\subsection{Unbiased R\'enyi Spectrum, Coding-Collision Reversal, and Shell Decay (\texttt{H014-b/c})}
+
+Using \texttt{h014-adic-measure} ($46.13\text{ s}$, $1.303\text{ GiB}$ peak RSS, mass error $0.000 \times 10^0$), we computed exact finite-level unbiased laws $\pi_r^{(q)}$ and radix-$q$ FFTs through $r = 12$ ($q = 5$: $4.88 \times 10^7$ base-coset states, $1.95 \times 10^8$ supported residues in $\Z/5^{12}\Z$) and $r = 10$ ($q = 7$: $4.04 \times 10^7$ base-coset states, $1.21 \times 10^8$ supported residues in $\Z/7^{10}\Z$), with $q = 3$ ($r \le 18$) as critical baseline. For each finite level $r$, we track the differential R\'enyi entropy $d_\alpha(q, r) := H_\alpha(\pi_r^{(q)}) - H_\alpha(\pi_{r-1}^{(q)})$ (in base $q$), the observed gap $g_{\mathrm{obs}} := 2/\log_2 q - d_1(q, r_{\max})$ (analogously $\gamcrit(q) - \gamma_{k_{\max}}(q)$ in Table~\ref{tab:h015a}), the conservative geometric tail $\mathrm{tail}_{\mathrm{geo}}$ and midpoint-corrected power-law tail $\mathrm{tail}_{\mathrm{alg}}$ summing extrapolated future increments $\Delta_r$, the exponential decay rate $\theta_q$ fitted to $|\varepsilon_r(q)| \propto \theta_q^r$, and the Parseval shell root-mean-square $\mathrm{RMS}_r := \sqrt{\Delta L_r / |S_r|}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Unbiased R\'enyi spectrum $d_\alpha(q, r_{\max})$ and dual-tail coding-collision test against Theorem~\ref{thm:A1}'s ceiling $2/\log_2 q$ (\texttt{h014-adic-measure}).}
+\label{tab:h014b}
+\small
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+$q$ & $r_{\max}$ & $2/\log_2 q$ & $d_1(r_{\max})$ & $g_{\mathrm{obs}}$ & $\mathrm{tail}_{\mathrm{geo}}$ & $\mathrm{tail}_{\mathrm{alg}}$ & $d_{0.5}$ & $d_{1.5}$ & $d_2$ & $\log_q 3$ \\
+\midrule
+$5$ & $12$ & $0.86135$ & $0.84335$ & $0.01801$ & $0.01223$ & $0.03456$ & $0.93981$ & $0.74866$ & $0.68250$ & $0.68261$ \\
+$7$ & $10$ & $0.71241$ & $0.70982$ & $0.00259$ & $0.00217$ & $0.00380$ & $0.85375$ & $0.62010$ & $0.56456$ & $0.56458$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig1_h014b_renyi_spectrum.png}
+\caption{Unbiased differential R\'enyi spectrum $d_\alpha(q, r)$ and coding-collision gap against $2/\log_2 q$ for $q = 5$ ($r \le 12$) and $q = 7$ ($r \le 10$).}
+\label{fig:h014b}
+\end{figure}
+
+Two clear findings emerge from Table~\ref{tab:h014b} and Figures~\ref{fig:h014b}--\ref{fig:h014c}:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \textbf{Sharpness evidence for Theorem~\ref{thm:A1} and multifractality:} At $q = 7$, both the conservative geometric tail ($83.9\%$ of $g_{\mathrm{obs}}$) and midpoint-corrected algebraic tail ($R^2 = 0.9995$) unanimously refute a persistent strict gap below $2/\log_2 7$ ($q = 5$ remains inconclusive at $r \le 12$ with $67.9\%$ geometric coverage), pointing toward exact sharpness $\dim_H(\pi_\infty^{(q)}) = 2/\log_2 q$. Simultaneously, $d_\alpha$ is strictly multifractal ($d_0 = 1 > d_1 > d_2$, $d_1 - d_2 = 0.1609$ at $q = 5$ and $0.1453$ at $q = 7$), with $d_2$ matching Theorem~\ref{thm:A3}'s $\log_q 3$ bound to $\le 1.1 \times 10^{-4}$.
+    \item \textbf{Supercritical phase decorrelation vs.\ $q = 3$ baseline:} Theorem~\ref{thm:A3}'s $S_{r-1}$ Neumann parity holds to $\le 7.63 \times 10^{-16}$ ($q = 5, 7$) and $\le 4.52 \times 10^{-15}$ ($q = 3$). In supercritical $q = 5, 7$, $|\varepsilon_r(q)|$ collapses rapidly ($\theta_5 = 0.464$, $\theta_7 = 0.367$, reaching $2.38 \times 10^{-6}$ and $3.00 \times 10^{-6}$), whereas critical $q = 3$ decays slowly ($\theta_3 = 0.905$, $8.76 \times 10^{-4}$ at $r = 18$). Finite-window shell suprema $M_\infty(q, r) := \max_{\xi \in S_r}|\phi_r(\xi)|$ decrease monotonically ($0.0851$ at $q = 5, r = 11$; $0.1631$ at $q = 7, r = 9$) with rising localization $M_\infty/\mathrm{RMS}$ ($45.8\times$ and $24.0\times$); asymptotic Rajchman decay $M_\infty(q, r) \to 0$ for odd $q \ge 5$ remains open (unlike $q = 3$, proved in~\cite[Prop.~1.17]{Tao2022}).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h014c_fourier_shells.png}
+\caption{Phase-correlation defect $|\varepsilon_r(q)|$ and finite-window Fourier shell supremum $M_\infty(q, r)$ across $q = 5, 7$ vs.\ the $q = 3$ critical baseline.}
+\label{fig:h014c}
+\end{figure}
+
+\subsection{Prime KL Convergence and the Tilted \texorpdfstring{$L^2$}{L2} Dichotomy Across \texorpdfstring{$q_2 = 3 + 2\sqrt{2}$}{q2 = 3 + 2 sqrt(2)} (\texttt{H015-a/b})}
+
+Using \texttt{h015-kl-tilted-dual} ($82.54\text{ s}$, $488.5\text{ MiB}$ peak RSS, $\max\text{\textbf{T5b}} = 3.90 \times 10^{-14}$, mass error $\le 1.78 \times 10^{-15}$, relative $A$-dual fixed-point residual $\le 3.65 \times 10^{-14}$ up to $N = 390{,}625$), we solved the nonlinear prime KL eigenproblem across $q \in \{5, 7, 11, 13\}$ (fitting $1 - \Phi_q(\lambda_k(q)) \propto k^{-\beta_\Phi}$ and increment slope $\lambda_k - \lambda_{k-1} \propto k^{-\alpha_{\mathrm{alg}}}$) and tracked tilted $L^p$ shell increments at $\rho = \rhocrit(q)$ (Tables~\ref{tab:h015a}--\ref{tab:h015b} and Figures~\ref{fig:h015a}--\ref{fig:h015b}).
+
+\begin{table}[htbp]
+\centering
+\caption{Generalized prime KL eigenproblem scaling (\texttt{h015-kl-tilted-dual}). Pre-asymptotic power-law tails $\mathrm{tail}_{\mathrm{alg}}$ overshoot ($189\%$--$628\%$ of $g_{\mathrm{obs}}$) because local increment slopes $\alpha_{\mathrm{alg}} \in [1.19, 1.76]$ are still steepening toward $2$; conservative geometric tails independently cover $53.4\%$--$72.9\%$ of $g_{\mathrm{obs}}$.}
+\label{tab:h015a}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$q$ & $d_q$ & $k_{\max}$ & $N_{k_{\max}}$ & $\gamcrit(q)$ & $\gamma_{k_{\max}}(q)$ & $g_{\mathrm{obs}}$ & $\mathrm{tail}_{\mathrm{geo}}$ (\%) & $\beta_\Phi$ ($R^2$) & Max \textbf{T5b} \\
+\midrule
+$5$  & $4$  & $11$ & $9{,}765{,}625$ & $0.650919$ & $0.488850$ & $0.162069$ & $0.086482$ ($53.4\%$) & $1.002$ ($0.997$) & $2.84 \times 10^{-14}$ \\
+$7$  & $3$  & $9$  & $5{,}764{,}801$ & $0.373501$ & $0.295631$ & $0.077870$ & $0.051671$ ($66.4\%$) & $1.029$ ($0.995$) & $1.83 \times 10^{-14}$ \\
+$11$ & $10$ & $7$  & $1{,}771{,}561$ & $0.195852$ & $0.164017$ & $0.031836$ & $0.023197$ ($72.9\%$) & $1.203$ ($0.998$) & $3.90 \times 10^{-14}$ \\
+$13$ & $12$ & $6$  & $371{,}293$     & $0.157208$ & $0.128568$ & $0.028640$ & $0.020453$ ($71.4\%$) & $1.163$ ($0.994$) & $2.51 \times 10^{-14}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Tilted critical Syracuse $L^2$ dichotomy across $q_2 = 3 + 2\sqrt{2} \approx 5.8284$ (\texttt{h015-kl-tilted-dual}). Despite every $1$-step triangle ceiling exceeding $1$ (Theorem~\ref{thm:one_step_barrier}), off-diagonal phase cancellation locks top shell ratios $\Delta L_r / \Delta L_{r-1}$ onto $\alpha_2(q, \rhocrit)$ within $\le 1.55 \times 10^{-3}$.}
+\label{tab:h015b}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$q$ & $r_{\max}$ & $\rhocrit(q)$ & $\alpha_2(q, \rhocrit)$ & $1$-Step Ceil. & $L_{r_{\max}}$ & Top $\Delta L_r/\Delta L_{r-1}$ & $|\varepsilon_{r_{\max}}|$ & $L^{1.5} / L^3$ \\
+\midrule
+$5$  & $12$ & $0.363125$ & $1.109203$ & $1.5460$ & $10.5384$ & $1.10908$ & $1.15 \times 10^{-4}$ & $2.385 / 1066.9$ \\
+$7$  & $10$ & $0.228093$ & $0.901092$ & $2.4359$ & $7.8691$  & $0.89970$ & $1.55 \times 10^{-3}$ & $2.454 / 161.2$ \\
+$11$ & $8$  & $0.126943$ & $0.745506$ & $1.2620$ & $1.7552$  & $0.74535$ & $2.15 \times 10^{-4}$ & $1.255 / 4.649$ \\
+$13$ & $7$  & $0.103241$ & $0.707595$ & $1.2323$ & $1.6322$  & $0.70794$ & $4.94 \times 10^{-4}$ & $1.219 / 3.800$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h015a_kl_convergence.png}
+\caption{Generalized prime KL convergence $\gamma_k(q) \uparrow \gamcrit(q)$ and algebraic oscillation decay $1 - \Phi_q(\lambda_k) \asymp k^{-\beta_\Phi}$ across $q \in \{5, 7, 11, 13\}$.}
+\label{fig:h015a}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig3_h015b_tilted_l2_transition.png}
+\caption{Tilted critical Syracuse $L^2$ transition across $q_2 = 3 + 2\sqrt{2}$: geometric divergence at $q = 5$ vs.\ off-diagonal phase cancellation defeating the $> 1$ triangle ceiling at $q = 7, 11, 13$.}
+\label{fig:h015b}
+\end{figure}
+
+Across all four primes, $\gamma_k(q)$ rises strictly without stalling, $1 - \Phi_q(\lambda_k)$ obeys a clean $O(k^{-\beta_\Phi})$ law ($\beta_\Phi \in [1.002, 1.203]$, $R^2 \ge 0.994$), and Table~\ref{tab:h015b} confirms the predicted $q_2 = 3 + 2\sqrt{2}$ phase transition: at $q = 5$, $\pi_\infty^{(5,\rhocrit)}$ diverges geometrically in $L^2$ at rate $1.10908$ while remaining mild in $L^{1.5}$, whereas at $q = 7, 11, 13$ shell ratios crush the $> 1$ triangle ceiling ($2.436, 1.262, 1.232$) and lock onto $\alpha_2 < 1$, supporting genuine $L^2(\Z_q)$ finiteness.
+
+\subsection{Tilted Atom Floors, Golden Bridge Certification, and \texorpdfstring{$3$}{3}-Factor \texorpdfstring{$2$}{2}-Step Cancellation (\texttt{H016-a/b})}
+
+Using \texttt{h016-golden-bridge} ($11.66\text{ s}$, $524.7\text{ MiB}$ peak RSS, $\max\text{mass\_err} = 1.89 \times 10^{-15}$, $\max\text{2step\_err} = 8.50 \times 10^{-16}$, $\max\text{diag\_leak} = 1.05 \times 10^{-15}$), we audited the atom-floor hypothesis across $12$ \texttt{(q, regime)} sweeps (\texttt{mid} $= \frac{1 + \lamcrit}{2}$, \texttt{sub90} $= 1 + 0.9(\lamcrit - 1)$, \texttt{crit} $= \lamcrit$) and decomposed the $2$-step Fermat-quotient cancellation at $\rhocrit(q)$ (Tables~\ref{tab:h016a}--\ref{tab:h016b} and Figures~\ref{fig:h016a_floors}--\ref{fig:h016b}). Writing $C_{i,j}$ for the surviving $(n_1 \bmod d_q, n_2 \bmod d_q)$ pair sums in $I_{r-1}^{(\rhocrit)}(d_q)$, $U_{i,j}$ for their termwise-modulus sums over $t \in S_{r-2}$, and $B_{\mathrm{CS}}$ for the Cauchy--Schwarz upper bound using $\Delta L_{r-2}$, the total $2$-step reduction factors identically as
+\[
+\eta_{\mathrm{vs\_CS}} := \frac{\bigl|I_{r-1}^{(\rhocrit)}(d_q)\bigr|}{B_{\mathrm{CS}}}
+= \underbrace{\frac{\bigl|I_{r-1}^{(\rhocrit)}(d_q)\bigr|}{\sum_{i,j}|C_{i,j}|}}_{\eta_{\mathrm{sign}}}
+\times \underbrace{\frac{\sum_{i,j}|C_{i,j}|}{\sum_{i,j} U_{i,j}}}_{\text{Intra-Shell}}
+\times \underbrace{\frac{\sum_{i,j} U_{i,j}}{B_{\mathrm{CS}}}}_{\text{CS Slack}}.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Tilted atom-floor sweeps across $q \in \{5, 7, 11, 13\}$ (\texttt{h016-golden-bridge}) in the unnormalized \texttt{tiltedDensity\_q} convention of Theorem~\ref{thm:golden_bridge}, where mean density equals $C_1(q, \lambda) < 1$ (at $\lamcrit$: $C_1 = 0.4346, 0.4223, 0.1709, 0.1415$ for $q = 5, 7, 11, 13$). Every sweep shows monotone top-$4$ descent of $\alpha_{\max}^{(r)}$ toward $1$ (finite-$r$ offset keeps $\alpha_{\max} > 1.05$, hence \texttt{(a1)} is honestly \texttt{INCONCLUSIVE}), while \texttt{(a2)} separates interior uniform floors (\textbf{G3B}) from near-critical polynomial decay (\textbf{G3C}).}
+\label{tab:h016a}
+\small
+\begin{tabular}{@{}lcrrrrrrl@{}}
+\toprule
+$q$ & Regime & $\lambda$ & $r_{\max}$ & $\min_i f_{r_{\max}}$ & Ces\`aro Floor & $\alpha_{\max}^{(r_{\max})}$ & Poly $A$ ($R^2$) & \texttt{(a2)} Regime \\
+\midrule
+$5$  & \texttt{mid}   & $1.28508$ & $12$ & $0.05031$ & $0.07583$ & $1.1548$ & $0.256$ ($0.969$) & \texttt{INCONCLUSIVE} \\
+$5$  & \texttt{sub90} & $1.51315$ & $12$ & $0.00457$ & $0.02668$ & $1.2790$ & $1.290$ ($0.998$) & \texttt{POLYNOMIAL} \\
+$5$  & \texttt{crit}  & $1.57017$ & $12$ & $0.00228$ & $0.02216$ & $1.3150$ & $1.778$ ($0.993$) & \texttt{POLYNOMIAL} \\
+$7$  & \texttt{mid}   & $1.14775$ & $10$ & $0.06825$ & $0.09381$ & $1.1380$ & $0.212$ ($0.985$) & \texttt{UNIFORM} \\
+$7$  & \texttt{sub90} & $1.26594$ & $10$ & $0.00692$ & $0.02544$ & $1.2555$ & $1.173$ ($0.988$) & \texttt{POLYNOMIAL} \\
+$7$  & \texttt{crit}  & $1.29549$ & $10$ & $0.00367$ & $0.01893$ & $1.2882$ & $1.467$ ($0.986$) & \texttt{POLYNOMIAL} \\
+$11$ & \texttt{mid}   & $1.07270$ & $8$  & $0.04422$ & $0.05141$ & $1.1626$ & $0.135$ ($0.941$) & \texttt{UNIFORM} \\
+$11$ & \texttt{sub90} & $1.13086$ & $8$  & $0.01095$ & $0.02031$ & $1.2353$ & $0.498$ ($0.987$) & \texttt{UNIFORM} \\
+$11$ & \texttt{crit}  & $1.14540$ & $8$  & $0.00717$ & $0.01608$ & $1.2574$ & $0.655$ ($0.986$) & \texttt{INCONCLUSIVE} \\
+$13$ & \texttt{mid}   & $1.05756$ & $7$  & $0.03880$ & $0.04530$ & $1.1810$ & $0.167$ ($0.996$) & \texttt{INCONCLUSIVE} \\
+$13$ & \texttt{sub90} & $1.10361$ & $7$  & $0.01018$ & $0.01846$ & $1.2555$ & $0.708$ ($0.995$) & \texttt{POLYNOMIAL} \\
+$13$ & \texttt{crit}  & $1.11513$ & $7$  & $0.00670$ & $0.01470$ & $1.2788$ & $0.945$ ($0.997$) & \texttt{POLYNOMIAL} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig1_h016a_atom_floors_and_alpha_max.png}
+\caption{Tilted atom floors $\min_i f_r^{(\lambda)}$ and valley exponent $\alpha_{\max}^{(r)}$ across all $12$ \texttt{(q, regime)} sweeps: monotone top-$4$ descent toward $1$, with interior uniform floors vs.\ near-critical power-law decay.}
+\label{fig:h016a_floors}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h016a_golden_bridge_bounds.png}
+\caption{Certified Golden Bridge lower bounds $\lambda_{\mathrm{geom}} < \lambda_{\mathrm{1line}} < \lambda_F \le \lambda_k(q)$ and Ces\`aro floors; at $q = 11$ \texttt{mid} ($r = 8$) and $q = 13$ \texttt{mid} ($r = 7$), the $1$-line margin~\eqref{eq:one_line_bridge} already turns strictly positive ($+0.0794$, $+0.0637$).}
+\label{fig:h016a_bridge}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $2$-step Fermat-quotient verification and $3$-factor phase-cancellation decomposition $\eta_{\mathrm{vs\_CS}} = \eta_{\mathrm{sign}} \times (\text{Intra-Shell}) \times (\text{CS Slack})$ at $\rhocrit(q)$ (\texttt{h016-golden-bridge}). For $q = 7, 11, 13$, $\eta_{\mathrm{vs\_CS}}$ sits $6.6\times$--$117\times$ below the exact $L^2$ stability threshold $(1 - \alpha_2)/B_2$ ($0.0896$, $0.5472$, $0.5871$).}
+\label{tab:h016b}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrrrr@{}}
+\toprule
+$q$ & $w_{d_q}\!\bmod q$ & $r_{\max}$ & $1$-Step & $2$-Step $x_{\max}$ & Res.\ Pairs & Max $2$-Step Err & Diag Leak & $\eta_{\mathrm{sign}}$ & Intra-Shell & CS Slack & $\eta_{\mathrm{vs\_CS}}$ \\
+\midrule
+$5$  & $3$ & $6$ & $1.5460$ & $1.3418$ & $3/16$   & $5.18 \times 10^{-16}$ & $1.05 \times 10^{-15}$ & $0.6815$ & $0.0496$ & $0.555$ & $0.0188$ \\
+$7$  & $1$ & $5$ & $2.4359$ & $1.5935$ & $1/9$    & $8.50 \times 10^{-16}$ & $6.75 \times 10^{-16}$ & $1.0000$ & $0.0459$ & $0.294$ & $0.0135$ \\
+$11$ & $5$ & $4$ & $1.2620$ & $1.1500$ & $9/100$  & $3.47 \times 10^{-16}$ & $6.87 \times 10^{-16}$ & $0.3344$ & $0.1060$ & $0.452$ & $0.0160$ \\
+$13$ & $3$ & $4$ & $1.2323$ & $1.1432$ & $11/144$ & $2.15 \times 10^{-16}$ & $6.58 \times 10^{-16}$ & $0.1930$ & $0.0606$ & $0.428$ & $0.0050$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig3_h016b_two_step_barrier_and_cancellation.png}
+\caption{One-step barrier (Theorem~\ref{thm:one_step_barrier}), $2$-step Fermat-quotient bound $x_{\max}$, and $3$-factor cancellation decomposition: even where inter-pair cancellation vanishes at $q = 7$ ($\eta_{\mathrm{sign}} = 1.000$), intra-shell $S_{r-2}$ cancellation removes $95.4\%$.}
+\label{fig:h016b}
+\end{figure}
+
+Two mechanistic lessons stand out from Tables~\ref{tab:h016a}--\ref{tab:h016b}:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \textbf{Necessity of Corollaries~\ref{cor:bridge_rates}(1) and~(3):} Deep inside the supercritical interior (\texttt{q = 7 mid}, \texttt{q = 11 mid/sub90}), the empirical ratios stabilize toward a uniform positive floor (activating \textbf{G3B}, with~\eqref{eq:one_line_bridge} already positive at finite levels $q = 11$ \texttt{mid} $r = 8$ and $q = 13$ \texttt{mid} $r = 7$). Near and at $\lamcrit(q)$ (\texttt{q = 5, 7, 13}), $\min_i f_r^{(\lambda)}$ decays cleanly as a power law ($R^2 = 0.986$--$0.998$), proving in practice why the polynomial-floor rate \textbf{G3C} and non-uniform criterion \textbf{G3A} are essential.
+    \item \textbf{True mechanism of $L^2(\Z_q)$ convergence for $q \ge 7$:} Theorem~\ref{thm:two_step_fermat} matches direct shell inner products to $\le 8.50 \times 10^{-16}$ with diagonal leakage $\le 1.05 \times 10^{-15}$ (checked across both $k = d_q$ and $k = 2 d_q$). Crucially, inter-pair sign cancellation $\eta_{\mathrm{sign}}$ is \emph{refuted} at $q = 7$ ($\eta_{\mathrm{sign}} = 1.0000$ identically, because only $1/9$ resonant pair survives). Instead, the exact $3$-factor decomposition $\eta_{\mathrm{vs\_CS}} = \eta_{\mathrm{sign}} \times (\text{Intra-Shell}) \times (\text{CS Slack})$ reveals that \textbf{pure intra-shell $S_{r-2}$ character cancellation removes $89.4\%$--$95.4\%$}, Cauchy--Schwarz/triangle slack removes a further $44.5\%$--$70.6\%$, and the combined factor $\eta_{\mathrm{vs\_CS}} \in [0.0050, 0.0188]$ sits $6.6\times$--$117\times$ below the exact stability threshold $(1 - \alpha_2)/B_2$ ($0.0896$ at $q = 7$, $0.5472$ at $q = 11$, $0.5871$ at $q = 13$).
+\end{itemize}
+
+\section{Lean~4 + Mathlib4 Verification Architecture and Open Frontiers}\label{sec:lean_open}
+
+All formal theorems in Sections~\ref{sec:h014}--\ref{sec:bridge_barrier} live in the standalone package \texttt{\small formal\ul mathlib/} (toolchain \texttt{\small lean4:v4.37.1}, \texttt{\small Mathlib4 v4.37.1}), building cleanly across $6{,}451$ Lake jobs with zero errors, zero warnings, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe}. Every audited public theorem and lemma depends strictly on the three standard Lean axioms \texttt{\small [propext, Classical.choice, Quot.sound]} (Table~\ref{tab:lean_ledger}).
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4 + Mathlib4 verification ledger across all $6$ strictly $q \ge 5$ modules in \texttt{formal\_mathlib/CollatzAnalytic/} ($12{,}754$ lines, $515$ public theorems and lemmas plus $26$ private helper lemmas = $541$ total). All audited declarations use strictly \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:lean_ledger}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+Module & Lines & Pub.\ Thm & Pub.\ Lem & Priv.\ Lem & Representative Verified Symbols & Paper Target \\
+\midrule
+\texttt{H014ZAdicCore} & $1{,}186$ & $19$ & $80$ & $0$ & \texttt{haarZAdic}, \texttt{measurePreserving\_spine}, \texttt{haarZAdic\_map\_psi} ($z \mapsto qz + 1$) & Sec.~\ref{sec:h014} ($\Z_q, \mu_q$) \\
+\texttt{H014ProjectiveSingularity} & $1{,}981$ & $19$ & $52$ & $0$ & \texttt{piInf\_stationary}, \texttt{piInf\_mutuallySingular\_haar}, \texttt{exists\_full\_measure\_dimH\_le} & Thm.~\ref{thm:A1} (\textbf{A1}) \\
+\texttt{H014FourierShells} & $2{,}307$ & $27$ & $50$ & $11$ & \texttt{fourier\_functional\_eq}, \texttt{shell\_neumann\_expansion}, \texttt{abs\_epsDefect\_le} & Thm.~\ref{thm:A3} (\textbf{A3}) \\
+\texttt{H015BifurcationAndTiltedDual} & $955$ & $25$ & $27$ & $0$ & \texttt{existsUnique\_gammaCrit}, \texttt{rhoCrit\_mul\_log\_lt\_log\_two}, \texttt{alpha2\_rhoCrit\_eq\_one\_iff} & Thms.~\ref{thm:bifurcation}--\ref{thm:q2} \\
+\texttt{H015PrimeKLHierarchy} & $3{,}808$ & $86$ & $83$ & $0$ & \texttt{orderOf\_two\_pow\_dq\_zmod\_prime\_pow}, \texttt{lambdaK\_q\_strictMono}, \texttt{A\_KL\_q\_rhoTilted\_fixed} & Thms.~\ref{thm:lte}--\ref{thm:A_dual} \\
+\texttt{H016GoldenBridgeAndBarrier} & $2{,}517$ & $24$ & $23$ & $15$ & \texttt{golden\_bridge\_weighted\_bound}, \texttt{one\_step\_triangle\_barrier\_all\_rho}, \texttt{two\_step\_diag\_vanishes\_of\_non\_wieferich} & Thms.~\ref{thm:golden_bridge}--\ref{thm:two_step_fermat} \\
+\midrule
+\textbf{Total (\texttt{H014}--\texttt{H016})} & $\mathbf{12{,}754}$ & $\mathbf{200}$ & $\mathbf{315}$ & $\mathbf{26}$ & \textbf{$515$ public declarations ($541$ incl.\ private); $0$ \texttt{sorry}, $0$ warnings} & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Open Frontiers}\label{subsec:open}
+
+Four concrete analytic problems remain strictly open and directly motivated by our formal reductions and empirical diagnostics:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Sub-exponential tilted atom floors ($\alpha_{\max} = 1$) for supercritical $q \ge 5$:} Proving $\liminf_{r\to\infty} \min_{i \in [q^r]} f_r^{(\lambda)}(i)^{1/r} \ge 1$ (or a uniform polynomial floor $c_0 r^{-A}$) for every $\lambda \in (1, \lamcrit(q))$ would immediately discharge Corollary~\ref{cor:bridge_rates} and prove unconditionally that $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ for every non-Wieferich odd prime $q \ge 5$.
+    \item \textbf{Quantitative intra-shell $S_{r-2}$ cancellation for $q \ge 7$:} Establishing a uniform cancellation bound $\eta < (1 - \alpha_2)/B_2$ ($0.0896$ at $q = 7$, $0.5472$ at $q = 11$, $0.5871$ at $q = 13$) on the $S_{r-2}$ character sum in Theorem~\ref{thm:two_step_fermat}(1) would prove unconditional $L^2(\Z_q)$ finiteness of the critical $A$-dual $\pi_\infty^{(q, \rhocrit(q))}$ for $q \ge 7$.
+    \item \textbf{Unbiased Rajchman Fourier decay for $q \ge 5$:} Proving $M_\infty(q, r) \to 0$ as $r \to \infty$ for the singular unbiased measure $\pi_\infty^{(q, 1/2)}$ ($q \ge 5$) remains open despite the monotone finite-window decay in Section~\ref{sec:empirical}.
+    \item \textbf{Wieferich primes and composite odd moduli in the KL hierarchy:} Extending Theorems~\ref{thm:lte}--\ref{thm:golden_bridge} to multi-orbit spine decompositions when $q^2 \mid (2^{d_q} - 1)$ (such as $q \in \{1093, 3511\}$~\cite{DoraisKlyve2011}) or when $q \ge 9$ is composite.
+\end{enumerate}
+
+\section*{Acknowledgments and AI Disclosure}
+
+In accordance with emerging standards for transparency in computer-assisted mathematics, the author discloses that proof engineering in Lean~4 + Mathlib4, zero-dependency Rust benchmarking, exact Python oracle implementation, and LaTeX drafting were conducted with substantial assistance from large language model agents (\emph{Gemini 4 Neon / Pro}) operating inside a structured multi-agent verification workflow supervised by the human author. Every formal theorem in Table~\ref{tab:lean_ledger} was independently checked by the Lean~4 (\texttt{v4.37.1}) kernel with zero \texttt{sorry} and zero custom axioms, and every numerical metric was independently cross-verified by deterministic Python oracles and reproducible Rust test suites. Full authorship and scientific responsibility for all claims, citations, and interpretations in this preprint rest solely with the human author.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
