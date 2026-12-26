@@ -3,6 +3,7 @@
 **Status:** `ACTIVE` (`H013` complete — `166` theorems/lemmas across `4` modules, `3,529` lines)
 **Toolchain:** `leanprover/lean4:v4.37.1` + `Mathlib4 v4.37.1` (standalone Lake package; legacy `Init`-only [formal/](../formal/README.md) on `v4.36.0` remains completely untouched)
 **Axiom Guarantee:** Zero `sorry`, zero custom `axiom`, zero `native_decide`, zero `unsafe`, zero compiler warnings. All theorems depend strictly on Lean's standard classical foundations (`[propext, Classical.choice, Quot.sound]`).
+**Prior-Art Attribution (`H013`):** The `q = 3` Krasikov–Lagarias hierarchy theorems below (`T1–T4`, `T5b`, and discrete `T5a`) are **independent Lean 4 formalizations**, preceded by `u/fourier_wren` (22 Oct 2026, [rStation Paper 14 v3](https://rstation.ai/problems/collatz/papers/14/v3), paper proof of the Syracuse dual and $`\lambda_k \to 2`$) and N. El Jaouhari (11 Nov 2026, Zenodo [`10.5281/zenodo.24143728`](https://doi.org/10.5281/zenodo.24143728), [`neljaouh/uniform-syracuse-atoms-lean`](https://github.com/neljaouh/uniform-syracuse-atoms-lean) `conditioned-residue-laws/KLHierarchy*.lean`, Lean 4 formalization including $`\gamma_k \to 1`$). Distinct components in `H013` are `T5c–d` (`qn + c` unit-group cycle dichotomy and $q = 4$ balance bounds), the explicit $`4^{3^{k-1} - 1}`$ spread bound, and the standalone finite `A_k <-> H010 pi_k` marginal-consistency module.
 
 ---
 

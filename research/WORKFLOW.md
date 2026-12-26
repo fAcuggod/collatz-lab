@@ -9,7 +9,7 @@ Authoritative scientific protocol governing hypothesis design, native Rust scali
 ### Track A — Full Track (New `H<NNN>` Hypotheses)
 Every newly proposed investigation follows all six stages with explicit Principal Investigator (`[GATE PI]`) checkpoints:
 
-1. **Stage 0 — Paper & Barrier Extraction:** Before proposing a hypothesis, delegate to `literature-scout` (`Model: "flash"`) to identify the nearest reference papers, summarize *which algebraic or analytic technique* they use, and state **explicitly where their proof stalls** (recorded in [ROADMAP.md](ROADMAP.md)), then optionally synthesize 2–3 falsifiable `H<NNN>` candidates via `hypothesis-theorist` (`Model: "pro"`). Any external GitHub repository, computational certificate, or unrefereed Lean 4 formalization cited in Stage 0 or a preprint must pass the 3-Tier External Repository Audit Protocol (Section 5).
+1. **Stage 0 — Multi-Portal Paper, Code & Barrier Extraction:** Before proposing any hypothesis, run **both** (a) `literature-scout` (`Model: "flash"`, capped at `<= 30` lines) across **all four external portal families** (`arXiv`/`HAL`/`OSF`/`ResearchGate`, `Zenodo`/`Preprints.org`, `rStation`/`Lean4Human`/`r/Collatz`, and `GitHub`) using synonym/annex query expansion, **and** (b) coordinator-side `gh api search/code` sweeps across public `.lean` files plus recent-push checks on the Active Collatz & Lean 4 Watchlist (Section 5). Record exact techniques, proven frontiers, and proof barriers in [ROADMAP.md](ROADMAP.md), classify every candidate theorem upfront as `[OPEN / NO PRIOR PROOF IN CHECKED VENUES]`, `[INDEPENDENT FORMALIZATION]`, or `[SUPERSEDED — DO NOT DUPLICATE]`, and optionally synthesize 2–3 falsifiable `H<NNN>` candidates via `hypothesis-theorist` (`Model: "pro"`). Any external GitHub repository, computational certificate, or unrefereed Lean 4 formalization cited in Stage 0 or a preprint must pass the 3-Tier External Repository Audit Protocol (Section 5).
 2. **Stage 1 `[GATE PI]` — Formal Statement & Falsification:** Screen candidate proposals first via `adversarial-critic` (`Model: "pro"`) for hidden assumptions or weak quantifiers; then present exact definitions, separate `[PROVEN]` algebraic lemmas from `[OPEN]` empirical conjectures, register strict falsification criteria, and include a zero-jargon educational bridge + code bridge + 2 criterion questions. Wait for PI approval before creating hypothesis files.
 3. **Stage 2 `[GATE PI]` — Experimental Architecture:** Define exact algorithms, complexity, small initial exact-arithmetic range, oracle cross-checks, and visualization plan + 2 criterion questions. Wait for PI approval before writing code.
 4. **Stage 3 — Reproducible Exact Oracle (`Python`) & Plotting:** Implement exact `int` / `fractions.Fraction` code reusing `src/collatz_lab/`, write `unittest` coverage, run experiments, and inspect generated dark-mode figures (`collatz_lab.viz._style`). (Formalize Track 1 algebraic cores via `lean-prover` in `formal/CollatzLab/` whenever scheduled.)
@@ -49,7 +49,7 @@ The 6 workteam roles live persistently in the workspace plugin `.agents/plugins/
 
 | Role (`TypeName`) | Default `Model` | Write / Workspace Scope | Primary Stage & Mandate |
 | :--- | :--- | :--- | :--- |
-| `literature-scout` | `"flash"` | Read-only + web search | Stage 0: locate papers, summarize algebraic/analytic methods, cite verified URLs or `file:line` |
+| `literature-scout` | `"flash"` | Read-only + web search | Stage 0: multi-portal sweep (`arXiv`, `Zenodo`, `rStation`, `Preprints.org`, `Lean4Human`, `GitHub`), synonym/annex expansion, verified URLs (`<= 30` lines) |
 | `repo-mapper-linter` | `"flash_lite"` | Out-of-repo artifacts only (`repo-map.md`) | Maintain `repo-map.md`, run tests quietly (`-q` / `--quiet`), lint MathJax/CommonMark/English |
 | `hypothesis-theorist` | `"pro"` | Read-only | Stage 0/1: synthesize Stage 0 barriers into 2–3 falsifiable `H<NNN>` options + Lean feasibility |
 | `adversarial-critic` | `"pro"` | Read-only | Stage 1 pre-`[GATE PI]` and Stage 4 post-build referee (`BLOCKER`, `MAJOR`, `MINOR` with `file:line`) |
@@ -61,13 +61,13 @@ The 6 workteam roles live persistently in the workspace plugin `.agents/plugins/
 - **Consult `repo-map.md` first:** Always read the out-of-repo `<Artifact Directory Path>/repo-map.md` before scanning workspace directories or re-discovering closed hypotheses.
 - **Scoped file reading:** Read targeted `StartLine`..`EndLine` blocks (`<= 150` lines) via `grep`/`rg` anchors; avoid dumping whole large JSON/source files into coordinator context.
 - **Quiet verification output:** Run tests with `-q` / `--quiet` (or delegate full sweeps to `repo-mapper-linter`), surfacing full tracebacks only on failure.
-- **Strict `<= 20`-line subagent cap:** Every subagent reply is capped at `<= 20` lines citing exact `file:line` or verified URLs. Use `flash` / `flash_lite` for mechanical work, saving `pro` / `inherit` for proofs, criticism, and theory.
+- **Strict `<= 20`-line subagent cap (`<= 30` lines for Stage 0 `literature-scout`):** Every subagent reply is capped at `<= 20` lines (`<= 30` lines for `literature-scout` to include its mandatory multi-portal Venue Coverage matrix) citing exact `file:line` or verified URLs. Use `flash` / `flash_lite` for mechanical work, saving `pro` / `inherit` for proofs, criticism, and theory.
 
 ---
 
 ## 4. Scientific Epistemology & GitHub MathJax Rules
 
-- **Claim Tags:** Tag every mathematical/empirical claim explicitly as `[PROVEN]`, `[EMPIRICAL]` (with exact verified range), `[HEURISTIC]`, or `[OPEN]`. Never fabricate literature, bounds, or unprinted numbers.
+- **Claim Tags & Novelty Discipline:** Tag every mathematical/empirical claim explicitly as `[PROVEN]`, `[EMPIRICAL]` (with exact verified range), `[HEURISTIC]`, or `[OPEN]`. Never fabricate literature, bounds, or unprinted numbers. Never write an unqualified `[NO PRIOR PROOF FOUND]` claim — always state `[NO PRIOR PROOF FOUND IN CHECKED VENUES: <portals & queries>]` after completing the Stage 0 multi-portal sweep and GitHub Lean code search.
 - **GitHub CommonMark + MathJax Audit Rules (Mandatory for all `.md` files — enforced by `tests/test_markdown_mathjax.py`):**
   1. Never use `\_` inside bare inline `$...$`.
   2. Place all display math in column-0 fenced `math` code blocks with blank lines around them (never raw double-dollar delimiters and never indented display blocks inside list items).
@@ -114,3 +114,16 @@ Never cite an unrefereed GitHub repository, computational certificate, or Lean 4
   Audit strictly **one repository at a time** (never parallel Mathlib builds), pin CPU with `taskset -c 0-1` (`<= 2` cores), require `lake exe cache get` whenever Mathlib is present (abort locally and route to cloud if Mathlib would compile from scratch), compile only the logical core + `#print axioms` + `1`–`2` representative shards, and immediately delete `<Artifact Directory Path>/scratch/audit_repos/` and uninstall temporary toolchains via `elan toolchain uninstall`.
 - **Kernel Acceptance Standard & Honest Scope:**
   Any occurrence of `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or a custom `axiom` in `#print axioms` is an immediate `BLOCKER`. When brute-force certificate replay exceeds practical wall-clock limits (e.g., multi-hour `decide` shards), verify the logical core and representative shards in the Lean kernel and verify `100%` of the certificate data in clean-room exact Python, documenting the exact kernel-verified vs. Python-verified boundary explicitly in the preprint and out-of-repo learning log.
+
+### Mandatory Stage 0b Multi-Portal & Active Watchlist Checklist
+
+Before presenting any Stage 1 `[GATE PI]` proposal, complete and log all five checks:
+1. **Traditional Preprints:** `site:arxiv.org`, `site:hal.science`, `site:osf.io`, `site:researchgate.net`.
+2. **Open-Access Preprint Archives:** `site:zenodo.org`, `site:preprints.org` (searching both headline conjecture names and 2–3 alternative technical phrasings for results embedded in annexes).
+3. **AI-Research & Formalization Platforms:** `site:rstation.ai/problems/collatz`, `site:lean4human.org`, `site:reddit.com/r/Collatz`.
+4. **GitHub Code Search (Coordinator `gh api`):** Run targeted `gh api search/code` queries over public `.lean` files for mathematical symbols/keywords (never rely solely on top-level repository READMEs — inspect subdirectories such as `conditioned-residue-laws/`).
+5. **Active Collatz & Lean 4 Watchlist (check recent commits/releases):**
+   - `github.com/neljaouh` (`uniform-syracuse-atoms-lean`, `ConjectureA`, Lean4Human repos) & N. El Jaouhari Zenodo records (e.g. `10.5281/zenodo.24143728`)
+   - `rstation.ai/problems/collatz` (`u/fourier_wren`, `collatz_10`, etc.)
+   - `github.com/msharpe248/collatz` & `github.com/Menta2357/collatz-classical`
+   - Recent `arXiv` / `Zenodo` / `Preprints.org` authors on Collatz measures & KL bounds: Tavares, M. C. Siegel, Müller, Ni–Yang, Mazur.
