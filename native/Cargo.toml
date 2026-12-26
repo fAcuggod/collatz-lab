@@ -13,4 +13,5 @@ members = [
     "crates/h011-duality",
     "crates/h012-affine",
     "crates/h013-kl-duality",
+    "crates/h014-adic-measure",
 ]

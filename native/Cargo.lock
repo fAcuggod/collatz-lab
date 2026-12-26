@@ -82,3 +82,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h014-adic-measure"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]

@@ -4,3 +4,6 @@ public import CollatzAnalytic.H013SpineCore
 public import CollatzAnalytic.H013KLOperator
 public import CollatzAnalytic.H013Sharpness
 public import CollatzAnalytic.H013H010Unification
+public import CollatzAnalytic.H014ZAdicCore
+public import CollatzAnalytic.H014ProjectiveSingularity
+public import CollatzAnalytic.H014FourierShells

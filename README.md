@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h013)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h014)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013)
-├── research/                   # Hypothesis-driven research log (H001–H013)
+├── research/                   # Hypothesis-driven research log (H001–H014)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -64,7 +64,8 @@ collatz-lab/
 │   ├── H010_spine_folded_transfer/
 │   ├── H011_inverse_word_duality/
 │   ├── H012_comparative_affine_dynamics/
-│   └── H013_kl_spine_duality/
+│   ├── H013_kl_spine_duality/
+│   └── H014_qadic_projective_measure/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -357,10 +358,25 @@ cargo run --manifest-path native/Cargo.toml --release -p h013-kl-duality -- --th
 PYTHONPATH=src python3 -m unittest discover -s research/H013_kl_spine_duality -p "test_*.py" -q
 ```
 
+### [H014](research/H014_qadic_projective_measure/results.md) — Analytic Measure Theory of Projective `q`-Adic Syracuse Limits: `q >= 5` Singularity, Hausdorff Dimension & Universal $`d_q`$-Orthogonal Fourier Shells (`CLOSED`)
+
+* **Multi-Portal Prior-Art Scope & Attribution (25 Dec 2026):** `H014` deliberately excludes `q = 3` $L^p$ / $L^2$ integrability (fully resolved in Lean 4 by **N. El Jaouhari**, 11 Nov 2026, Zenodo [`10.5281/zenodo.24143728`](https://doi.org/10.5281/zenodo.24143728): `MemLp f q ↔ q < 2`, $`\pi_\infty^{(3)} \ll \mu_3`$, $`f \log f \in L^1`$) and focuses strictly on non-overlapping `q >= 5` measure geometry and universal $`d_q = \mathrm{ord}_q(2)`$-orthogonal Fourier shells. On `Theorem A1`, mutual singularity vs. Haar and similarity dimension $`\dim_S = 2 / \log_2 q`$ for generalized `(q, 2)` maps ($q \ge 5$) were proved in preprint (unformalized) by **A. D. Chronopoulos** (10 Aug 2026, Preprints.org [`10.20944/preprints202608.0627.v1`](https://doi.org/10.20944/preprints202608.0627.v1)); `H014` delivers the **first Lean 4 + `Mathlib4` formalization** (covering prime and composite odd $q \ge 5$) with an explicit Borel full-measure covering bound $`\dim_H(S) \le 2 / \log_2 q < 1`$, plus novel **`Lemma A3`** (`[NO PRIOR PROOF FOUND IN CHECKED VENUES]` across `arXiv`, `Zenodo`, `Preprints.org`, `rStation`, `Lean4Human`, and GitHub Lean repositories).
+* **Track 1 — Projective `ZAdic q`, `q >= 5` Singularity & Hausdorff Dimension (`Theorem A1`) and Universal $`d_q`$-Orthogonal Fourier Shells (`Lemma A3`, `[PROVEN]` in Lean 4 + `Mathlib4`):** Added `3` modules in [formal_mathlib/](formal_mathlib/README.md) ([H014ZAdicCore.lean](formal_mathlib/CollatzAnalytic/H014ZAdicCore.lean), [H014ProjectiveSingularity.lean](formal_mathlib/CollatzAnalytic/H014ProjectiveSingularity.lean), [H014FourierShells.lean](formal_mathlib/CollatzAnalytic/H014FourierShells.lean); `5,474` lines, `65` public theorems + `193` lemmas = `258` proved declarations, `6375` Lake jobs, `0` warnings, `0` `sorry`, all `65/65` public theorems strictly `[propext, Classical.choice, Quot.sound]`; legacy `formal/` untouched): (1) constructs the profinite ultrametric ring $`\mathbb{Z}_q`$, Haar measure $`\mu_q`$, and projective Syracuse measure $`\pi_\infty^{(q)}`$ for every odd $q \ge 3$ (prime or composite) with exact stationarity, `r`-step nilpotent uniqueness, and `H013` `piH010` bridge; (2) for every odd $q \ge 5$, proves $`\pi_\infty^{(q)} \perp \mu_q`$ and constructs an explicit Borel full-measure set $`S \subseteq \mathbb{Z}_q`$ with $`\dim_H(S) \le 2 / \log_2 q < 1`$ (`< 0.86136` at `q = 5`, `< 0.71242` at `q = 7`); and (3) proves the universal cross-identity $`L_r \ge (q/3)^r`$, exact Fourier functional equation on $`\mathbb{Z}[1/q]/\mathbb{Z}`$, Parseval shell identity, exact $`d_q = \mathrm{ord}_q(2)`$-orthogonality vanishing & $`S_{r-1}`$ Neumann reduction, sharp defect bound $`\lvert \varepsilon_r(q) \rvert \le 2 / (2^{d_q} - 1)`$, unconditional exponential shell growth $`\Delta L_r \ge (25/21)\,\Delta L_{r-1}`$ ($q \ge 5$), and Rényi-2 upper bound $`D_2(q, r) \le \log_2 3 / \log_2 q`$.
+* **Track 2 — Multifractal Rényi Spectrum (`H014-b`) & Fourier Shell Decorrelation (`H014-c`, `h014-adic-measure` + Python):** Zero-dependency Rust (`46.13 s` on `8` threads, `1,334.69 MiB` peak OS RSS = `32.6%` of `4 GiB` cap, `0.000e0` max mass error; Python oracle bit-parity `overall_max_err = 7.105e-15`): in `H014-b`, both geometric lower-bound (`0.002172`) and midpoint-corrected algebraic (`0.003800`, `R^2 = 0.99950`) tails unanimously **refute** a strict coding-collision gap at `q = 7` (`q = 5` `INCONCLUSIVE`), pointing toward exact sharpness $`\dim_H(\pi_\infty^{(q)}) = 2 / \log_2 q`$, while full Rényi spectra are strictly multifractal (`d_1 - d_2 = 0.16085` at `q = 5`, `0.14526` at `q = 7`, `H012` $`\log_q 3`$ parity `<= 1.09e-4`); in `H014-c`, Lemma A3 $`S_{r-1}`$ Neumann parity holds to `<= 4.52e-15` across `q = 3, 5, 7`, supercritical `q = 5, 7` decorrelate rapidly ($`\theta_5 = 0.4640`$, $`\theta_7 = 0.3665`$, $`\lvert \varepsilon_r \rvert \sim 2.4 \times 10^{-6}`$) vs. slow critical `q = 3` baseline ($`\theta_3 = 0.9046`$), and finite-window shell maxima $`M_\infty(q, r)`$ decrease monotonically with rising localization (`45.83x` at `q = 5`, `23.97x` at `q = 7`).
+* **Full Test Suite & Diagnostics:** `7/7` Python oracle/parity tests + `10/10` `h014-adic-measure` Rust tests (`87/87` release workspace tests, `0` clippy warnings on `h014-adic-measure`) + `6375/6375` `formal_mathlib/` Lake jobs, summarized in [research/H014_qadic_projective_measure/results.md](research/H014_qadic_projective_measure/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h014-adic-measure --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h014-adic-measure -- --threads 8 --out research/H014_qadic_projective_measure/native_results.json
+MPLCONFIGDIR=/tmp/matplotlib PYTHONPATH=src python3 research/H014_qadic_projective_measure/experiment.py --verify-rust research/H014_qadic_projective_measure/native_results.json
+PYTHONPATH=src python3 -m unittest -q research/H014_qadic_projective_measure/test_experiment.py
+```
+
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Analytic phase diagram of generalized `q`-adic Syracuse projective measures $`\pi_\infty^{(q)} = \varprojlim \pi_r^{(q)}`$ on $`\mathbb{Z}_q`$ inside `formal_mathlib/`: isolating genuinely open `q >= 5` questions (such as singularity $`\pi_\infty^{(q)} \perp \mu_{\mathrm{Haar}}`$ and Hausdorff dimension bounds) after auditing `q = 3` regularity against El Jaouhari's Oct–Nov 2026 Lean 4 formalizations, and testing whether the $O(1/k)$ rate for $`2 - \lambda_k`$ is sharp.
+* Low-saturation `q >= 5` analytic measure frontier (`H015` queue) extending `H014`: proving the matching Hausdorff dimension lower bound $`\dim_H(\pi_\infty^{(q)}) \ge 2 / \log_2 q`$ (motivated by `H014-b (b1)` refutation at $q = 7$) and/or asymptotic Rajchman pointwise Fourier shell decay $`M_\infty(q, r) \to 0`$ for odd $q \ge 5$ extending `Lemma A3`.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
