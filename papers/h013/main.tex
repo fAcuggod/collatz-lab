@@ -31,11 +31,11 @@
 \newcommand{\LNT}{L_k^{\mathrm{NT}}}
 \newcommand{\LEL}{L_k^{\mathrm{EL}}}
 
-\title{\textbf{Spine-Folded Krasikov--Lagarias Operators:\\
-All-$k$ Sharpness, Strict Monotonicity, Exact \texttt{H010}/Tao\\
-Unification, and a $qn+c$ Transcritical Bifurcation}}
+\title{\textbf{Generalized $qn+c$ Krasikov--Lagarias Operators:\\
+Unit-Group Cycle Dichotomy, a Transcritical Bifurcation at $q = 4$,\\
+Explicit Spine Spread Bounds, and Multi-$q$ Scaling}}
 
-\author{Facundo Antelo\thanks{Code, zero-dependency Rust benchmarks, and Lean~4 + Mathlib4 formalizations are available at \url{https://github.com/fAcuggod/collatz-lab} (verification baseline commit \texttt{111d871}, module \texttt{H013} and standalone package \texttt{formal\_mathlib/}; manuscript sources in \texttt{papers/h013/}).} \\
+\author{Facundo Antelo\thanks{Code, zero-dependency Rust benchmarks, and Lean~4 + Mathlib4 formalizations are available at \url{https://github.com/fAcuggod/collatz-lab} (module \texttt{H013} in standalone package \texttt{formal\_mathlib/}; manuscript sources in \texttt{papers/h013/}).} \\
 \small Department of Computer Science, Universidad de Buenos Aires (UBA)}
 
 \date{December 2026}
@@ -45,354 +45,52 @@ Unification, and a $qn+c$ Transcritical Bifurcation}}
 \maketitle
 
 \begin{abstract}
-In their landmark 2003 study of predecessor-counting difference inequalities $\Ik$ for the $3x+1$ problem, Krasikov and Lagarias proved $\pi_a(x) \ge x^{0.84}$ via the untruncated linear program family $\LNT(\lambda)$ at $k = 11$, while leaving three structural problems open for general $k \ge 2$ in Section~6: (1) whether the supremum $\lambda_k$ is always attained with finite spread $\cmax$; (2) whether optimal solutions always satisfy all principal inequalities \textup{(L1)--(L3)} with exact equality, rendering $\LNT(\lambda_k)$ sharp against $\Ik$; and (3) whether $\lambda_k < \lambda_{k+1}$ strictly for every $k \ge 2$. No claim of solving the $3x+1$ conjecture is made here, and $\lim_{k\to\infty}\lambda_k = 2$ remains open. Instead, by exploiting the single Hamiltonian cycle $m \mapsto 4m \bmod 3^k$ of order $3^{k-1}$ on $[3^k] = \{m \bmod 3^k : m \equiv 2 \pmod{3}\}$ to invert the spine shift into the positive nonlinear operator $\Fop_{k,\lambda} = (I - \lambda^{-2} S)^{-1} f_{k,\lambda}$, we resolve all three Krasikov--Lagarias Section~6 problems for every $k \ge 2$: we prove attainment with the universal spread bound $\cmax \le 4^{3^{k-1}-1}$ (\textbf{T1}), a non-circular strict ceiling $\lambda_k < 2$ (\textbf{T2}), universal exact equality for every feasible vector at $\lambda_k$ and exact exponential solutions of $\Ik$ (\textbf{T3}), and strict monotonicity $\lambda_k < \lambda_{k+1}$ (\textbf{T4}). Furthermore, replacing the fiber minimum in $G_{k,2}$ by the uniform $3$-lift fiber average produces a column-stochastic operator $A_k$ whose unique positive eigenvalue-$1$ right eigenvector is identically $(3/2)\pi_k|_{[3^k]}$, unifying Krasikov--Lagarias with Tao's and \texttt{H010}'s stationary $3$-adic Syracuse measure alongside a formal proof of cross-level marginal consistency (\textbf{T5a}), and yielding the exact fiber-oscillation identity $\sum_r \osc_k(c^\ast; r) / (\frac{1}{3}\sum_m c^\ast(m)) = 1 - \Phi_3(\lambda_k)$ with $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$ (\textbf{T5b}). Generalizing to $qn + c$ ($q \in \{3,5,7\}$) reveals a unit-group cycle dichotomy (\textbf{T5c}) and an exact transcritical bifurcation at $q = 4$ (\textbf{T5d}): while $\Phi_3(\lambda) < 1$ on $(1,2)$, every $q > 4$ satisfies $\Phi_q'(2) = (2 - \log_2 q)/2 < 0$ and hits an unconditional infeasibility wall on $(\lambda_{\mathrm{crit}}(q), 2)$ capped by the Galton--Watson root $2^{-\gamma} + q^{-1}(q/2)^\gamma = 1$. All core all-$k$ theorems (\textbf{T1}--\textbf{T5}) are machine-checked in Lean~4 (\texttt{v4.37.1}) + Mathlib4 ($166$ public theorems and lemmas, $3{,}529$ lines, zero \texttt{sorry}, zero custom axioms), complemented by exact rational Python oracles and zero-dependency Rust scaling ($q=3$: $k \le 14$; $5n+1$: $k \le 9$; $7n+1$: $k \le 8$; $11.41\text{ s}$, $71.80\text{ MiB}$ peak RSS).
+In late 2026, the classical $q = 3$ Krasikov--Lagarias difference-inequality hierarchy $\LNT(\lambda)$ saw a major breakthrough: \texttt{u/fourier\_wren}~\cite{FourierWren2026} (October 2026, paper proof) and N.~El~Jaouhari~\cite{ElJaouhari2026} (November 2026, Lean~4 + Mathlib4) established the all-$k$ $q = 3$ Perron operator hierarchy, continuum Syracuse duality, strict monotonicity $\lambda_k < \lambda_{k+1}$, the lift-defect formula, and quantitative convergence $\lim_{k\to\infty}\lambda_k = 2$ with upper bound $2 - \lambda_k \le M/k$. That literature operates strictly at $q = 3$ and leaves both the generalized $qn + c$ phase diagram ($q \ge 5$) and the sharpness of the $O(1/k)$ convergence rate open. Here we develop results strictly orthogonal to this $q = 3$ limit theory, together with a self-contained spine-folded Lean~4 + Mathlib4 formalization ($166$ public theorems and lemmas, $3{,}529$ lines, zero \texttt{sorry}, zero custom axioms). First, we prove a generalized $qn + c$ unit-group cycle dichotomy (\textbf{T5c}): while $3n - 1$ conjugates identically to $3n + 1$ on a single Hamiltonian cycle of order $3^{k-1}$, multiplication by $2^4 = 16$ splits $(\Z/5^k\Z)^\times$ into $4$ disjoint invariant orbits for $5n + 1$, and multiplication by $2^3 = 8$ leaves $\{3, 5, 6\} \pmod{7}$ as index-$2$ dead unit classes alongside $3$ disjoint active orbits for $7n + 1$. Second, folding pure-even steps onto the single-cycle active coset $[q^k]$ produces a universal balance function $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$ independent of $d_q = \ord_q(2)$ that undergoes an exact transcritical bifurcation at $q = 4$ (\textbf{T5d}): whereas $\Phi_3(\lambda) < 1$ on $(1, 2)$, every $q > 4$ satisfies $\Phi_q'(2) = (2 - \log_2 q)/2 < 0$ and hits an unconditional infeasibility wall on $(\lambda_{\mathrm{crit}}(q), 2)$ capped by the exact Galton--Watson inverse-tree branching root $2^{-\gamma} + q^{-1}(q/2)^\gamma = 1$ ($\gamma_{\mathrm{crit}}(5) \approx 0.650919$, $\gamma_{\mathrm{crit}}(7) \approx 0.373501$). Third, our independent spine-folded engine at $q = 3$ contributes an explicit universal cone spread bound $\cmax \le 4^{3^{k-1}-1}$ (\textbf{T1}), a non-circular sum-sandwich proof of $\lambda_k < 2$ (\textbf{T2}), explicit exact-equality exponential solutions of $\Ik$ (\textbf{T3}), and a standalone finite-level Lean~4 identification of the averaged linear operator $A_k$ with \texttt{H010}/Tao's stationary measure $(3/2)\pi_k|_{[3^k]}$ with machine-checked cross-level marginal consistency (\textbf{T5a}). Fourth, zero-dependency Rust scaling ($11.41\text{ s}$, $71.80\text{ MiB}$ peak RSS) maps the supercritical active-coset eigenproblems for $5n + 1$ ($k \le 9$, $\gamma_k \le 0.4645 < \gamma_{\mathrm{crit}}(5)$) and $7n + 1$ ($k \le 8$, $\gamma_k \le 0.2853 < \gamma_{\mathrm{crit}}(7)$), verifies bit-exact $3n - 1$ conjugacy ($0.000 \times 10^0$), and charts finite-$k$ fine structure at $q = 3$ through $k = 14$---exact $3$-adic peak convergence $v_3(\arg\max c_k^\ast + 1) = k - 4$, $(3/2)^k$ spread growth, a direct-test barrier ($\gamma_{\mathrm{H010}} = 0$), mod-$9$ oscillation lock-in $(0.3695, 0.1102, 0.5202)$, and empirical algebraic scaling $1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897}$---probing the open sharpness of $2 - \lambda_k = O(1/k)$.
 \end{abstract}
 
 \medskip
 \noindent\textbf{MSC 2020:} 11B83 (Primary); 11S82, 47H07, 68V20 (Secondary). \\
-\noindent\textbf{Keywords:} $3x+1$ problem, Collatz conjecture, Krasikov--Lagarias difference inequalities, nonlinear eigenproblem, $3$-adic Syracuse measure, transcritical bifurcation, Lean~4 formalization.
+\noindent\textbf{Keywords:} generalized Collatz maps, $qn+c$ dynamics, Krasikov--Lagarias difference inequalities, transcritical bifurcation, Galton--Watson ceiling, $3$-adic Syracuse measure, Lean~4 formalization.
 
-\section{Introduction, Context, and Main Results}\label{sec:intro}
+\section{Introduction, 2026 Prior Art, and Orthogonal Scope}\label{sec:intro}
 
-We emphasize at the outset that this paper makes no claim of resolving the $3x+1$ conjecture, nor of proving $\lim_{k\to\infty}\lambda_k = 2$. Rather, it resolves the general-$k$ operator theory left open in Section~6 of Krasikov and Lagarias~\cite{KrasikovLagarias2003}, establishes an exact algebraic bridge between their nonlinear difference-inequality operator and the linear $3$-adic stationary Syracuse measure of Tao~\cite{Tao2022} and our companion study~\cite{Antelo2026H010H012}, and proves a structural phase transition across generalized $qn + c$ maps at $q = 4$.
+We emphasize at the outset that this paper makes no claim of resolving the $3x+1$ conjecture, nor of holding priority on the $q = 3$ Krasikov--Lagarias hierarchy or the limit $\lim_{k\to\infty}\lambda_k = 2$, which were established in October--November 2026 by \texttt{u/fourier\_wren}~\cite{FourierWren2026} and N.~El~Jaouhari~\cite{ElJaouhari2026}. Instead, our focus is \textbf{dimensionally orthogonal} to the $q = 3$ convergence theory: we analyze how the Krasikov--Lagarias operator architecture breaks and bifurcates across generalized affine families $qn + c$ ($q \in \{3, 5, 7\}$, exact transcritical wall at $q = 4$), provide explicit finite-level spread bounds and a standalone finite-level \texttt{H010}/Tao marginal-consistency formalization in Lean~4 + Mathlib4, and report multi-$q$ quantitative scaling diagnostics probing both the supercritical Galton--Watson wall and the still-open sharpness of the $O(1/k)$ convergence rate at $q = 3$.
 
-\subsection{Background and 2026 Formalization Frontier}
+\subsection{Background and the 2026 Formalization Landscape}
 
-For the accelerated Collatz map $T(n) = (3n+1)/2$ ($n$ odd), $T(n) = n/2$ ($n$ even), and any root $a \not\equiv 0 \pmod{3}$, let $\pi_a(x) := \#\{1 \le n \le x : \exists j \ge 0,\, T^j(n) = a\}$ count positive integers up to $x$ whose forward orbit enters $a$. Krasikov~\cite{Krasikov1989} introduced systems of difference inequalities modulo $3^k$ for the predecessor counts $\pi_a^m(x) := \#\{1 \le n \le x : n \equiv m \pmod{3^k},\, \exists j \ge 0,\, T^j(n) = a\}$ (written in logarithmic time $y = \log_2 x$) and proved $\pi_1(x) \gg x^{0.43}$ at $k = 2$. Applegate and Lagarias~\cite{ApplegateLagarias1995b} refined these retarded inequalities to obtain $\pi_a(x) \gg x^{0.81}$ at $k = 9$. Subsequently, Krasikov and Lagarias~\cite{KrasikovLagarias2003} showed how to eliminate advanced variables from the full difference system $\Ik$ via a derived system $\Ik(\mathrm{EL})$ and proved~\cite[Theorem~2.1]{KrasikovLagarias2003} that feasibility of the untruncated linear program family $\LNT(\lambda)$ at $k = 11$ ($59{,}049$ residue classes) yields $\pi_a(x) \ge x^{0.84}$ for all sufficiently large $x$ (see also the survey~\cite{Lagarias2010Overview}).
+For the accelerated Collatz map $T(n) = (3n+1)/2$ ($n$ odd), $T(n) = n/2$ ($n$ even), and any root $a \not\equiv 0 \pmod{3}$, let $\pi_a(x) := \#\{1 \le n \le x : \exists j \ge 0,\, T^j(n) = a\}$ count positive integers up to $x$ whose forward orbit enters $a$. Krasikov~\cite{Krasikov1989} introduced systems of difference inequalities modulo $3^k$ for the predecessor counts $\pi_a^m(x) := \#\{1 \le n \le x : n \equiv m \pmod{3^k},\, \exists j \ge 0,\, T^j(n) = a\}$ (written in logarithmic time $y = \log_2 x$) and proved $\pi_1(x) \gg x^{0.43}$ at $k = 2$. Applegate and Lagarias~\cite{ApplegateLagarias1995b} refined these retarded inequalities to obtain $\pi_a(x) \gg x^{0.81}$ at $k = 9$. Krasikov and Lagarias~\cite{KrasikovLagarias2003} then eliminated advanced variables via a derived system $\Ik(\mathrm{EL})$ and proved~\cite[Theorem~2.1]{KrasikovLagarias2003} that feasibility of the untruncated linear program family $\LNT(\lambda)$ at $k = 11$ ($59{,}049$ residue classes) yields $\pi_a(x) \ge x^{0.84}$ for all sufficiently large $x$ (see also~\cite{Lagarias2010Overview}), while leaving three all-$k$ structural problems open in Section~6: attainment with finite spread $\cmax$, exact equality at $\lambda_k$, and strict monotonicity $\lambda_k < \lambda_{k+1}$.
 
-In our companion investigations~\cite{Antelo2026H005H009,Antelo2026H010H012}, we first mapped modular spectral obstructions for cycle denominators $2^k - 3^m$ (\texttt{H005}--\texttt{H009}) and then studied the inverse Syracuse tree in the $3$-adic and $2$-adic topologies (\texttt{H010}--\texttt{H012}). In \texttt{H012}, B\'ezout $c$-conjugacy proved that no unconditioned local $q$-adic stationary measure can distinguish $3n+1$ from $3n-1$, $3n+5$, or $3n+7$. Predecessor counts $\pi_a(x)$ break $c$-conjugacy via the Archimedean cutoff $1 \le n \le x$ and bypass cycle denominators entirely, making the Krasikov--Lagarias operator $\LNT(\lambda)$ a natural next target.
+During 2026, two distinct waves of Lean~4 and analytic work transformed the $q = 3$ Krasikov--Lagarias frontier:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \textbf{Finite-$k$ Lean~4 certificates (mid-2026):} \texttt{Menta2357/collatz-classical}~\cite{Menta2357Collatz2026} formalized the classical $k = 11$ elimination record ($\gamma \approx 0.8418$), and \texttt{msharpe248/collatz}~\cite{SharpeCollatz2026} scaled exact integer Collatz--Wielandt certificates to $k = 17$ ($\gamma \approx 0.895$, $43{,}046{,}721$ classes) with kernel-verified Lean~4 proofs up to $k = 14$ ($\gamma \approx 0.8676$).
+    \item \textbf{All-$k$ $q = 3$ operator hierarchy and $\lambda_k \to 2$ (Oct--Nov 2026):} On October 21--22, 2026, \texttt{u/fourier\_wren}~\cite{FourierWren2026} proved (on paper, citing M\"uller 2026 for strict monotonicity and Ni--Yang 2026 for $\rho_\infty = 1$) that the continuum Haar-adjoint of $L_2$ has Tao's $3$-adic Syracuse law $\mathrm{Syrac}(\Z_3)$ conditioned on $2 \pmod{3}$ as unique stationary law and proved $2 - \lambda_k \le M/k$ (hence $\lim_{k\to\infty}\lambda_k = 2$, conditional on El~Jaouhari's uniform Syracuse atoms and Tao~\cite[Prop.~1.14]{Tao2022}). On November 11, 2026, N.~El~Jaouhari~\cite{ElJaouhari2026} published a Zenodo preprint with a full Lean~4 + Mathlib4 formalization (\texttt{conditioned-residue-laws/KLHierarchy*.lean}) proving for all $k = q + 2 \ge 2$ at $q = 3$: Perron existence/uniqueness, attainment, strict monotonicity, the exact lift-defect formula, and quantitative convergence $\gamma_k \to 1$ ($\lambda_k \to 2$) with $1 - \gamma_k \le D/k$ (alongside exact $q = 3$ $L^p$ integrability $p_\ast = 2$ and absolute continuity $\pi_\infty^{(3)} \ll \mu_3$).
+\end{itemize}
 
-During 2026, two substantial Lean~4 formalizations advanced the \emph{finite-$k$} computational frontier of Krasikov--Lagarias: \texttt{Menta2357/collatz-classical}~\cite{Menta2357Collatz2026} formalized the classical $k = 11$ elimination record ($\gamma \approx 0.8418$), and \texttt{msharpe248/collatz}~\cite{SharpeCollatz2026} scaled exact integer Collatz--Wielandt certificates to $k = 17$ ($\gamma \approx 0.895$, $43{,}046{,}721$ classes) with kernel-verified Lean~4 proofs up to $k = 14$ ($\gamma \approx 0.8676$). Neither repository addresses the \emph{all-$k$} structural theory in Krasikov--Lagarias~\cite[Section~6]{KrasikovLagarias2003}.
+In parallel, our companion studies~\cite{Antelo2026H005H009,Antelo2026H010H012} analyzed modular cycle denominators (\texttt{H005}--\texttt{H009}) and inverse Syracuse transfer laws across $3n+1$, $3n+c$, $5n+1$, and $7n+1$ (\texttt{H010}--\texttt{H012}), showing via B\'ezout $c$-conjugacy that unconditioned local $q$-adic measures cannot separate $3n+1$ from $3n-1$ or $3n+5$, whereas supercritical $q \ge 5$ undergoes a sharp measure-theoretic transition (independently studied via similarity dimension and purity by Chronopoulos~\cite{Chronopoulos2026}).
 
-\subsection{Scope Separation and Summary of Contributions}
+\subsection{Orthogonal Axis and Summary of Contributions}
 
-To avoid duplicating finite-$k$ certificate searches, we deliberately fix a clean scope boundary: we do \emph{not} re-formalize the finite-$k$ arithmetic bridge from $T(n)$ to $\Ik$ (already mechanized in~\cite{Menta2357Collatz2026,SharpeCollatz2026}) and do not compete on brute-force $k \ge 18$ certificates. Instead, we work directly on the Krasikov--Lagarias operator $\LNT(\lambda)$ and min-form system $\Ik$ for \emph{all} $k \ge 2$, establishing five main theoretical contributions together with empirical scaling diagnostics:
+Everything proved in~\cite{Menta2357Collatz2026,SharpeCollatz2026,FourierWren2026,ElJaouhari2026} lives strictly at $q = 3$, and neither~\cite{FourierWren2026} nor~\cite{ElJaouhari2026} analyzes generalized $qn + c$ Krasikov--Lagarias operators or proves a matching lower bound $\Omega(1/k)$ for $2 - \lambda_k$. This manuscript isolates four orthogonal contributions, cleanly separated from our independent $q = 3$ spine-folded formalization:
 
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-    \item \textbf{Resolution of Krasikov--Lagarias Section~6 for all $k \ge 2$ (Theorems~\ref{thm:T1}--\ref{thm:T4}):}
-    \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-        \item \emph{Condition~1 (\textbf{T1}):} $\lambda_k \in [4/3, 2]$ is always attained by a feasible vector $c^\ast$ with explicit universal spread bound $\cmax \le 4^{3^{k-1}-1} < \infty$.
-        \item \emph{Non-circular ceiling (\textbf{T2}):} $\lambda_k < 2$ strictly for every $k \ge 2$, proved prior to \textbf{T3} via a sum sandwich and fiber-constant descent.
-        \item \emph{Condition~2 and sharpness (\textbf{T3}):} Every feasible solution $c^\ast$ at $\lambda_k$ satisfies all principal inequalities \textup{(L1)--(L3)} with exact equality, and $\phi_k^m(y) = c^\ast(m)\lambda_k^y$ solves $\Ik$ with exact equality and admits no lower bound $\Delta \mu^y$ with $\mu > \lambda_k$ (ruling out any derived system such as $\LEL$ exceeding $\lambda_k$).
-        \item \emph{Strict monotonicity (\textbf{T4}):} $\lambda_k < \lambda_{k+1}$ strictly for every $k \ge 2$.
-    \end{itemize}
-    \item \textbf{Exact \texttt{KL}--\texttt{H010} operator unification and oscillation identity (Theorems~\ref{thm:T5a}--\ref{thm:T5b}):} Replacing the fiber minimum in $G_{k,2}$ by the uniform $3$-lift fiber average yields a column-stochastic operator $A_k$ whose unique positive eigenvalue-$1$ right eigenvector is identically $(3/2)\pi_k|_{[3^k]}$ (\texttt{H010}/Tao's stationary $3$-adic measure, with machine-checked cross-level marginal consistency). Moreover, $1 - \Phi_3(\lambda_k)$ equals the normalized fiber oscillation of any optimal eigenvector $c^\ast$.
-    \item \textbf{Generalized $qn+c$ cycle dichotomy and $q = 4$ transcritical bifurcation (Theorems~\ref{thm:T5c}--\ref{thm:T5d}):} While $3n-1$ conjugates exactly to $3n+1$, the unreduced unit group splits into $4$ disjoint spine cycles for $5n+1$ and $3$ active cycles plus index-$2$ dead classes $\{3,5,6\}\pmod{7}$ for $7n+1$. Folding pure-even steps onto the single-cycle active coset $[q^k]$ produces the universal balance function $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$, undergoing a transcritical bifurcation at $q = 4$: $\Phi_3(\lambda) < 1$ on $(1,2)$, whereas every $q > 4$ hits an unconditional infeasibility wall on $(\lambda_{\mathrm{crit}}(q), 2)$ bounded by the exact Galton--Watson root $2^{-\gamma} + q^{-1}(q/2)^\gamma = 1$.
-    \item \textbf{Machine-checked Lean~4 + Mathlib4 verification and reproducible Rust scaling:} Every core theorem (\textbf{T1}--\textbf{T5c}, plus $\Phi_3 < 1$ and point witnesses $\Phi_5(7/4) > 1, \Phi_7(3/2) > 1$ in \textbf{T5d}) is formalized in a standalone Mathlib4 package \texttt{formal\_mathlib/} ($166$ public theorems and lemmas, $3{,}529$ lines, zero \texttt{sorry}, zero custom axioms). Paper-proved extensions---the $\LEL$ deduction from \textbf{T3} via~\cite[\S\S3--5]{KrasikovLagarias2003}, the exact-orbit-count cardinality step and $3n+5$ transfer note in \textbf{T5c}, and the active-coset inequality and general-$q > 4$ derivative/open-interval infeasibility wall in \textbf{T5d}---are explicitly marked as paper proofs throughout.
-    \item \textbf{Empirical diagnostics (\texttt{H013-a}, \texttt{H013-b}, \texttt{H013-c}):} Exact rational Python cross-checks ($k \le 5$) and zero-dependency Rust scaling ($q = 3$: $k = 2..14$; $3n-1$: $k = 2..8$; $5n+1$: $k = 2..9$; $7n+1$: $k = 2..8$) uncover $3$-adic convergence $v_3(\arg\max c_k^\ast + 1) = k - 4$ ($k = 10..14$), log-density correlation $r = 0.98788$ with \texttt{H010} alongside a direct-test barrier ($\gamma_{\mathrm{H010}} = 0$), power-law decay $1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897}$ ($4.99\times$ RMSE over exponential), and convergence of $5n+1$ and $7n+1$ strictly below their theoretical branching ceilings.
+    \item \textbf{Generalized $qn+c$ unit-group spine-cycle dichotomy (\textbf{T5c}, Theorem~\ref{thm:T5c}, Lean~4 + Mathlib4):} We prove why $q = 3$ uniquely enjoys a single Hamiltonian spine cycle modulo $3^k$ (with exact negation conjugacy for $3n-1$ and B\'ezout conjugacy for asymptotic $3n+5$), whereas $5n+1$ splits $(\Z/5^k\Z)^\times$ into $4$ disjoint invariant unit orbits under $2^4 = 16$ and $7n+1$ isolates $\{3, 5, 6\} \pmod{7}$ as index-$2$ dead unit classes alongside $3$ disjoint active orbits under $2^3 = 8$.
+    \item \textbf{Active-coset folding and exact transcritical bifurcation at $q = 4$ (\textbf{T5d}, Theorem~\ref{thm:T5d}, Lean~4 point bounds + paper proof):} Eliminating pure-even steps onto the single-cycle active branching coset $[q^k]$ yields a universal balance function $\Phi_q(\lambda) = q(\lambda - 1)\lambda^{-\log_2 q}$ independent of $d_q = \ord_q(2)$ that undergoes an exact transcritical bifurcation at $q = 4$: $\Phi_3(\lambda) < 1$ on $(1, 2)$, whereas every $q > 4$ satisfies $\Phi_q'(2) = (2 - \log_2 q)/2 < 0$ and hits an unconditional infeasibility wall on $(\lambda_{\mathrm{crit}}(q), 2)$ bounded strictly by the Galton--Watson inverse-tree root $2^{-\gamma} + q^{-1}(q/2)^\gamma = 1$.
+    \item \textbf{Explicit universal spread bound and standalone finite-level \texttt{H010} marginal consistency (Section~\ref{sec:kl6}, Theorems~\ref{thm:T1}--\ref{thm:T5b}):} Retaining our independently developed spine-folded $q = 3$ engine for self-containment (with full attribution to~\cite{FourierWren2026,ElJaouhari2026} for priority on the $q = 3$ hierarchy and $\lambda_k \to 2$), we highlight four distinct technical deliverables inside \texttt{formal\_mathlib/}: the explicit universal spread bound $\cmax \le 4^{3^{k-1}-1}$ without spectral constants, a non-circular sum-sandwich proof of $\lambda_k < 2$, explicit exact-equality exponential solutions $\phi_k^m(y) = c^\ast(m)\lambda_k^y$ of $\Ik$, and a standalone finite-level identification of the averaged linear operator $A_k$ with \texttt{H010}'s stationary measure $(3/2)\pi_k|_{[3^k]}$ including machine-checked cross-level marginal consistency (\texttt{rhoH010\_marginal\_consistent}).
+    \item \textbf{Multi-$q$ Rust scaling and fine-structure probes of open $O(1/k)$ sharpness (Section~\ref{sec:empirical}):} Zero-dependency Rust scaling ($q = 3$: $k \le 14$; $3n-1$: $k \le 8$; $5n+1$: $k \le 9$; $7n+1$: $k \le 8$) verifies bit-exact $3n-1$ conjugacy ($0.000 \times 10^0$), maps the supercritical active-coset eigenproblems strictly below $\gamma_{\mathrm{crit}}(5) = 0.650919$ and $\gamma_{\mathrm{crit}}(7) = 0.373501$, and uncovers finite-$k$ structure at $q = 3$---$v_3(\arg\max c_k^\ast + 1) = k - 4$ ($k = 10..14$), $(3/2)^k$ spread growth, a direct-test barrier ($\gamma_{\mathrm{H010}} = 0$), mod-$9$ oscillation lock-in $(0.3695, 0.1102, 0.5202)$, and empirical algebraic scaling $1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897}$ ($4.99\times$ RMSE over exponential)---directly constraining the open lower bound for $2 - \lambda_k$.
 \end{enumerate}
-
-\section{State Space, Spine Geometry, and Operators}\label{sec:setup}
-
-Fix an integer level $k \ge 2$, and set $M_k := 3^k$, $N_k := 3^{k-1}$, and $\alpha := \log_2 3 \in (3/2, 2)$. Following Krasikov and Lagarias~\cite{KrasikovLagarias2003}, the principal congruence classes are
-\begin{equation}\label{eq:state_space}
-[3^k] := \{ m \in \Z/3^k\Z : m \equiv 2 \pmod{3} \}, \qquad |[3^k]| = N_k = 3^{k-1}.
-\end{equation}
-We identify $[3^k]$ canonically with $\{3i + 2 : 0 \le i < N_k\}$. Every $m \in [3^k]$ lies in exactly one residue class modulo $9$ among $\{2, 5, 8\}$, and lifts uniquely from its projection $r = m \bmod 3^{k-1} \in [3^{k-1}]$ as $m = r + j \cdot 3^{k-1}$ with $j \in \{0, 1, 2\}$.
-
-\begin{definition}[Branch maps, weights, and nonlinear operator $G_{k,\lambda}$]\label{def:G_KL}
-Define the branch target map $\tau_k : \{m \in [3^k] : m \not\equiv 5 \pmod{9}\} \to [3^{k-1}]$ by
-\begin{equation}\label{eq:tau_k}
-\tau_k(m) :=
-\begin{cases}
-\dfrac{4m - 2}{3} \bmod 3^{k-1}, & m \equiv 2 \pmod{9}, \\[6pt]
-\dfrac{2m - 1}{3} \bmod 3^{k-1}, & m \equiv 8 \pmod{9}.
-\end{cases}
-\end{equation}
-For $\lambda > 0$, define the branch weight
-\begin{equation}\label{eq:sigma_m}
-\sigma_m(\lambda) :=
-\begin{cases}
-\lambda^{\alpha - 2}, & m \equiv 2 \pmod{9}, \\
-0, & m \equiv 5 \pmod{9}, \\
-\lambda^{\alpha - 1}, & m \equiv 8 \pmod{9}.
-\end{cases}
-\end{equation}
-For any vector $c : [3^k] \to \R$ and $r \in [3^{k-1}]$, define the \emph{fiber minimum} and \emph{fiber oscillation}
-\begin{equation}\label{eq:fiber_min_osc}
-\bar{c}_{k-1}(r) := \min_{j \in \{0,1,2\}} c(r + j \cdot 3^{k-1}), \qquad
-\osc_k(c; r) := \frac{1}{3}\sum_{j=0}^{2} c(r + j \cdot 3^{k-1}) - \bar{c}_{k-1}(r) \ge 0.
-\end{equation}
-Let $(S c)(m) := c(4m \bmod 3^k)$ be the multiplicative shift by $4$, set $f_{k,\lambda}(c)(m) := \sigma_m(\lambda)\,\bar{c}_{k-1}(\tau_k(m))$ (understood as $0$ when $m \equiv 5 \pmod{9}$), and define the nonlinear Krasikov--Lagarias operator
-\begin{equation}\label{eq:G_KL}
-(G_{k,\lambda} c)(m) := \lambda^{-2}(S c)(m) + f_{k,\lambda}(c)(m).
-\end{equation}
-\end{definition}
-
-Note that in~\cite[Section~2]{KrasikovLagarias2003}, the principal inequalities \textup{(L1)--(L3)} of the untruncated linear program $\LNT(\lambda)$ assert precisely $c(m) \le (G_{k,\lambda} c)(m)$ for $m \equiv 2, 5, 8 \pmod{9}$ once auxiliary variables are eliminated to their maximal values $\bar{c}_{k-1}(r)$ (as observed in~\cite[Section~6]{KrasikovLagarias2003}).
-
-\begin{definition}[Feasibility, supremum $\lambda_k$, spread $\cmax$, and balance $\Phi_3$]\label{def:feasible}
-A vector $c : [3^k] \to \R$ is \emph{feasible for $\LNT(\lambda)$} if $c(m) \ge 1$ and $c(m) \le (G_{k,\lambda} c)(m)$ for all $m \in [3^k]$. Define
-\begin{equation}\label{eq:lam_sup}
-\lambda_k := \sup\{\lambda \in [1, 2] : \LNT(\lambda) \text{ is feasible}\}, \qquad
-\Phi_3(\lambda) := \frac{3(1 - \lambda^{-2})}{\lambda^{\alpha - 1} + \lambda^{\alpha - 2}}.
-\end{equation}
-Whenever $\LNT(\lambda_k)$ is feasible, define the minimal normalized spread
-\[
-\cmax := \inf\Bigl\{\max_{m \in [3^k]} c(m) : c \text{ is feasible for } \LNT(\lambda_k)\Bigr\}.
-\]
-\end{definition}
-
-\begin{definition}[Linear averaged twin $A_k$]\label{def:A_KL}
-Replacing $\bar{c}_{k-1}(r)$ by the fiber average $\frac{1}{3}\sum_{j=0}^{2} v(r + j\cdot 3^{k-1})$ in $G_{k,2}$ (where $2^{-2} = 1/4$, $\sigma_m(2) = 3/4$ for $m \equiv 2 \pmod{9}$, $0$ for $m \equiv 5 \pmod{9}$, and $3/2$ for $m \equiv 8 \pmod{9}$) defines the linear operator
-\begin{equation}\label{eq:A_KL}
-(A_k v)(m) := \frac{1}{4} v(4m \bmod 3^k) + \frac{\sigma_m(2)}{3} \sum_{j=0}^{2} v\bigl(\tau_k(m) + j \cdot 3^{k-1}\bigr).
-\end{equation}
-\end{definition}
-
-Everything in Sections~\ref{sec:kl6} and~\ref{sec:h010} rests on three elementary arithmetic properties of $[3^k]$, all formalized in \texttt{H013SpineCore.lean}.
-
-\begin{lemma}[Spine Hamiltonian cycle, branch bijectivity, and lift coverage]\label{lem:spine_geom}
-For every $k \ge 2$:
-\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-    \item \emph{Single-cycle spine:} $\ord_{3^k}(4) = 3^{k-1} = N_k$. Consequently, $m \mapsto 4m \bmod 3^k$ acts transitively on $[3^k]$ as a single Hamiltonian cycle of length $N_k$.
-    \item \emph{Branch bijectivity:} Both restrictions $\tau_k|_{\{m \in [3^k] : m \equiv 2 \pmod{9}\}}$ and $\tau_k|_{\{m \in [3^k] : m \equiv 8 \pmod{9}\}}$ are bijections onto $[3^{k-1}]$.
-    \item \emph{Lift coverage ($k \ge 3$):} For every $r \in [3^{k-1}]$ with $r \equiv 2 \pmod{9}$ (resp.\ $r \equiv 8 \pmod{9}$), as $j$ ranges over $\{0, 1, 2\}$, the images $\tau_k(r + j \cdot 3^{k-1}) \in [3^{k-1}]$ sweep all three lifts $\tau_{k-1}(r) + t \cdot 3^{k-2}$ ($t \in \{0, 1, 2\}$) of $\tau_{k-1}(r) \in [3^{k-2}]$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(1) By induction on $r \ge 0$ (Lifting the Exponent), $4^{3^r} \equiv 1 + 3^{r+1} \pmod{3^{r+2}}$: the base $r = 0$ is $4 \equiv 1 + 3 \pmod{9}$, and if $4^{3^r} = 1 + 3^{r+1}(1 + 3u)$, then cubing yields $4^{3^{r+1}} = 1 + 3^{r+2}(1 + 3u) + 3^{2r+3}(1+3u)^2 + 3^{3r+3}(1+3u)^3 \equiv 1 + 3^{r+2} \pmod{3^{r+3}}$. Thus $4^{3^{k-1}} \equiv 1 \pmod{3^k}$ while $4^{3^{k-2}} \equiv 1 + 3^{k-1} \not\equiv 1 \pmod{3^k}$. Since every proper divisor of the prime power $3^{k-1}$ divides $3^{k-2}$, this forces $\ord_{3^k}(4) = 3^{k-1}$. Since $\gcd(m, 3) = 1$ for every $m \in [3^k]$ and $4m \equiv m \equiv 2 \pmod{3}$, the orbit $\{4^t m \bmod 3^k : 0 \le t < N_k\}$ consists of $N_k$ distinct elements of $[3^k]$, hence exhausts $[3^k]$.
-
-(2) Write $m = 9t + 2 \in [3^k]$ ($0 \le t < 3^{k-2}$). Then $(4m - 2)/3 = 12t + 2 \equiv 2 \pmod{3}$, so $\tau_k(m) \in [3^{k-1}]$. If $12t_1 + 2 \equiv 12t_2 + 2 \pmod{3^{k-1}}$, dividing by $3$ gives $4(t_1 - t_2) \equiv 0 \pmod{3^{k-2}}$ and hence $t_1 = t_2$ since $\gcd(4, 3) = 1$. Equal finite cardinalities ($3^{k-2}$) imply bijectivity. For $m = 9t + 8$, $(2m - 1)/3 = 6t + 5 \equiv 2 \pmod{3}$ and $6(t_1 - t_2) \equiv 0 \pmod{3^{k-1}}$ implies $2(t_1 - t_2) \equiv 0 \pmod{3^{k-2}}$, again forcing $t_1 = t_2$.
-
-(3) For $k \ge 3$, $9 \mid 3^{k-1}$, so $r + j\cdot 3^{k-1} \equiv r \pmod{9}$. When $r \equiv 2 \pmod{9}$, we have $(4r - 2)/3 \equiv \tau_{k-1}(r) \pmod{3^{k-2}}$, so there exists a unique shift $a \in \{0, 1, 2\}$ with $(4r - 2)/3 \equiv \tau_{k-1}(r) + a\cdot 3^{k-2} \pmod{3^{k-1}}$. Hence
-\[
-\tau_k(r + j\cdot 3^{k-1}) \equiv \frac{4r - 2}{3} + 4j\cdot 3^{k-2} \equiv \tau_{k-1}(r) + (a + j)\cdot 3^{k-2} \pmod{3^{k-1}}.
-\]
-Similarly, when $r \equiv 8 \pmod{9}$, $(2r - 1)/3 \equiv \tau_{k-1}(r) + b\cdot 3^{k-2} \pmod{3^{k-1}}$ for a unique $b \in \{0, 1, 2\}$, giving
-\[
-\tau_k(r + j\cdot 3^{k-1}) \equiv \frac{2r - 1}{3} + 2j\cdot 3^{k-2} \equiv \tau_{k-1}(r) + (b + 2j)\cdot 3^{k-2} \pmod{3^{k-1}}.
-\]
-Because $\gcd(1, 3) = \gcd(2, 3) = 1$, both affine maps $j \mapsto (a + j) \bmod 3$ and $j \mapsto (b + 2j) \bmod 3$ permute $\{0, 1, 2\}$, so $\tau_k(r + j\cdot 3^{k-1})$ sweeps all three lifts $\tau_{k-1}(r) + t\cdot 3^{k-2}$ ($t \in \{0, 1, 2\}$) modulo $3^{k-1}$.
-\end{proof}
-
-By Lemma~\ref{lem:spine_geom}(1), $S^{N_k} = I$. Hence, for every $\lambda > 1$, the linear operator $I - \lambda^{-2} S$ is invertible on $\R^{[3^k]}$ with strictly positive inverse
-\begin{equation}\label{eq:spine_inv}
-\bigl((I - \lambda^{-2} S)^{-1} v\bigr)(m) = \frac{1}{1 - \lambda^{-2N_k}} \sum_{t=0}^{N_k - 1} \lambda^{-2t}\, v(4^t m \bmod 3^k).
-\end{equation}
-This allows us to fold the entire cyclic shift spine into a single positive, order-preserving, positively homogeneous-of-degree-$1$ nonlinear operator:
-\begin{equation}\label{eq:F_KL}
-\Fop_{k,\lambda}(c) := (I - \lambda^{-2} S)^{-1} f_{k,\lambda}(c).
-\end{equation}
-
-\section{Resolution of Krasikov--Lagarias Section~6 for All \texorpdfstring{$k \ge 2$}{k >= 2}}\label{sec:kl6}
-
-The four theorems below are ordered strictly acyclically (\textbf{T1} $\to$ \textbf{T2} $\to$ \textbf{T3} $\to$ \textbf{T4}), eliminating any circularity between strictness $\lambda_k < 2$ and exact equality at $\lambda_k$.
-
-\begin{theorem}[\textbf{T1}: Spine-folded equivalence, a priori spread bound, and Condition~1 attainment]\label{thm:T1}
-For every $k \ge 2$:
-\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-    \item \emph{Base bound and weak monotonicity:} $\frac{4}{3} \le \lambda_2 \le \lambda_3 \le \cdots \le \lambda_k \le 2$.
-    \item \emph{Spine-folded equivalence and universal cone bound:} If $\lambda > 1$ and $c : [3^k] \to \R_{>0}$ satisfies $c \le G_{k,\lambda}(c)$, then $y := \Fop_{k,\lambda}(c)$ satisfies $c \le y \le G_{k,\lambda}(y)$ and
-    \begin{equation}\label{eq:cone_bound}
-    \frac{\max_{m \in [3^k]} y(m)}{\min_{m \in [3^k]} y(m)} \le \lambda^{2(N_k - 1)}.
-    \end{equation}
-    \item \emph{Condition~1 attainment:} The supremum $\lambda_k$ is attained by a feasible vector $c^\ast$ for $\LNT(\lambda_k)$ satisfying $1 \le c^\ast(m) \le 4^{N_k - 1}$ for all $m \in [3^k]$. In particular, $\cmax \le 4^{3^{k-1}-1} < \infty$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1) \emph{Explicit rational witness at $k = 2$, $\lambda = 4/3$:} Since $2^3 = 8 < 9 = 3^2$, we have $\alpha = \log_2 3 > 3/2$, so $2(\alpha - 1) > 1$. Therefore
-\[
-\bigl((4/3)^{\alpha - 1}\bigr)^2 = (4/3)^{2(\alpha - 1)} > \frac{4}{3} > \frac{64}{49} = \left(\frac{8}{7}\right)^2,
-\]
-giving $(4/3)^{\alpha - 1} \ge 8/7$, and multiplying by $(4/3)^{-1} = 3/4$ gives $(4/3)^{\alpha - 2} \ge 6/7$. Define $c : [9] \to \R$ by $c(2) = 16/9$, $c(5) = 1$, $c(8) = 191/112$. Clearly $c \ge 1$ and $\bar{c}_1(2) = 1$, while $\lambda^{-2} = 9/16$:
-\begin{align*}
-(G_{2,4/3} c)(2) &= \frac{9}{16}\cdot\frac{191}{112} + \left(\frac{4}{3}\right)^{\alpha - 2} \ge \frac{1719}{1792} + \frac{6}{7} = \frac{3255}{1792} > \frac{16}{9} = c(2), \\
-(G_{2,4/3} c)(5) &= \frac{9}{16}\cdot\frac{16}{9} = 1 = c(5), \\
-(G_{2,4/3} c)(8) &= \frac{9}{16}\cdot 1 + \left(\frac{4}{3}\right)^{\alpha - 1} \ge \frac{9}{16} + \frac{8}{7} = \frac{191}{112} = c(8).
-\end{align*}
-Hence $\LNT(4/3)$ is feasible at $k = 2$, so $\lambda_2 \ge 4/3$. For weak monotonicity, if $c$ is feasible for $\LNT(\lambda)$, define the fiber-constant lift $u(m + j\cdot 3^k) := c(m)$ on $[3^{k+1}]$. Since $9 \mid 3^k$ for $k \ge 2$, $u$ sees the same mod-$9$ class as $m$, $4(m + j\cdot 3^k) \equiv 4m \pmod{3^k}$, and $\bar{u}_k(\tau_{k+1}(m + j\cdot 3^k)) = c(\tau_{k+1}(m + j\cdot 3^k)) \ge \bar{c}_{k-1}(\tau_k(m))$ because $\tau_{k+1}(m + j\cdot 3^k) \equiv \tau_k(m) \pmod{3^{k-1}}$. Thus $u \ge 1$ and $u \le G_{k+1,\lambda}(u)$, giving $\lambda_k \le \lambda_{k+1}$. Finally, $\lambda_k \le 2$ by Definition~\ref{def:feasible}.
-
-(2) The inequality $c \le G_{k,\lambda}(c)$ rewrites as $(I - \lambda^{-2} S) c \le f_{k,\lambda}(c)$. Applying the nonnegative linear inverse $(I - \lambda^{-2} S)^{-1}$ from~\eqref{eq:spine_inv} immediately yields $c \le \Fop_{k,\lambda}(c) =: y$. Since $f_{k,\lambda}$ is order-preserving (taking componentwise minima with nonnegative weights), $f_{k,\lambda}(c) \le f_{k,\lambda}(y)$. By definition of $y$, $(I - \lambda^{-2} S) y = f_{k,\lambda}(c) \le f_{k,\lambda}(y)$, which rearranges to $y \le \lambda^{-2} S y + f_{k,\lambda}(y) = G_{k,\lambda}(y)$.
-
-For the cone bound~\eqref{eq:cone_bound}, note that $f_{k,\lambda}(c) \ge 0$ implies $y = \lambda^{-2} S y + f_{k,\lambda}(c) \ge \lambda^{-2} S y$ pointwise, i.e., $y(4m \bmod 3^k) \le \lambda^2 y(m)$ for every $m \in [3^k]$. Let $m_{\min}$ and $m_{\max}$ attain $\min y$ and $\max y$ on $[3^k]$. By Lemma~\ref{lem:spine_geom}(1), there exists $t \in \{0, 1, \dots, N_k - 1\}$ with $4^t m_{\min} \equiv m_{\max} \pmod{3^k}$. Iterating $y(4m) \le \lambda^2 y(m)$ $t$ times yields $y(m_{\max}) \le \lambda^{2t} y(m_{\min}) \le \lambda^{2(N_k - 1)} y(m_{\min})$.
-
-(3) Since $\lambda_k \in [4/3, 2]$, choose a sequence $\lambda_n \in (1, \lambda_k]$ with $\lambda_n \to \lambda_k$ such that each $\LNT(\lambda_n)$ admits a feasible vector $c^{(n)} \ge 1$. Set $y^{(n)} := \Fop_{k,\lambda_n}(c^{(n)}) \ge c^{(n)} \ge 1$ and normalize $\tilde{y}^{(n)} := y^{(n)} / \min_m y^{(n)}(m)$. By homogeneity of $G_{k,\lambda_n}$ and part~(2), each $\tilde{y}^{(n)}$ is feasible for $\LNT(\lambda_n)$ and lies in the compact hypercube $[1, 4^{N_k - 1}]^{N_k}$ (since $\lambda_n \le 2 \implies \lambda_n^{2(N_k - 1)} \le 4^{N_k - 1}$). By Bolzano--Weierstrass, a subsequence $\tilde{y}^{(n_j)}$ converges coordinatewise to a limit $c^\ast \in [1, 4^{N_k - 1}]^{N_k}$. Passing to the limit in the continuous inequality $\tilde{y}^{(n_j)} \le G_{k,\lambda_{n_j}}(\tilde{y}^{(n_j)})$ yields $c^\ast \le G_{k,\lambda_k}(c^\ast)$, so $c^\ast$ is feasible for $\LNT(\lambda_k)$ and $\cmax \le \max c^\ast \le 4^{N_k - 1}$.
-\end{proof}
-
-Before proving exact equality (\textbf{T3}), we need a strict upper bound $\lambda_k < 2$ so that small increases $\lambda_k + \varepsilon$ remain inside $[1, 2]$. Crucially, the next theorem proves $\lambda_k < 2$ using only \textbf{T1} (never invoking \textbf{T3}).
-
-\begin{lemma}[Fiber-constant descent]\label{lem:descent}
-Let $k \ge 3$, $\lambda \ge 1$, and suppose $c : [3^k] \to \R$ is feasible for $\LNT(\lambda)$ and constant on every fiber modulo $3^{k-1}$, i.e., $c(r + j\cdot 3^{k-1}) = d(r)$ for all $r \in [3^{k-1}]$ and $j \in \{0, 1, 2\}$. Then $d : [3^{k-1}] \to \R$ is feasible for $L_{k-1}^{\mathrm{NT}}(\lambda)$.
-\end{lemma}
-
-\begin{proof}
-Clearly $d(r) = c(r) \ge 1$ and $\bar{c}_{k-1}(r') = d(r')$ for every $r' \in [3^{k-1}]$. Fix $r \in [3^{k-1}]$. Since $k \ge 3$, $9 \mid 3^{k-1}$, so $r + j\cdot 3^{k-1} \equiv r \pmod{9}$ for all $j \in \{0,1,2\}$. Also $4(r + j\cdot 3^{k-1}) \equiv 4r \pmod{3^{k-1}}$, so $c(4(r + j\cdot 3^{k-1}) \bmod 3^k) = d(4r \bmod 3^{k-1})$ is independent of $j$. For $r \equiv 5 \pmod{9}$, feasibility at $j = 0$ already gives $d(r) \le \lambda^{-2} d(4r \bmod 3^{k-1}) = (G_{k-1,\lambda} d)(r)$. For $r \equiv 2$ or $8 \pmod{9}$, feasibility of $c$ at each lift $r + j\cdot 3^{k-1}$ gives
-\[
-d(r) \le \lambda^{-2} d(4r \bmod 3^{k-1}) + \sigma_r(\lambda)\, d\bigl(\tau_k(r + j\cdot 3^{k-1})\bigr) \qquad (j \in \{0, 1, 2\}).
-\]
-By Lemma~\ref{lem:spine_geom}(3), as $j$ ranges over $\{0,1,2\}$, $\tau_k(r + j\cdot 3^{k-1})$ sweeps all three lifts $\tau_{k-1}(r) + t\cdot 3^{k-2}$ ($t \in \{0,1,2\}$). Taking the minimum over $j \in \{0,1,2\}$ on the right-hand side therefore gives
-\[
-d(r) \le \lambda^{-2} d(4r \bmod 3^{k-1}) + \sigma_r(\lambda)\,\bar{d}_{k-2}(\tau_{k-1}(r)) = (G_{k-1,\lambda} d)(r),
-\]
-proving feasibility of $d$ for $L_{k-1}^{\mathrm{NT}}(\lambda)$.
-\end{proof}
-
-\begin{theorem}[\textbf{T2}: Non-circular strict ceiling $\lambda_k < 2$]\label{thm:T2}
-For every $k \ge 2$, $\lambda_k < 2$ strictly.
-\end{theorem}
-
-\begin{proof}
-We proceed by induction on $k \ge 2$. Suppose toward a contradiction that $\lambda_k = 2$. By Theorem~\ref{thm:T1}(3), there exists a feasible vector $c^\ast \ge 1$ for $\LNT(2)$, so $c^\ast(m) \le (G_{k,2} c^\ast)(m)$ for every $m \in [3^k]$. Summing over $m \in [3^k]$ and using Lemma~\ref{lem:spine_geom}(1)--(2) (bijectivity of $m \mapsto 4m$, $\tau_k|_{m \equiv 2}$, and $\tau_k|_{m \equiv 8}$) along with $2^{\alpha - 2} = 3/4$ and $2^{\alpha - 1} = 3/2$ yields the sum sandwich:
-\begin{align*}
-\sum_{m \in [3^k]} c^\ast(m)
-&\le \frac{1}{4}\sum_{m \in [3^k]} c^\ast(m) + \left(\frac{3}{4} + \frac{3}{2}\right)\sum_{r \in [3^{k-1}]} \bar{c}_{k-1}^\ast(r) \\
-&= \frac{1}{4}\sum_{m \in [3^k]} c^\ast(m) + \frac{9}{4}\sum_{r \in [3^{k-1}]} \bar{c}_{k-1}^\ast(r) \\
-&\le \frac{1}{4}\sum_{m \in [3^k]} c^\ast(m) + \frac{3}{4}\sum_{m \in [3^k]} c^\ast(m) = \sum_{m \in [3^k]} c^\ast(m),
-\end{align*}
-where the last inequality uses $3\bar{c}_{k-1}^\ast(r) \le \sum_{j=0}^{2} c^\ast(r + j\cdot 3^{k-1})$. Both inequalities are therefore equalities. Equality in the first forces $c^\ast(m) = (G_{k,2} c^\ast)(m)$ for all $m \in [3^k]$; equality in the second forces $c^\ast(r + j\cdot 3^{k-1}) = \bar{c}_{k-1}^\ast(r)$ for all $r \in [3^{k-1}]$ and $j \in \{0,1,2\}$, i.e., $c^\ast$ is fiber-constant.
-
-If $k = 2$, $[3^1] = \{2\}$, so $c^\ast(2) = c^\ast(5) = c^\ast(8) \ge 1$, contradicting the exact equality $c^\ast(5) = \frac{1}{4} c^\ast(2)$. If $k \ge 3$, Lemma~\ref{lem:descent} produces a feasible vector $d$ for $L_{k-1}^{\mathrm{NT}}(2)$, forcing $\lambda_{k-1} = 2$ and contradicting the induction hypothesis $\lambda_{k-1} < 2$.
-\end{proof}
-
-\begin{theorem}[\textbf{T3}: Universal exact equality (Condition~2)]\label{thm:T3}
-For every $k \ge 2$ and \emph{every} feasible vector $c^\ast$ of $\LNT(\lambda_k)$, exact equality holds at every residue class:
-\begin{equation}\label{eq:T3_eq}
-c^\ast(m) = (G_{k,\lambda_k} c^\ast)(m) \qquad \forall m \in [3^k].
-\end{equation}
-\end{theorem}
-
-\begin{proof}
-Suppose $c^\ast$ is feasible for $\LNT(\lambda_k)$ and there exists $m_0 \in [3^k]$ with $c^\ast(m_0) < (G_{k,\lambda_k} c^\ast)(m_0)$. Set $\delta := f_{k,\lambda_k}(c^\ast) - (I - \lambda_k^{-2} S) c^\ast \ge 0$, which satisfies $\delta(m_0) > 0$. Since $\lambda_k \ge 4/3 > 1$, every entry of the inverse matrix $(I - \lambda_k^{-2} S)^{-1}$ in~\eqref{eq:spine_inv} is strictly positive (by Lemma~\ref{lem:spine_geom}(1)). Hence
-\[
-\Fop_{k,\lambda_k}(c^\ast)(m) - c^\ast(m) = \bigl((I - \lambda_k^{-2} S)^{-1} \delta\bigr)(m) > 0 \qquad \forall m \in [3^k].
-\]
-Because $[3^k]$ is finite and $\lambda \mapsto \Fop_{k,\lambda}(c^\ast)(m)$ is continuous on $(1, \infty)$ for each $m$, and because $\lambda_k < 2$ strictly by Theorem~\ref{thm:T2}, there exists $\lambda' \in (\lambda_k, 2]$ such that $\Fop_{k,\lambda'}(c^\ast)(m) \ge c^\ast(m)$ for all $m \in [3^k]$. Writing $y' := \Fop_{k,\lambda'}(c^\ast)$, we have $y' \ge c^\ast \ge 1$ and, by monotonicity of $f_{k,\lambda'}$,
-\[
-(I - (\lambda')^{-2} S) y' = f_{k,\lambda'}(c^\ast) \le f_{k,\lambda'}(y'),
-\]
-so $y' \le G_{k,\lambda'}(y')$. Thus $\LNT(\lambda')$ is feasible with $\lambda' > \lambda_k$, contradicting the definition of $\lambda_k$.
-\end{proof}
-
-\begin{corollary}[Exact exponential solution of $\Ik$, machine-checked]\label{cor:sharpness_Ik}
-For every $k \ge 2$ and every feasible $c^\ast$ of $\LNT(\lambda_k)$, the family $\phi_k^m(y) := c^\ast(m)\lambda_k^y$ ($m \in [3^k], y \in \R$) is strictly positive, monotone nondecreasing in $y$, satisfies the min-form difference system $\Ik$ with exact equality for every $y \in \R$:
-\begin{align*}
-\phi_k^m(y) &= \phi_k^{4m \bmod 3^k}(y - 2) + \min_{j \in \{0,1,2\}} \phi_k^{\tau_k(m) + j\cdot 3^{k-1}}(y + \alpha - 2), && m \equiv 2 \pmod{9}, \\
-\phi_k^m(y) &= \phi_k^{4m \bmod 3^k}(y - 2), && m \equiv 5 \pmod{9}, \\
-\phi_k^m(y) &= \phi_k^{4m \bmod 3^k}(y - 2) + \min_{j \in \{0,1,2\}} \phi_k^{\tau_k(m) + j\cdot 3^{k-1}}(y + \alpha - 1), && m \equiv 8 \pmod{9},
-\end{align*}
-and admits no exponential lower bound $\Delta \mu^y \le \phi_k^m(y)$ on $[2, \infty)$ for any $\Delta > 0$ and $\mu > \lambda_k$.
-\end{corollary}
-
-\begin{proof}
-Strict positivity and monotonicity follow from $c^\ast(m) \ge 1$ and $\lambda_k \ge 4/3 > 1$. Multiplying~\eqref{eq:T3_eq} by $\lambda_k^y > 0$ and pulling the positive scalar $\lambda_k^{y + \alpha - s}$ inside $\min_{j \in \{0,1,2\}}$ yields exact equality in all three branches of $\Ik$. Finally, for $\mu > \lambda_k$ and $\Delta > 0$, Bernoulli's inequality gives $(\mu/\lambda_k)^n \ge 1 + n(\mu/\lambda_k - 1) > c^\ast(m)/\Delta$ for all sufficiently large integers $n \ge 2$, so $\Delta \mu^n > c^\ast(m)\lambda_k^n = \phi_k^m(n)$.
-\end{proof}
-
-\begin{corollary}[Sharpness against $\LEL$, paper corollary via~\cite{KrasikovLagarias2003}]\label{cor:sharpness_EL}
-Combining Corollary~\ref{cor:sharpness_Ik} with Krasikov and Lagarias~\cite[Theorems~3.2, 4.1, and 5.1]{KrasikovLagarias2003}, no derived difference-inequality system implied by $\Ik$ alone (in particular the eliminated system $\Ik(\mathrm{EL})$ and its linear program family $\LEL(\lambda)$) can certify an exponential lower bound $\phi_k^m(y) \ge \Delta \mu^y$ with $\mu > \lambda_k$.
-\end{corollary}
-
-\begin{proof}
-By~\cite[Theorems~3.2 and 4.1]{KrasikovLagarias2003}, every positive monotone solution to $\Ik$ satisfies $\Ik(\mathrm{EL})$, and feasibility of $\LEL(\mu)$ implies a uniform lower bound $\phi_k^m(y) \ge \Delta \mu^y$ on $[2,\infty)$ for every positive monotone solution of $\Ik(\mathrm{EL})$ (\cite[Theorem~5.1]{KrasikovLagarias2003}). Applying this to the exact solution $\phi_k^m(y) = c^\ast(m)\lambda_k^y$ of Corollary~\ref{cor:sharpness_Ik} forces $\mu \le \lambda_k$.
-\end{proof}
-
-\begin{theorem}[\textbf{T4}: Strict monotonicity $\lambda_k < \lambda_{k+1}$ (KL Section~6 Open Problem)]\label{thm:T4}
-For every $k \ge 2$, $\lambda_k < \lambda_{k+1}$ strictly.
-\end{theorem}
-
-\begin{proof}
-We proceed by induction on $k \ge 2$. Weak monotonicity $\lambda_k \le \lambda_{k+1}$ holds by Theorem~\ref{thm:T1}(1). Assume toward a contradiction that $\lambda_{k+1} = \lambda_k$. Let $c_k^\ast \ge 1$ be a feasible vector for $\LNT(\lambda_k)$ (Theorem~\ref{thm:T1}(3)), and define its fiber-constant lift $u : [3^{k+1}] \to \R$ by $u(m_0 + j\cdot 3^k) := c_k^\ast(m_0)$ for $m_0 \in [3^k]$ and $j \in \{0,1,2\}$. As shown in Theorem~\ref{thm:T1}(1), $u$ is feasible for $L_{k+1}^{\mathrm{NT}}(\lambda_k) = L_{k+1}^{\mathrm{NT}}(\lambda_{k+1})$.
-
-Applying Theorem~\ref{thm:T3} at level $k + 1$ forces $u = G_{k+1,\lambda_k}(u)$ identically on $[3^{k+1}]$, while Theorem~\ref{thm:T3} at level $k$ gives $c_k^\ast = G_{k,\lambda_k}(c_k^\ast)$ identically on $[3^k]$. Notice that $\bar{u}_k(r') = \min_{t \in \{0,1,2\}} u(r' + t\cdot 3^k) = c_k^\ast(r')$ for every $r' \in [3^k]$. Fix any $m_0 \in [3^k]$ with $m_0 \equiv 8 \pmod{9}$ and any $j \in \{0,1,2\}$. Since $9 \mid 3^k$, $m_0 + j\cdot 3^k \equiv 8 \pmod{9}$, so comparing the level-$(k+1)$ and level-$k$ exact equalities gives
-\begin{align*}
-c_k^\ast(m_0) &= \lambda_k^{-2} c_k^\ast(4m_0 \bmod 3^k) + \lambda_k^{\alpha - 1} c_k^\ast\bigl(\tau_{k+1}(m_0 + j\cdot 3^k)\bigr), \\
-c_k^\ast(m_0) &= \lambda_k^{-2} c_k^\ast(4m_0 \bmod 3^k) + \lambda_k^{\alpha - 1} \bar{c}_{k-1}^\ast\bigl(\tau_k(m_0)\bigr).
-\end{align*}
-Cancelling $\lambda_k^{\alpha - 1} > 0$ yields $c_k^\ast(\tau_{k+1}(m_0 + j\cdot 3^k)) = \bar{c}_{k-1}^\ast(\tau_k(m_0))$ for all $j \in \{0,1,2\}$. By Lemma~\ref{lem:spine_geom}(3) (at level $k + 1 \ge 3$), as $j$ ranges over $\{0,1,2\}$, $\tau_{k+1}(m_0 + j\cdot 3^k)$ sweeps all three lifts of $\tau_k(m_0) \in [3^{k-1}]$ inside $[3^k]$. Since $\tau_k|_{\{m_0 \in [3^k] : m_0 \equiv 8 \pmod{9}\}}$ is surjective onto $[3^{k-1}]$ (Lemma~\ref{lem:spine_geom}(2)), $c_k^\ast$ must be constant on \emph{every} fiber modulo $3^{k-1}$.
-
-If $k = 2$, $[3^1] = \{2\}$, so $c_2^\ast$ is constant on $\{2, 5, 8\}$, contradicting the exact equality $c_2^\ast(5) = \lambda_2^{-2} c_2^\ast(2)$ because $\lambda_2 \ge 4/3 > 1$ and $c_2^\ast(2) \ge 1$. If $k \ge 3$, Lemma~\ref{lem:descent} gives a feasible vector for $L_{k-1}^{\mathrm{NT}}(\lambda_k)$, forcing $\lambda_k \le \lambda_{k-1}$ and contradicting the induction hypothesis $\lambda_{k-1} < \lambda_k$.
-\end{proof}
-
-\section{Exact \texorpdfstring{\texttt{KL}--\texttt{H010}}{KL-H010} Unification and Fiber-Oscillation Identity}\label{sec:h010}
-
-We now connect the nonlinear Krasikov--Lagarias operator $G_{k,\lambda}$ to the exact $3$-adic stationary Syracuse measure $\pi_k$ on $\Z/3^k\Z$ constructed by Tao~\cite{Tao2022} and folded onto the $4m$-spine in our companion paper~\cite[\texttt{H010}]{Antelo2026H010H012}.
-
-For $y \in \Z/3^k\Z$ with $3 \nmid y$, define the inverse Syracuse branch $c_0(y) \in \Z/3^{k-1}\Z$ by $c_0(y) := (4y - 1)/3 \bmod 3^{k-1}$ when $y \equiv 1 \pmod{3}$ and $c_0(y) := (2y - 1)/3 \bmod 3^{k-1}$ when $y \equiv 2 \pmod{3}$. For any function $\pi : \Z/3^k\Z \to \R$ and $z \in \Z/3^{k-1}\Z$, define its level-$(k-1)$ marginal
-\[
-\mathrm{marg}_k(\pi)(z) := \sum_{j=0}^{2} \pi(z + j\cdot 3^{k-1}).
-\]
-Define the mean-$1$ restricted density $\rho_k : [3^k] \to \R_{>0}$ recursively by
-\begin{equation}\label{eq:h010_recurrence}
-\rho_1(2) = 1, \qquad
-\rho_k(m) = \frac{1}{4}\rho_k(4m \bmod 3^k) + \sigma_m(2)\,\rho_{k-1}(\tau_k(m)) \quad (k \ge 2,\, m \in [3^k]),
-\end{equation}
-where $\sigma_m(2) \in \{3/4, 0, 3/2\}$ for $m \equiv 2, 5, 8 \pmod{9}$ (explicitly, $\rho_k = (I - \frac{1}{4} S)^{-1}(\sigma_\bullet(2)\,\rho_{k-1}\circ \tau_k) > 0$ by induction). Extend $\rho_k$ to a probability measure $\pi_k$ on $\Z/3^k\Z$ by setting $\pi_k(y) := 0$ if $3 \mid y$, $\pi_k(y) := \frac{2}{3}\cdot 3^{-(k-1)}\rho_k(y)$ if $y \equiv 2 \pmod{3}$, and $\pi_k(y) := \frac{1}{2}\pi_k(2y \bmod 3^k)$ if $y \equiv 1 \pmod{3}$.
-
-\begin{theorem}[\textbf{T5a}: Exact \texttt{KL}--\texttt{H010} operator unification and marginal consistency]\label{thm:T5a}
-For every $k \ge 2$, the linear averaged operator $A_k$ of Definition~\ref{def:A_KL} satisfies:
-\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-    \item \emph{Column-stochasticity:} $\sum_{m \in [3^k]} (A_k v)(m) = \sum_{m \in [3^k]} v(m)$ for every $v : [3^k] \to \R$.
-    \item \emph{1-dimensional fixed-point space via single-cycle transitivity:} If $v > 0$ satisfies $A_k v = v$ and $w$ satisfies $A_k w = w$, then $w = t v$ for a unique scalar $t \in \R$.
-    \item \emph{Cross-level marginal consistency:} The recursively defined density $\rho_k > 0$ in~\eqref{eq:h010_recurrence} satisfies exact marginal consistency for every $k \ge 2$ and $r \in [3^{k-1}]$:
-    \begin{equation}\label{eq:marginal_consistent}
-    \frac{1}{3}\sum_{j=0}^{2} \rho_k(r + j\cdot 3^{k-1}) = \rho_{k-1}(r).
-    \end{equation}
-    \item \emph{Exact \texttt{H010} identification:} $A_k \rho_k = \rho_k$; equivalently, $v_k(m) := \frac{3}{2}\pi_k(m)$ on $[3^k]$ is the unique probability-normalized right eigenvector of $A_k$ with eigenvalue $1$, and the full probability measure $\pi_k$ on $\Z/3^k\Z$ satisfies $\sum_y \pi_k(y) = 1$, $\pi_k(y) = 0$ on $3 \mid y$, $\pi_k(2y \bmod 3^k) = 2\pi_k(y)$ on $y \equiv 1 \pmod{3}$, and the exact \texttt{H010} spine-step equation $4\pi_k(y) = \mathrm{marg}_k(\pi_k)(c_0(y)) + \pi_k(4y \bmod 3^k)$ for all $y \equiv 1 \pmod{3}$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1) Summing~\eqref{eq:A_KL} over $m \in [3^k]$ and applying Lemma~\ref{lem:spine_geom}(1)--(2) gives
-\[
-\sum_{m \in [3^k]} (A_k v)(m) = \frac{1}{4}\sum_{m} v(m) + \left(\frac{3}{4} + \frac{3}{2}\right)\sum_{r \in [3^{k-1}]} \frac{1}{3}\sum_{j=0}^{2} v(r + j\cdot 3^{k-1}) = \left(\frac{1}{4} + \frac{3}{4}\right)\sum_{m} v(m) = \sum_{m} v(m).
-\]
-
-(2) Set $t := \max_{m \in [3^k]} w(m)/v(m)$, attained at some $m_0 \in [3^k]$, and define $u := t v - w \ge 0$. Then $A_k u = u$ and $u(m_0) = 0$. Because every term on the right-hand side of~\eqref{eq:A_KL} is nonnegative, $u(m) = 0$ immediately forces $\frac{1}{4} u(4m \bmod 3^k) = 0$, hence $u(4m \bmod 3^k) = 0$. Inducting along the single Hamiltonian cycle $m \mapsto 4m \bmod 3^k$ (Lemma~\ref{lem:spine_geom}(1)) forces $u(m) = 0$ for all $m \in [3^k]$, i.e., $w = t v$.
-
-(3) We prove~\eqref{eq:marginal_consistent} by induction on $k \ge 2$. For $k = 2$, summing~\eqref{eq:h010_recurrence} over $[9] = \{2, 5, 8\}$ gives $\sum_{m} \rho_2(m) = \frac{1}{4}\sum_m \rho_2(m) + (\frac{3}{4} + \frac{3}{2})\rho_1(2)$, so $\frac{1}{3}\sum_m \rho_2(m) = \rho_1(2) = 1$. For $k \ge 3$, define $s(r) := \frac{1}{3}\sum_{j=0}^{2} \rho_k(r + j\cdot 3^{k-1})$ for $r \in [3^{k-1}]$. Since $4(r + j\cdot 3^{k-1})$ permutes the three lifts of $4r \bmod 3^{k-1}$ modulo $3^k$, averaging~\eqref{eq:h010_recurrence} over $j \in \{0,1,2\}$ yields $s(r) - \frac{1}{4} s(4r \bmod 3^{k-1}) = 0$ when $r \equiv 5 \pmod{9}$ (where $\sigma_r(2) = 0$). When $r \equiv 2$ or $8 \pmod{9}$, Lemma~\ref{lem:spine_geom}(3) implies that $\tau_k(r + j\cdot 3^{k-1})$ permutes the three lifts of $\tau_{k-1}(r)$ modulo $3^{k-1}$, so averaging gives
-\[
-s(r) - \frac{1}{4} s(4r \bmod 3^{k-1}) = \sigma_r(2)\cdot \frac{1}{3}\sum_{t=0}^{2} \rho_{k-1}\bigl(\tau_{k-1}(r) + t\cdot 3^{k-2}\bigr) = \sigma_r(2)\,\rho_{k-2}(\tau_{k-1}(r)),
-\]
-using the induction hypothesis at level $k - 1$. In all three mod-$9$ cases, $s$ satisfies the same linear system $(I - \frac{1}{4}S) s = (I - \frac{1}{4}S)\rho_{k-1}$ on $[3^{k-1}]$; applying $(I - \frac{1}{4}S)^{-1}$ gives $s = \rho_{k-1}$.
-
-(4) Substituting~\eqref{eq:marginal_consistent} directly into~\eqref{eq:h010_recurrence} shows $A_k \rho_k = \rho_k$. Inducting~\eqref{eq:marginal_consistent} down to $k = 1$ gives $\sum_{m \in [3^k]} \rho_k(m) = 3^{k-1}$, so $v_k(m) = \frac{3}{2}\pi_k(m) = 3^{-(k-1)}\rho_k(m)$ satisfies $A_k v_k = v_k$ and $\sum_m v_k(m) = 1$, while $\sum_{m \in [3^k]} \pi_k(m) = 2/3$ and (since $y \mapsto 2y \bmod 3^k$ bijects $\{y \equiv 1 \pmod 3\}$ onto $[3^k]$) $\sum_{y \equiv 1 \pmod 3} \pi_k(y) = 1/3$, giving $\sum_y \pi_k(y) = 1$. Next, for any $z \in [3^k]$, we verify $2\pi_k(z) = \mathrm{marg}_k(\pi_k)(c_0(z)) + \pi_k(2z \bmod 3^k)$ across the three mod-$9$ cases, noting $2z \equiv 1 \pmod{3} \implies \pi_k(2z \bmod 3^k) = \frac{1}{2}\pi_k(4z \bmod 3^k)$:
-\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
-    \item If $z \equiv 5 \pmod{9}$, then $c_0(z) = (2z - 1)/3 \equiv 0 \pmod{3}$, so all three lifts of $c_0(z)$ are divisible by $3$ and $\mathrm{marg}_k(\pi_k)(c_0(z)) = 0$, matching $\rho_k(z) = \frac{1}{4}\rho_k(4z \bmod 3^k)$.
-    \item If $z \equiv 8 \pmod{9}$, then $c_0(z) = \tau_k(z) \in [3^{k-1}]$, and~\eqref{eq:marginal_consistent} yields $\mathrm{marg}_k(\pi_k)(c_0(z)) = 2\cdot 3^{-(k-1)}\,\rho_{k-1}(\tau_k(z))$, matching $\rho_k(z) = \frac{1}{4}\rho_k(4z \bmod 3^k) + \frac{3}{2}\rho_{k-1}(\tau_k(z))$.
-    \item If $z \equiv 2 \pmod{9}$, then $c_0(z) \equiv 1 \pmod{3}$ and $2 c_0(z) \equiv \tau_k(z) \pmod{3^{k-1}}$; thus $x \mapsto 2x \bmod 3^k$ bijects the three lifts of $c_0(z)$ onto the three lifts of $\tau_k(z)$, giving $\mathrm{marg}_k(\pi_k)(c_0(z)) = \frac{1}{2}\mathrm{marg}_k(\pi_k)(\tau_k(z)) = 3^{-(k-1)}\rho_{k-1}(\tau_k(z))$, matching $\rho_k(z) = \frac{1}{4}\rho_k(4z \bmod 3^k) + \frac{3}{4}\rho_{k-1}(\tau_k(z))$.
-\end{itemize}
-Finally, for $y \equiv 1 \pmod{3}$, let $z := 2y \bmod 3^k \in [3^k]$. Writing $2y = z + q'\cdot 3^k$ shows $(4y - 1)/3 = (2z - 1)/3 + 2q'\cdot 3^{k-1}$, hence $c_0(y) \equiv c_0(z) \pmod{3^{k-1}}$. Substituting $\pi_k(z) = 2\pi_k(y)$ and $2z \equiv 4y \pmod{3^k}$ into $2\pi_k(z) = \mathrm{marg}_k(\pi_k)(c_0(z)) + \pi_k(2z \bmod 3^k)$ yields $4\pi_k(y) = \mathrm{marg}_k(\pi_k)(c_0(y)) + \pi_k(4y \bmod 3^k)$.
-\end{proof}
-
-\begin{theorem}[\textbf{T5b}: Exact fiber-oscillation identity]\label{thm:T5b}
-For every $k \ge 2$ and every feasible vector $c^\ast$ of $\LNT(\lambda_k)$,
-\begin{equation}\label{eq:osc_identity}
-\frac{\sum_{r \in [3^{k-1}]} \osc_k(c^\ast; r)}{\frac{1}{3}\sum_{m \in [3^k]} c^\ast(m)} = 1 - \Phi_3(\lambda_k),
-\end{equation}
-where the balance function simplifies identically to
-\begin{equation}\label{eq:phi3_simplified}
-\Phi_3(\lambda) = \frac{3(1 - \lambda^{-2})}{\lambda^{\alpha - 1} + \lambda^{\alpha - 2}} = \frac{3(\lambda - 1)}{\lambda^{\log_2 3}}.
-\end{equation}
-\end{theorem}
-
-\begin{proof}
-By Theorem~\ref{thm:T3}, $c^\ast(m) = (G_{k,\lambda_k} c^\ast)(m)$ for all $m \in [3^k]$. Summing over $m \in [3^k]$ and invoking Lemma~\ref{lem:spine_geom}(1)--(2) gives
-\[
-(1 - \lambda_k^{-2})\sum_{m \in [3^k]} c^\ast(m) = (\lambda_k^{\alpha - 1} + \lambda_k^{\alpha - 2})\sum_{r \in [3^{k-1}]} \bar{c}_{k-1}^\ast(r).
-\]
-Dividing both sides by $\frac{1}{3}(\lambda_k^{\alpha - 1} + \lambda_k^{\alpha - 2})\sum_m c^\ast(m) > 0$ yields
-\[
-\frac{\sum_{r \in [3^{k-1}]} \bar{c}_{k-1}^\ast(r)}{\frac{1}{3}\sum_{m \in [3^k]} c^\ast(m)} = \frac{3(1 - \lambda_k^{-2})}{\lambda_k^{\alpha - 1} + \lambda_k^{\alpha - 2}} = \Phi_3(\lambda_k).
-\]
-Since $\sum_r \osc_k(c^\ast; r) = \frac{1}{3}\sum_m c^\ast(m) - \sum_r \bar{c}_{k-1}^\ast(r)$, subtracting from $1$ proves~\eqref{eq:osc_identity}. Finally, factoring $1 - \lambda^{-2} = (\lambda - 1)(\lambda + 1)\lambda^{-2}$ and $\lambda^{\alpha - 1} + \lambda^{\alpha - 2} = (\lambda + 1)\lambda^{\alpha - 2}$ cancels $(\lambda + 1)\lambda^{-2}$, giving~\eqref{eq:phi3_simplified}.
-\end{proof}
-
-\begin{remark}[Operator reformulation of $\lim_{k\to\infty}\lambda_k = 2$]\label{rem:osc_limit}
-Because $\Phi_3'(\lambda) = 3\lambda^{-\alpha - 1}(\alpha - (\alpha - 1)\lambda) > 0$ on $[1, 2]$ (as $\alpha = \log_2 3 < 2$, cf.\ \eqref{eq:Phi_q_deriv}), $\Phi_3$ is strictly increasing on $[1, 2]$ with $\Phi_3(2) = 1$. Theorem~\ref{thm:T5b} therefore shows that the longstanding open problem $\lim_{k\to\infty} \lambda_k = 2$ (which by~\cite{ApplegateLagarias1995b,KrasikovLagarias2003} implies $\pi_a(x) \ge x^{1 - \varepsilon}$ for every $\varepsilon > 0$) is \emph{algebraically equivalent} to proving that the normalized fiber oscillation of the nonlinear eigenvectors $c_k^\ast$ vanishes as $k \to \infty$. Simultaneously, Theorem~\ref{thm:T5a} identifies the zero-oscillation averaged limit of $G_{k,2}$ as \texttt{H010}/Tao's stationary measure $\pi_k$.
-\end{remark}
 
 \section{Generalized \texorpdfstring{$qn+c$}{qn+c} Cycle Dichotomy and Transcritical Bifurcation at \texorpdfstring{$q = 4$}{q = 4}}\label{sec:gen_q}
 
-Why does $q = 3$ admit a single Hamiltonian cycle on $[3^k]$ and $\lambda_k$ approaching $2$, whereas $5n+1$ and $7n+1$ exhibit supercritical divergence in \texttt{H012}~\cite{Antelo2026H010H012}? Both algebraic and analytic obstructions emerge sharply.
+We begin with our primary orthogonal results: why the classical $3n \pm 1$ operator admits a single Hamiltonian spine cycle and approaches $\lambda = 2$, whereas generalized odd-$q$ maps $qn + c$ ($q \ge 5$) suffer both algebraic unit-group fragmentation and an analytic Galton--Watson infeasibility wall strictly below $\lambda = 2$.
 
 \subsection{Unit-Group Spine-Cycle Dichotomy (\texorpdfstring{\textbf{T5c}}{T5c})}
+
+For any odd prime $q \ge 3$ and odd integer $c$ with $\gcd(q, c) = 1$, consider the accelerated generalized Collatz map $T_{q,c}(n) = (qn + c)/2$ ($n$ odd), $T_{q,c}(n) = n/2$ ($n$ even). At $q = 3$, $c = 1$, the principal Krasikov--Lagarias state space is $[3^k] := \{m \in \Z/3^k\Z : m \equiv 2 \pmod{3}\}$ with spine shift $m \mapsto 4m \bmod 3^k$ and branch maps $\tau_k(m) = (4m - 2)/3 \bmod 3^{k-1}$ ($m \equiv 2 \pmod{9}$) and $(2m - 1)/3 \bmod 3^{k-1}$ ($m \equiv 8 \pmod{9}$). The following theorem (formalized in \texttt{H013SpineCore.lean}) proves that this single-cycle unit-group geometry is structurally special to $q = 3$.
 
 \begin{theorem}[\textbf{T5c}: Generalized $qn+c$ unit-group cycle dichotomy]\label{thm:T5c}
 For every $k \ge 2$:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-    \item \emph{Case $3n-1$ (conjugacy, Lean-verified):} Negation $m \mapsto -m \bmod 3^k$ bijects $[3^k] = \{m \equiv 2 \pmod{3}\}$ onto $\{m \equiv 1 \pmod{3}\}$, maps $\{2, 5, 8\} \pmod{9}$ onto $\{7, 4, 1\} \pmod{9}$, intertwines multiplication by $4$, and intertwines the $3n+1$ branch maps $(4m-2)/3$ and $(2m-1)/3$ with the $3n-1$ branch maps $(4m'+2)/3$ and $(2m'+1)/3$ modulo $3^{k-1}$. Consequently (on paper), the $3n-1$ operator is conjugate to $G_{k,\lambda}$ and inherits Theorems~\ref{thm:T1}--\ref{thm:T4} verbatim (with analogous B\'ezout scaling $m \mapsto 5m \bmod 3^k$ for the asymptotic $3n+5$ operator).
+    \item \emph{Case $3n-1$ (conjugacy, Lean-verified):} Negation $m \mapsto -m \bmod 3^k$ bijects $[3^k] = \{m \equiv 2 \pmod{3}\}$ onto $\{m \equiv 1 \pmod{3}\}$, maps $\{2, 5, 8\} \pmod{9}$ onto $\{7, 4, 1\} \pmod{9}$, intertwines multiplication by $4$, and intertwines the $3n+1$ branch maps $(4m-2)/3$ and $(2m-1)/3$ with the $3n-1$ branch maps $(4m'+2)/3$ and $(2m'+1)/3$ modulo $3^{k-1}$. Consequently (on paper), the $3n-1$ operator is conjugate to the $3n+1$ operator $G_{k,\lambda}$ (Definition~\ref{def:G_KL}) and shares identical $\lambda_k$ and $\cmax$ for every $k \ge 2$ (with analogous B\'ezout scaling $m \mapsto 5m \bmod 3^k$ for the asymptotic $3n+5$ operator).
     \item \emph{Case $5n+1$ (orbit splitting):} $\ord_{5^k}(16) = 5^{k-1}$, and multiplication by $2^4 = 16$ preserves residues modulo $5$, yielding at least $4$ disjoint invariant unit orbits in $(\Z/5^k\Z)^\times$ indexed by $\{1,2,3,4\} \pmod{5}$ (Lean-verified); since $|(\Z/5^k\Z)^\times| = \varphi(5^k) = 4\cdot 5^{k-1}$, there are exactly $4$ orbits of size $5^{k-1}$ (paper corollary).
     \item \emph{Case $7n+1$ (dead unit classes and $3$-orbit splitting):} $\ord_{7^k}(8) = 7^{k-1}$ and $\ord_{7^k}(2) = 3 \cdot 7^{k-1} = \varphi(7^k)/2$. Powers of $2$ never enter $\{3, 5, 6\} \pmod{7}$, which form index-$2$ invariant dead unit classes, while multiplication by $2^3 = 8$ preserves residues modulo $7$ and yields at least $3$ disjoint invariant active orbits on $\{1, 2, 4\} \pmod{7}$ (Lean-verified); by cardinality $3\cdot 7^{k-1}$, there are exactly $3$ active orbits of size $7^{k-1}$ (paper corollary).
 \end{enumerate}
@@ -406,9 +104,13 @@ For every $k \ge 2$:
 (3) Similarly, $8^{7^r} \equiv 1 + 7^{r+1} \pmod{7^{r+2}}$ for all $r \ge 0$ (base $r = 0$: $8 = 1 + 7$), giving $\ord_{7^k}(8) = 7^{k-1}$ (as proper divisors of $7^{k-1}$ divide $7^{k-2}$). Since $2^3 = 8$ and $2^1 \equiv 2$, $2^2 \equiv 4$, $2^3 \equiv 1 \pmod{7}$, $3 \mid \ord_{7^k}(2)$, forcing $\ord_{7^k}(2) = 3 \cdot 7^{k-1}$. Because $\{2^v \bmod 7 : v \ge 0\} = \{1, 2, 4\}$, the classes $\{3, 5, 6\} \pmod{7}$ are never hit by powers of $2$, and $8 \equiv 1 \pmod{7}$ preserves $x \bmod 7$, yielding $3$ disjoint invariant active orbits of size $7^{k-1}$ exhausting $\{x \in (\Z/7^k\Z)^\times : x \bmod 7 \in \{1, 2, 4\}\}$.
 \end{proof}
 
+\begin{remark}[Cycle-blindness of $q = 3$ Krasikov--Lagarias programs]
+Theorem~\ref{thm:T5c}(1) provides an elementary proof that the Krasikov--Lagarias linear program hierarchy at $q = 3$ is completely blind to the sign of $c = \pm 1$: even knowing $\lim_{k\to\infty}\lambda_k = 2$~\cite{FourierWren2026,ElJaouhari2026}, the exact same operator governs $3n-1$ (which admits non-trivial positive cycles $\{5, 7, 10, \dots\}$ and $\{17, 25, \dots\}$). Predecessor lower bounds $\pi_a(x) \ge x^{1 - \varepsilon}$ therefore cannot obstruct cycles on their own.
+\end{remark}
+
 \subsection{Active-Coset Folding and the Transcritical Bifurcation at \texorpdfstring{$q = 4$ (\textbf{T5d})}{q = 4 (T5d)}}
 
-For an odd prime $q \ge 3$ and odd integer $c$ with $\gcd(q, c) = 1$, consider the accelerated map $T_{q,c}(n) = (qn+c)/2$ ($n$ odd), $T_{q,c}(n) = n/2$ ($n$ even). Let $d_q := \ord_q(2)$ (so $d_3 = 2$, $d_5 = 4$, $d_7 = 3$), $\alpha_q := \log_2 q$, and let $m_0 \in \{1, \dots, q-1\}$ be the unique residue modulo $q$ solving $2m_0 \equiv c \pmod{q}$. Under the unreduced system on $(\Z/q^k\Z)^\times$, Theorem~\ref{thm:T5c} shows that $q = 5$ has $4$ spine orbits and $q = 7$ leaves half the unit group dead. However, eliminating pure-even steps $\phi_k^x(y) = \phi_k^{2x}(y - 1)$ along the active multiplicative coset $\{2^s m_0 \bmod q : 0 \le s < d_q\}$ folds all $d_q$ active cosets onto the single active branching coset
+Let $q \ge 3$ be an odd prime, let $c$ be odd with $\gcd(q, c) = 1$, set $d_q := \ord_q(2)$ ($d_3 = 2$, $d_5 = 4$, $d_7 = 3$) and $\alpha_q := \log_2 q$, and let $m_0 \in \{1, \dots, q-1\}$ be the unique residue modulo $q$ solving $2m_0 \equiv c \pmod{q}$. Under the unreduced system on $(\Z/q^k\Z)^\times$, Theorem~\ref{thm:T5c} shows that $q = 5$ fragments into $4$ spine orbits and $q = 7$ leaves half the unit group dead. Eliminating pure-even steps $\phi_k^x(y) = \phi_k^{2x}(y - 1)$ along the active multiplicative coset $\{2^s m_0 \bmod q : 0 \le s < d_q\}$ folds all $d_q$ active cosets onto the single active branching coset
 \[
 [q^k] := \{m \in \Z/q^k\Z : m \equiv m_0 \pmod{q}\}, \qquad |[q^k]| = q^{k-1},
 \]
@@ -417,11 +119,11 @@ with spine shift $m \mapsto 2^{d_q} m \bmod q^k$ (a single Hamiltonian cycle of 
 \bar{c}_{k-1}(r) := \min_{0 \le j < q} c(r + j\cdot q^{k-1}), \qquad
 \osc_k(c; r) := \frac{1}{q}\sum_{j=0}^{q-1} c(r + j\cdot q^{k-1}) - \bar{c}_{k-1}(r) \ge 0.
 \]
-For each $m \in [q^k]$, $q \mid (2m - c)$, so $r_{\mathrm{raw}}(m) := (2m - c)/q \bmod q^{k-1}$ is well defined. Depending solely on $m \bmod q^2$, either $r_{\mathrm{raw}}(m) \bmod q$ lies in the active coset $\{2^{-s_{\mathrm{even}}} m_0 \bmod q : 0 \le s_{\mathrm{even}} < d_q\}$, in which case $m$ carries the \emph{unique} active branch $\tau_q(m) := 2^{s_{\mathrm{even}}} r_{\mathrm{raw}}(m) \bmod q^{k-1} \in [q^{k-1}]$ with shift $s(m) := 1 + s_{\mathrm{even}} \in \{1, \dots, d_q\}$ and weight $\sigma_{q,m}(\lambda) := \lambda^{\alpha_q - s(m)}$, or else $m$ falls in one of the $q - d_q$ dead-leaf classes modulo $q^2$ inside $[q^k]$ ($1$ of $3$ for $q = 3$, $1$ of $5$ for $q = 5$, $4$ of $7$ for $q = 7$) with $\sigma_{q,m}(\lambda) := 0$. For each $s \in \{1, \dots, d_q\}$, $\tau_q|_{\{m \in [q^k] : s(m) = s\}}$ bijects onto $[q^{k-1}]$. Hence, summing the reduced active-coset inequality
-\[
+For each $m \in [q^k]$, $q \mid (2m - c)$, so $r_{\mathrm{raw}}(m) := (2m - c)/q \bmod q^{k-1}$ is well defined. Depending solely on $m \bmod q^2$, either $r_{\mathrm{raw}}(m) \bmod q$ lies in the active coset $\{2^{-s_{\mathrm{even}}} m_0 \bmod q : 0 \le s_{\mathrm{even}} < d_q\}$, in which case $m$ carries the \emph{unique} active branch $\tau_q(m) := 2^{s_{\mathrm{even}}} r_{\mathrm{raw}}(m) \bmod q^{k-1} \in [q^{k-1}]$ with shift $s(m) := 1 + s_{\mathrm{even}} \in \{1, \dots, d_q\}$ and weight $\sigma_{q,m}(\lambda) := \lambda^{\alpha_q - s(m)}$, or else $m$ falls in one of the $q - d_q$ dead-leaf classes modulo $q^2$ inside $[q^k]$ ($1$ of $3$ for $q = 3$, $1$ of $5$ for $q = 5$, $4$ of $7$ for $q = 7$) with $\sigma_{q,m}(\lambda) := 0$. For each $s \in \{1, \dots, d_q\}$, $\tau_q|_{\{m \in [q^k] : s(m) = s\}}$ bijects onto $[q^{k-1}]$. Summing the reduced active-coset inequality
+\begin{equation}\label{eq:gen_q_op}
 c(m) \le \lambda^{-d_q} c(2^{d_q} m \bmod q^k) + \sigma_{q,m}(\lambda)\,\bar{c}_{k-1}(\tau_q(m)) \qquad (\forall m \in [q^k])
-\]
-for any positive feasible vector $c$ at $\lambda > 1$ yields (on paper, identically to Theorem~\ref{thm:T5b}):
+\end{equation}
+for any positive feasible vector $c$ at $\lambda > 1$ yields (on paper):
 \begin{equation}\label{eq:gen_q_osc_bound}
 0 \le \frac{\sum_{r \in [q^{k-1}]} \osc_k(c; r)}{\frac{1}{q}\sum_{m \in [q^k]} c(m)} \le 1 - \Phi_q(\lambda),
 \end{equation}
@@ -434,7 +136,7 @@ with exact equality whenever $c$ attains equality at every $m \in [q^k]$ (verifi
 
 \begin{theorem}[\textbf{T5d}: Transcritical bifurcation at $q = 4$ and Galton--Watson wall]\label{thm:T5d}
 For every real $q > 2$ and $\lambda > 1$, let $\Phi_q(\lambda) := q(\lambda - 1)\lambda^{-\log_2 q}$.
-\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
     \item \emph{Subcritical regime $q = 3$ (Lean-verified):} $\Phi_3(\lambda) < 1$ strictly for every $\lambda \in (1, 2)$, with $\Phi_3(2) = 1$.
     \item \emph{Supercritical point witnesses (Lean-verified):} $\Phi_5(7/4) > 1$ and $\Phi_7(3/2) > 1$.
     \item \emph{General-$q > 4$ transcritical bifurcation and infeasibility wall (paper proof):} For every real $q > 2$, $\Phi_q(1) = 0$, $\Phi_q(2) = 1$, and
@@ -445,12 +147,12 @@ For every real $q > 2$ and $\lambda > 1$, let $\Phi_q(\lambda) := q(\lambda - 1)
     \begin{equation}\label{eq:gw_root}
     2^{-\gamma} + \frac{1}{q}\left(\frac{q}{2}\right)^\gamma = 1.
     \end{equation}
-    Hence $\Phi_q(\lambda) > 1$ on the entire open interval $(\lambda_{\mathrm{crit}}(q), 2)$, and by~\eqref{eq:gen_q_osc_bound}, for every odd prime $q > 4$ and odd $c$ with $\gcd(q, c) = 1$, no $\lambda \in (\lambda_{\mathrm{crit}}(q), 2)$ can be feasible for the active-coset $qn+c$ system at any level $k \ge 2$.
+    Hence $\Phi_q(\lambda) > 1$ on the entire open interval $(\lambda_{\mathrm{crit}}(q), 2)$, and by~\eqref{eq:gen_q_osc_bound}, for every odd prime $q > 4$ and odd $c$ with $\gcd(q, c) = 1$, no $\lambda \in (\lambda_{\mathrm{crit}}(q), 2)$ can be feasible for the active-coset $qn+c$ system~\eqref{eq:gen_q_op} at any level $k \ge 2$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(1) Write $\lambda^{\log_2 3} = 3(\lambda/2)^\alpha$. For $\lambda \in (1, 2)$, $0 < \lambda/2 < 1$ and $\alpha < 2$, so $(\lambda/2)^2 < (\lambda/2)^\alpha$. Since $\lambda - 1 < \lambda^2/4 = (\lambda/2)^2$ (as $(\lambda - 2)^2 > 0$), we obtain $3(\lambda - 1) < 3(\lambda/2)^\alpha = \lambda^{\log_2 3}$, hence $\Phi_3(\lambda) < 1$.
+(1) Write $\lambda^{\log_2 3} = 3(\lambda/2)^\alpha$ ($\alpha = \log_2 3 < 2$). For $\lambda \in (1, 2)$, $0 < \lambda/2 < 1$, so $(\lambda/2)^2 < (\lambda/2)^\alpha$. Since $\lambda - 1 < \lambda^2/4 = (\lambda/2)^2$ (as $(\lambda - 2)^2 > 0$), we obtain $3(\lambda - 1) < 3(\lambda/2)^\alpha = \lambda^{\log_2 3}$, hence $\Phi_3(\lambda) < 1$.
 
 (2) Since $5^3 = 125 < 128 = 2^7$, $\log_2 5 < 7/3$, so $(7/4)^{\log_2 5} < (7/4)^{7/3}$; cubing gives $(7/4)^7 = 823{,}543/16{,}384 < 864{,}000/16{,}384 = (15/4)^3$, hence $(7/4)^{\log_2 5} < 15/4 = 5(7/4 - 1)$ and $\Phi_5(7/4) > 1$. Similarly $7 < 2^3$ gives $\log_2 7 < 3$, so $(3/2)^{\log_2 7} < 27/8 < 7/2 = 7(3/2 - 1)$, giving $\Phi_7(3/2) > 1$.
 
@@ -461,85 +163,159 @@ For every real $q > 2$ and $\lambda > 1$, let $\Phi_q(\lambda) := q(\lambda - 1)
 At $\lambda = 2$, $2^{\alpha_q} = q$, so $\Phi_q(2) = 1$ and $\Phi_q'(2) = \frac{2 - \alpha_q}{2}$, proving~\eqref{eq:Phi_q_deriv}. For $q > 4$, $\alpha_q > 2$, so $\Phi_q'(\lambda) > 0$ on $[1, \lambda_{\mathrm{peak}})$ and $\Phi_q'(\lambda) < 0$ on $(\lambda_{\mathrm{peak}}, 2]$ where $\lambda_{\mathrm{peak}} = \alpha_q / (\alpha_q - 1) \in (1, 2)$. Since $\Phi_q(1) = 0$ and $\Phi_q(2) = 1$ with $\Phi_q'(2) < 0$, we have $\Phi_q(\lambda_{\mathrm{peak}}) > 1$, so by the Intermediate Value Theorem and strict monotonicity on $[1, \lambda_{\mathrm{peak}}]$ there is a unique $\lambda_{\mathrm{crit}}(q) \in (1, \lambda_{\mathrm{peak}})$ with $\Phi_q(\lambda_{\mathrm{crit}}(q)) = 1$, and $\Phi_q(\lambda) > 1$ on all of $(\lambda_{\mathrm{crit}}(q), 2)$. Setting $\lambda = 2^\gamma$ transforms $q(\lambda - 1) = \lambda^{\log_2 q} = q^\gamma$ into $q^\gamma / (q \cdot 2^\gamma) + 2^{-\gamma} = 1$, which is identically~\eqref{eq:gw_root}. Numerically, $\gamma_{\mathrm{crit}}(5) \approx 0.6509186$ ($\lambda_{\mathrm{crit}}(5) \approx 1.5701677$) and $\gamma_{\mathrm{crit}}(7) \approx 0.3735010$ ($\lambda_{\mathrm{crit}}(7) \approx 1.2954928$).
 \end{proof}
 
-\section{Empirical Scaling, \texorpdfstring{\texttt{H010}}{H010} Bridge, and \texorpdfstring{$q = 5, 7$}{q = 5, 7} Diagnostics}\label{sec:empirical}
+\section{Independent Spine-Folded \texorpdfstring{$q = 3$}{q = 3} Engine: Explicit Spread Bounds and Finite-Level \texorpdfstring{\texttt{H010}}{H010} Marginal Consistency}\label{sec:kl6}
 
-All theoretical identities were cross-checked by an independent exact rational Python oracle (\texttt{research/H013\_kl\_spine\_duality/experiment.py}, \texttt{unittest}: $5/5$ pass in $1.19\text{ s}$) and scaled via a zero-dependency native Rust crate (\texttt{native/crates/h013-kl-duality}, \texttt{std} + \texttt{collatz-core} only, \texttt{\#![forbid(unsafe\_code)]}, $5/5$ unit tests pass, $0$ \texttt{clippy -D warnings}).
+\begin{remark}[Priority attribution for the $q = 3$ hierarchy]\label{rem:prior_art_q3}
+All-level Perron existence/uniqueness, attainment, strict monotonicity $\lambda_k < \lambda_{k+1}$, the lift-defect identity, continuum Syracuse duality, and convergence $\lim_{k\to\infty}\lambda_k = 2$ with $2 - \lambda_k = O(1/k)$ at $q = 3$ were proved prior to this work by \texttt{u/fourier\_wren}~\cite{FourierWren2026} (October 2026) and N.~El~Jaouhari~\cite{ElJaouhari2026} (November 2026, Lean~4 + Mathlib4). We include our independently developed spine-folded formulation below for self-containment and to isolate four distinct formal ingredients in \texttt{formal\_mathlib/} not isolated in that literature: (i) the elementary explicit universal cone bound $\cmax \le 4^{3^{k-1}-1}$ (Theorem~\ref{thm:T1}), (ii) a non-circular sum-sandwich proof of $\lambda_k < 2$ (Theorem~\ref{thm:T2T4}(1)), (iii) explicit exact-equality exponential solutions of $\Ik$ with Bernoulli non-improvability (Corollary~\ref{cor:sharpness_Ik}), and (iv) a standalone finite-level Lean~4 identification of the averaged operator $A_k$ with \texttt{H010}'s stationary measure $(3/2)\pi_k|_{[3^k]}$ including machine-checked cross-level marginal consistency (Theorem~\ref{thm:T5a}).
+\end{remark}
 
-\paragraph{Exact rational verification ($k = 2..5$).}
-In exact \texttt{Fraction} arithmetic with zero rounding error (\texttt{Fraction(0)}), our Python oracle confirms: (i) an independent rational $k = 2$ feasibility witness $c = (16/9, 1, 5/3)$ at $\lambda = 4/3$ via integer-power inequalities $2^{19} < 3^{12}$, $3^5 \cdot 25^{12} > 4^5 \cdot 22^{12}$, and $4^7 \cdot 50^{12} > 3^7 \cdot 59^{12}$; and (ii) for every $k \in \{2,3,4,5\}$, all column sums of $A_k$ equal $1$, both $\tau_2$ and $\tau_8$ biject onto $[3^{k-1}]$, \texttt{H010}'s exact $\pi_k$ satisfies $A_k v_k = v_k$ identically, and cross-level marginal consistency holds identically.
+\subsection{State Space, Spine Geometry, and Operators}
 
-\paragraph{Rust scaling and Python parity.}
-Using Collatz--Wielandt bisection with Neumaier-compensated sums on $8$ threads, \texttt{h013-kl-duality} solved the full benchmark suite---$q = 3$ ($k = 2..14$, $N_{14} = 1{,}594{,}323$), $3n-1$ ($k = 2..8$), $5n+1$ ($k = 2..9$, $N_9 = 390{,}625$), and $7n+1$ ($k = 2..8$, $N_8 = 823{,}543$)---in $11.41\text{ s}$ wall-clock time with $71.80\text{ MiB}$ peak RSS, achieving a $1{,}067\times$ speedup over Python at $k = 10$ ($30.05\text{ ms}$ vs.\ $32{,}059\text{ ms}$). Across all overlapping Python/Rust levels ($q = 3$: $k = 2..10$; $3n+1$: $k = 2..7$; $3n-1$: $k = 2..6$; $5n+1$: $k = 2..6$; $7n+1$: $k = 2..5$), maximum $q = 3$ discrepancy is $5.06 \times 10^{-14}$ in $\lambda_k$ and $4.32 \times 10^{-13}$ relative in $\cmax$ ($2.30 \times 10^{-12}$ max generalized-$q$ diff), with $100\%$ identical $\arg\max_m$ and $\arg\min_m$.
+Fix $k \ge 2$, $M_k := 3^k$, $N_k := 3^{k-1}$, and $\alpha := \log_2 3 \in (3/2, 2)$, with principal congruence classes $[3^k] := \{m \in \Z/3^k\Z : m \equiv 2 \pmod{3}\}$ ($|[3^k]| = N_k$).
 
-\subsection{Classical \texorpdfstring{$3n+1$}{3n+1} Scaling (\texorpdfstring{$k = 2..14$}{k = 2..14}), \texorpdfstring{\texttt{H010}}{H010} Bridge, and Decay Law}
+\begin{definition}[Branch maps, weights, and nonlinear operator $G_{k,\lambda}$]\label{def:G_KL}
+Define $\tau_k : \{m \in [3^k] : m \not\equiv 5 \pmod{9}\} \to [3^{k-1}]$ by $\tau_k(m) := (4m - 2)/3 \bmod 3^{k-1}$ for $m \equiv 2 \pmod{9}$ and $\tau_k(m) := (2m - 1)/3 \bmod 3^{k-1}$ for $m \equiv 8 \pmod{9}$. For $\lambda > 0$, set $\sigma_m(\lambda) := \lambda^{\alpha - 2}$ ($m \equiv 2 \pmod{9}$), $0$ ($m \equiv 5 \pmod{9}$), and $\lambda^{\alpha - 1}$ ($m \equiv 8 \pmod{9}$). For $c : [3^k] \to \R$ and $r \in [3^{k-1}]$, set
+\[
+\bar{c}_{k-1}(r) := \min_{j \in \{0,1,2\}} c(r + j \cdot 3^{k-1}), \qquad
+\osc_k(c; r) := \frac{1}{3}\sum_{j=0}^{2} c(r + j \cdot 3^{k-1}) - \bar{c}_{k-1}(r) \ge 0.
+\]
+With $(S c)(m) := c(4m \bmod 3^k)$ and $f_{k,\lambda}(c)(m) := \sigma_m(\lambda)\,\bar{c}_{k-1}(\tau_k(m))$, define $(G_{k,\lambda} c)(m) := \lambda^{-2}(S c)(m) + f_{k,\lambda}(c)(m)$. A vector $c$ is \emph{feasible for $\LNT(\lambda)$} if $c \ge 1$ and $c \le G_{k,\lambda} c$; set $\lambda_k := \sup\{\lambda \in [1, 2] : \LNT(\lambda) \text{ is feasible}\}$ and $\cmax := \inf\{\max_m c(m) : c \text{ feasible for } \LNT(\lambda_k)\}$. Replacing $\bar{c}_{k-1}$ in $G_{k,2}$ by the uniform $3$-lift fiber average defines the linear averaged twin
+\begin{equation}\label{eq:A_KL}
+(A_k v)(m) := \frac{1}{4} v(4m \bmod 3^k) + \frac{\sigma_m(2)}{3} \sum_{j=0}^{2} v\bigl(\tau_k(m) + j \cdot 3^{k-1}\bigr).
+\end{equation}
+\end{definition}
 
-\begin{table}[htbp]
-\centering
-\caption{Classical $q = 3$ nonlinear eigenproblem scaling ($k = 2..14$, Rust \texttt{h013-kl-duality}, $8$ threads). Column ``Ratio'' is $\tilde{C}_k^{\max}/\tilde{C}_{k-1}^{\max}$; ``\textbf{T5b} err'' is the absolute residual of~\eqref{eq:osc_identity}; $r_{\log}$ is Pearson correlation between $\log c_k^\ast$ and $\log \rho_k$; ``Mod-$9$ osc'' gives the share of $\sum_r \osc_k(c_k^\ast; r)$ at $r \equiv 2, 5, 8 \pmod{9}$.}
-\label{tab:q3_scaling}
-\small
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rrrrrrrrrrl@{}}
-\toprule
-$k$ & $N_k$ & $\lambda_k$ & $\gamma_k = \log_2 \lambda_k$ & $\cmax$ & Ratio & $1 - \Phi_3(\lambda_k)$ & \textbf{T5b} err & $r_{\log}$ & $v_3(\arg\max + 1)$ & Mod-$9$ osc $(2 / 5 / 8)$ \\
-\midrule
-$2$  & $3$           & $1.3534001$ & $0.4365884$ & $1.8317$   & ---      & $0.343730$ & $1.8\times 10^{-14}$ & $0.96803$ & $1$  & $1.0000 / 0.0000 / 0.0000$ \\
-$3$  & $9$           & $1.5275951$ & $0.6112622$ & $3.4882$   & $1.9044$ & $0.191322$ & $1.1\times 10^{-14}$ & $0.91243$ & $2$  & $0.1877 / 0.0804 / 0.7319$ \\
-$4$  & $27$          & $1.6122874$ & $0.6891089$ & $5.4952$   & $1.5754$ & $0.138435$ & $7.3\times 10^{-15}$ & $0.95405$ & $3$  & $0.2703 / 0.1040 / 0.6257$ \\
-$5$  & $81$          & $1.6627599$ & $0.7335799$ & $9.0756$   & $1.6516$ & $0.111881$ & $6.5\times 10^{-16}$ & $0.96764$ & $3$  & $0.3120 / 0.1129 / 0.5751$ \\
-$6$  & $243$         & $1.6944520$ & $0.7608188$ & $12.8769$  & $1.4188$ & $0.096848$ & $8.7\times 10^{-15}$ & $0.97610$ & $4$  & $0.3437 / 0.1197 / 0.5365$ \\
-$7$  & $729$         & $1.7201909$ & $0.7825687$ & $20.1964$  & $1.5684$ & $0.085489$ & $5.2\times 10^{-15}$ & $0.97958$ & $5$  & $0.3578 / 0.1209 / 0.5212$ \\
-$8$  & $2{,}187$     & $1.7449635$ & $0.8031969$ & $29.1316$  & $1.4424$ & $0.075230$ & $1.6\times 10^{-15}$ & $0.98220$ & $6$  & $0.3636 / 0.1194 / 0.5170$ \\
-$9$  & $6{,}561$     & $1.7615325$ & $0.8168311$ & $43.3393$  & $1.4877$ & $0.068716$ & $3.8\times 10^{-15}$ & $0.98360$ & $7$  & $0.3671 / 0.1183 / 0.5146$ \\
-$10$ & $19{,}683$    & $1.7771263$ & $0.8295463$ & $64.9800$  & $1.4993$ & $0.062829$ & $3.6\times 10^{-15}$ & $0.98496$ & $6$  & $0.3683 / 0.1166 / 0.5151$ \\
-$11$ & $59{,}049$    & $1.7922310$ & $0.8417566$ & $98.4010$  & $1.5143$ & $0.057344$ & $2.0\times 10^{-15}$ & $0.98559$ & $7$  & $0.3689 / 0.1148 / 0.5163$ \\
-$12$ & $177{,}147$   & $1.8064236$ & $0.8531363$ & $146.9677$ & $1.4936$ & $0.052378$ & $9.2\times 10^{-15}$ & $0.98646$ & $8$  & $0.3693 / 0.1132 / 0.5176$ \\
-$13$ & $531{,}441$   & $1.8188238$ & $0.8630058$ & $223.5282$ & $1.5209$ & $0.048183$ & $1.0\times 10^{-14}$ & $0.98719$ & $9$  & $0.3695 / 0.1117 / 0.5188$ \\
-$14$ & $1{,}594{,}323$ & $1.8307724$ & $0.8724524$ & $339.2574$ & $1.5177$ & $0.044265$ & $3.2\times 10^{-15}$ & $0.98788$ & $10$ & $0.3695 / 0.1102 / 0.5202$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-Table~\ref{tab:q3_scaling} reports full $q = 3$ scaling through $k = 14$. Across $k = 2..11$, our values match Krasikov and Lagarias~\cite[Table~2]{KrasikovLagarias2003} within $\le 9 \times 10^{-7}$ in $\lambda_k$, $\le 1.7 \times 10^{-6}$ in $\gamma_k$, and $\le 2.5 \times 10^{-4}$ in $\cmax$ (reflecting Applegate's published LP tolerance), and across $k = 12..14$ they match~\cite{SharpeCollatz2026} float bisection within $\le 2 \times 10^{-7}$. Three empirical phenomena stand out:
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.94\linewidth]{figures/h013_fig1_kl_h010_bridge.png}
-\caption{Quantitative \texttt{KL}--\texttt{H010} bridge (\texttt{H013-a}): (a) log-density scatter of optimal Krasikov--Lagarias eigenvector $c_k^\ast$ vs.\ \texttt{H010} stationary density $\rho_k$ at $k = 9$ ($r_{\log} = 0.9836$, rising to $0.98788$ at $k = 14$); (b) minimal spread $\cmax$ across $k = 2..14$ tracking the $(3/2)^k$ growth slope of \texttt{H010}'s $-1$ fixed-point singularity.}
-\label{fig:fig1_bridge}
-\end{figure}
-
-\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-    \item \textbf{Origin of $\cmax$ and \texttt{H010} bridge (\texttt{H013-a}, Figure~\ref{fig:fig1_bridge}):} For every $k \in \{10, 11, 12, 13, 14\}$, $v_3(\arg\max c_k^\ast + 1) = k - 4$, locating the peak inside the shrinking $3$-adic ball $-1 + 3^{k-4}\Z_3$ tied to the $-1$ fixed-point singularity proved in~\cite[\texttt{H010}]{Antelo2026H010H012}. Every consecutive spread ratio $\tilde{C}_{k+1}^{\max}/\tilde{C}_k^{\max}$ for $k \ge 8$ lies in $[1.4877, 1.5209]$, matching the $(3/2)^k$ growth of $\rho_k(-1)$ (and substantially exceeding $\lambda_k^{\alpha - 1} \approx 1.425$). The log-density Pearson correlation $r(\log c_k^\ast, \log \rho_k)$ dips from $0.96803$ ($k=2$) to $0.91243$ ($k=3$) and then rises monotonically across $k = 3..14$ to $0.98788$ (Spearman rises monotonically across $k = 2..14$ from $0.50000$ to $0.98811$). Yet plugging raw $\rho_k$ directly into $G_{k,\lambda}$ certifies only $\gamma_{\mathrm{H010}}(k) = 0$ across our Python verification range $k = 2..10$: $\rho_k$ drops too sharply across worst-case dead-leaf fibers to satisfy the pointwise $\min$-inequality directly, showing that $c_k^\ast$ behaves as a fiber-min-regularized counterpart of $\rho_k$.
-
-    \item \textbf{Power-law decay of $1 - \Phi_3(\lambda_k)$ and spatial localization (\texttt{H013-b}, Figure~\ref{fig:fig2_decay}):} Over $k = 4..14$ ($11$ levels), the exact oscillation gap follows the power law
-    \[
-    1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897} \qquad (R^2 = 0.99813,\ \mathrm{RMSE} = 0.001030),
-    \]
-    outperforming exponential decay ($0.1903\,e^{-0.1081 k}$, $R^2 = 0.97961$, $\mathrm{RMSE} = 0.005145$) by $4.99\times$ in RMSE. Likewise, $1 - \gamma_k \approx 0.8307\,k^{-0.6970}$ ($R^2 = 0.99596$, $\mathrm{RMSE} = 0.003215$) beats exponential decay ($\mathrm{RMSE} = 0.007936$) by $2.47\times$ in RMSE. Spatially, fiber oscillation is \emph{not} concentrated at immediate dead-leaf residues $r \equiv 5 \pmod{9}$ (only $11.02\%$ at $k = 14$, since $c_k(5) = \lambda_k^{-2} c_k(4r)$ compresses amplitude); instead, $r \equiv 8 \pmod{9}$ carries $52.02\%$ and $r \equiv 2 \pmod{9}$ carries $36.95\%$, locking cleanly by $k \ge 8$.
-
-    \item \textbf{Epistemic guard:} While power-law decay across $k = 4..14$ is consistent with $\lambda_k \to 2$ at an algebraic rate $1 - \gamma_k \asymp k^{-0.70}$, finite-$k$ fits cannot establish asymptotic convergence, and $\lim_{k\to\infty}\lambda_k = 2$ remains strictly open.
+\begin{lemma}[Spine Hamiltonian cycle, branch bijectivity, and lift coverage]\label{lem:spine_geom}
+For every $k \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item $\ord_{3^k}(4) = 3^{k-1} = N_k$, so $m \mapsto 4m \bmod 3^k$ acts as a single Hamiltonian cycle on $[3^k]$.
+    \item Both $\tau_k|_{\{m \in [3^k] : m \equiv 2 \pmod{9}\}}$ and $\tau_k|_{\{m \in [3^k] : m \equiv 8 \pmod{9}\}}$ biject onto $[3^{k-1}]$.
+    \item For $k \ge 3$ and any $r \in [3^{k-1}]$ with $r \equiv 2$ or $8 \pmod{9}$, as $j$ ranges over $\{0, 1, 2\}$, $\tau_k(r + j\cdot 3^{k-1})$ sweeps all three lifts $\tau_{k-1}(r) + t\cdot 3^{k-2}$ ($t \in \{0, 1, 2\}$) in $[3^{k-1}]$.
 \end{enumerate}
+\end{lemma}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.94\linewidth]{figures/h013_fig2_oscillation_decay.png}
-\caption{Fiber-oscillation decay and localization (\texttt{H013-b}, $k = 2..14$): (a) power-law dominance for $1 - \Phi_3(\lambda_k)$ ($4.99\times$ RMSE over exponential) and $1 - \gamma_k$ ($2.47\times$ RMSE); (b) mod-$9$ oscillation shares locking at $(0.3695, 0.1102, 0.5202)$, with $r \equiv 8 \pmod{9}$ carrying over half of total fiber oscillation.}
-\label{fig:fig2_decay}
-\end{figure}
+\begin{proof}
+(1) Lifting the Exponent gives $4^{3^r} \equiv 1 + 3^{r+1} \pmod{3^{r+2}}$ for all $r \ge 0$, so $4^{3^{k-1}} \equiv 1 \pmod{3^k}$ while $4^{3^{k-2}} \not\equiv 1 \pmod{3^k}$, forcing $\ord_{3^k}(4) = 3^{k-1}$. Since $\gcd(m, 3) = 1$ and $4m \equiv m \equiv 2 \pmod{3}$, $\{4^t m \bmod 3^k\}$ exhausts $[3^k]$. (2) Writing $m = 9t + 2$ gives $(4m - 2)/3 = 12t + 2 \equiv 2 \pmod{3}$ and $m = 9t + 8$ gives $(2m - 1)/3 = 6t + 5 \equiv 2 \pmod{3}$; $\gcd(4, 3) = \gcd(2, 3) = 1$ yields injectivity between sets of equal cardinality $3^{k-2}$. (3) Adding $j \cdot 3^{k-1}$ shifts $\tau_k$ modulo $3^{k-1}$ by $4j\cdot 3^{k-2} \equiv j\cdot 3^{k-2}$ ($r \equiv 2 \pmod{9}$) or $2j\cdot 3^{k-2}$ ($r \equiv 8 \pmod{9}$), both permuting $\{0, 1, 2\}$ modulo $3$.
+\end{proof}
 
-\subsection{Generalized \texorpdfstring{$3n-1$, $5n+1$, and $7n+1$}{3n-1, 5n+1, and 7n+1} Active-Coset Eigenproblems}
+By Lemma~\ref{lem:spine_geom}(1), $S^{N_k} = I$, so for $\lambda > 1$ the positive inverse
+\begin{equation}\label{eq:spine_inv}
+\bigl((I - \lambda^{-2} S)^{-1} v\bigr)(m) = \frac{1}{1 - \lambda^{-2N_k}} \sum_{t=0}^{N_k - 1} \lambda^{-2t}\, v(4^t m \bmod 3^k)
+\end{equation}
+defines the positive, order-preserving, degree-$1$ homogeneous spine-folded operator $\Fop_{k,\lambda}(c) := (I - \lambda^{-2} S)^{-1} f_{k,\lambda}(c)$.
 
-For $3n-1$ across $k = 2..8$, the Rust active-coset solver agrees bit-for-bit with $3n+1$ (maximum absolute difference $0.000\times 10^0$ across $\lambda_k$, $\gamma_k$, and $\cmax$), confirming Theorem~\ref{thm:T5c}(1). For $5n+1$ ($k = 2..9$, $594\text{ ms}$ at $k = 9$) and $7n+1$ ($k = 2..8$, $1{,}214\text{ ms}$ at $k = 8$), Collatz--Wielandt iteration on the folded single-cycle active coset $[q^k]$ converges cleanly ($\mathrm{eig\_gap} \le 8.2 \times 10^{-14}$, \textbf{T5b} residual $\le 2.8 \times 10^{-14}$) with strictly increasing $\gamma_k(q)$ confined strictly below the exact Galton--Watson ceilings $\gamma_{\mathrm{crit}}(5) = 0.6509186$ and $\gamma_{\mathrm{crit}}(7) = 0.3735010$ (Table~\ref{tab:gen_q} and Figure~\ref{fig:fig3_q_phase}).
+\subsection{Explicit Universal Spread Bound and Independent Acyclic Companion Proofs (\texorpdfstring{\textbf{T1}--\textbf{T4}}{T1--T4})}
+
+\begin{theorem}[\textbf{T1}: Spine-folded equivalence, explicit spread bound $4^{3^{k-1}-1}$, and attainment]\label{thm:T1}
+For every $k \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item $\frac{4}{3} \le \lambda_2 \le \lambda_3 \le \cdots \le \lambda_k \le 2$.
+    \item If $\lambda > 1$ and $c > 0$ satisfies $c \le G_{k,\lambda}(c)$, then $y := \Fop_{k,\lambda}(c)$ satisfies $c \le y \le G_{k,\lambda}(y)$ and the explicit universal cone bound
+    \begin{equation}\label{eq:cone_bound}
+    \frac{\max_{m \in [3^k]} y(m)}{\min_{m \in [3^k]} y(m)} \le \lambda^{2(N_k - 1)}.
+    \end{equation}
+    \item $\lambda_k$ is attained by a feasible $c^\ast$ for $\LNT(\lambda_k)$ satisfying $1 \le c^\ast(m) \le 4^{N_k - 1}$ for all $m \in [3^k]$; in particular, $\cmax \le 4^{3^{k-1}-1} < \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) At $k = 2$, $\lambda = 4/3$: since $2^3 < 3^2$, $\alpha > 3/2$ gives $(4/3)^{2(\alpha - 1)} > 4/3 > (8/7)^2$, so $(4/3)^{\alpha - 1} \ge 8/7$ and $(4/3)^{\alpha - 2} \ge 6/7$. Setting $c(2) = 16/9$, $c(5) = 1$, $c(8) = 191/112$ satisfies $c \ge 1$ and $c \le G_{2,4/3}(c)$ directly, giving $\lambda_2 \ge 4/3$. Fiber-constant lifting $u(m + j\cdot 3^k) := c(m)$ gives $\lambda_k \le \lambda_{k+1}$.
+(2) Applying the nonnegative inverse $(I - \lambda^{-2} S)^{-1}$ to $(I - \lambda^{-2} S)c \le f_{k,\lambda}(c)$ yields $c \le y := \Fop_{k,\lambda}(c)$, hence $(I - \lambda^{-2} S)y = f_{k,\lambda}(c) \le f_{k,\lambda}(y)$ and $y \le G_{k,\lambda}(y)$. Since $y \ge \lambda^{-2} S y$ pointwise, $y(4m \bmod 3^k) \le \lambda^2 y(m)$ for all $m$; walking at most $N_k - 1$ steps from $\arg\min y$ to $\arg\max y$ along the single cycle of Lemma~\ref{lem:spine_geom}(1) yields~\eqref{eq:cone_bound}.
+(3) Picking $\lambda_n \to \lambda_k$ with feasible $c^{(n)} \ge 1$, normalizing $\tilde{y}^{(n)} := \Fop_{k,\lambda_n}(c^{(n)})/\min \Fop_{k,\lambda_n}(c^{(n)}) \in [1, 4^{N_k - 1}]^{N_k}$, and passing to a convergent subsequence by Bolzano--Weierstrass yields $c^\ast \in [1, 4^{N_k - 1}]^{N_k}$ feasible for $\LNT(\lambda_k)$.
+\end{proof}
+
+\begin{lemma}[Fiber-constant descent]\label{lem:descent}
+For $k \ge 3$ and $\lambda \ge 1$, if $c$ is feasible for $\LNT(\lambda)$ and constant on every fiber modulo $3^{k-1}$ ($c(r + j\cdot 3^{k-1}) = d(r)$), then $d$ is feasible for $L_{k-1}^{\mathrm{NT}}(\lambda)$.
+\end{lemma}
+
+\begin{proof}
+For $r \equiv 5 \pmod{9}$, feasibility at $j = 0$ suffices. For $r \equiv 2$ or $8 \pmod{9}$, taking the minimum over $j \in \{0, 1, 2\}$ in $d(r) \le \lambda^{-2} d(4r \bmod 3^{k-1}) + \sigma_r(\lambda)\,d(\tau_k(r + j\cdot 3^{k-1}))$ and applying Lemma~\ref{lem:spine_geom}(3) yields $d(r) \le (G_{k-1,\lambda} d)(r)$.
+\end{proof}
+
+\begin{theorem}[\textbf{T2}--\textbf{T4}: Non-circular sum-sandwich ceiling, exact equality, and strict monotonicity]\label{thm:T2T4}
+For every $k \ge 2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{(\textbf{T2}) Strict ceiling:} $\lambda_k < 2$ strictly (proved before \textbf{T3}).
+    \item \emph{(\textbf{T3}) Universal exact equality:} Every feasible $c^\ast$ of $\LNT(\lambda_k)$ satisfies $c^\ast(m) = (G_{k,\lambda_k} c^\ast)(m)$ for all $m \in [3^k]$.
+    \item \emph{(\textbf{T4}) Strict monotonicity:} $\lambda_k < \lambda_{k+1}$ strictly (independently confirming~\cite{FourierWren2026,ElJaouhari2026}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Induct on $k \ge 2$. If $\lambda_k = 2$, take $c^\ast \ge 1$ feasible for $\LNT(2)$ (Theorem~\ref{thm:T1}(3)). Summing $c^\ast \le G_{k,2} c^\ast$ via Lemma~\ref{lem:spine_geom}(1)--(2) with $2^{\alpha - 2} + 2^{\alpha - 1} = 9/4$ gives the sum sandwich $\sum c^\ast \le \frac{1}{4}\sum c^\ast + \frac{9}{4}\sum \bar{c}_{k-1}^\ast \le \sum c^\ast$, forcing exact equality $c^\ast = G_{k,2} c^\ast$ and fiber constancy $c^\ast(r + j\cdot 3^{k-1}) = \bar{c}_{k-1}^\ast(r)$. At $k = 2$ this contradicts $c^\ast(5) = \frac{1}{4} c^\ast(2)$; for $k \ge 3$, Lemma~\ref{lem:descent} gives $\lambda_{k-1} = 2$, contradicting the induction hypothesis.
+
+(2) If $c^\ast(m_0) < (G_{k,\lambda_k} c^\ast)(m_0)$ at some $m_0$, then strict positivity of $(I - \lambda_k^{-2} S)^{-1}$ in~\eqref{eq:spine_inv} yields $\Fop_{k,\lambda_k}(c^\ast)(m) > c^\ast(m)$ for all $m \in [3^k]$. By continuity and $\lambda_k < 2$ (part~1), some $\lambda' \in (\lambda_k, 2]$ satisfies $y' := \Fop_{k,\lambda'}(c^\ast) \ge c^\ast \ge 1$, giving $y' \le G_{k,\lambda'}(y')$ and contradicting the definition of $\lambda_k$.
+
+(3) Induct on $k \ge 2$. If $\lambda_{k+1} = \lambda_k$, lift a feasible $c_k^\ast$ to the fiber-constant vector $u(m_0 + j\cdot 3^k) := c_k^\ast(m_0)$ feasible for $L_{k+1}^{\mathrm{NT}}(\lambda_{k+1})$. Applying part~(2) at both levels $k$ and $k + 1$ for every $m_0 \equiv 8 \pmod{9}$ and $j \in \{0, 1, 2\}$ forces $c_k^\ast(\tau_{k+1}(m_0 + j\cdot 3^k)) = \bar{c}_{k-1}^\ast(\tau_k(m_0))$. By Lemma~\ref{lem:spine_geom}(2)--(3), $c_k^\ast$ is constant on every fiber modulo $3^{k-1}$, contradicting $c_2^\ast(5) = \lambda_2^{-2} c_2^\ast(2)$ at $k = 2$ and contradicting $\lambda_{k-1} < \lambda_k$ via Lemma~\ref{lem:descent} for $k \ge 3$.
+\end{proof}
+
+\begin{corollary}[Exact exponential solution of $\Ik$ and sharpness against $\LEL$]\label{cor:sharpness_Ik}
+For every $k \ge 2$ and every feasible $c^\ast$ of $\LNT(\lambda_k)$, $\phi_k^m(y) := c^\ast(m)\lambda_k^y$ is strictly positive, monotone nondecreasing, satisfies the min-form difference system $\Ik$ with exact equality for every $y \in \R$, and admits no exponential lower bound $\Delta \mu^y \le \phi_k^m(y)$ on $[2, \infty)$ for any $\Delta > 0$ and $\mu > \lambda_k$ (machine-checked via Bernoulli's inequality in \texttt{H013Sharpness.lean}). Combining this with~\cite[Theorems~3.2, 4.1, and 5.1]{KrasikovLagarias2003} (paper corollary), no derived system implied by $\Ik$ alone (in particular $\LEL(\mu)$) can certify $\mu > \lambda_k$.
+\end{corollary}
+
+\subsection{Standalone Finite-Level \texorpdfstring{\texttt{KL}--\texttt{H010}}{KL-H010} Marginal Consistency (\texorpdfstring{\textbf{T5a}}{T5a}) and Oscillation Identity (\texorpdfstring{\textbf{T5b}}{T5b})}
+
+For $y \in \Z/3^k\Z$ with $3 \nmid y$, define $c_0(y) := (4y - 1)/3 \bmod 3^{k-1}$ ($y \equiv 1 \pmod{3}$) and $(2y - 1)/3 \bmod 3^{k-1}$ ($y \equiv 2 \pmod{3}$), and $\mathrm{marg}_k(\pi)(z) := \sum_{j=0}^{2} \pi(z + j\cdot 3^{k-1})$. Define the mean-$1$ restricted density $\rho_k : [3^k] \to \R_{>0}$ recursively by
+\begin{equation}\label{eq:h010_recurrence}
+\rho_1(2) = 1, \qquad
+\rho_k(m) = \frac{1}{4}\rho_k(4m \bmod 3^k) + \sigma_m(2)\,\rho_{k-1}(\tau_k(m)) \quad (k \ge 2,\, m \in [3^k]),
+\end{equation}
+and extend $\rho_k$ to a probability measure $\pi_k$ on $\Z/3^k\Z$ by setting $\pi_k(y) := 0$ ($3 \mid y$), $\pi_k(y) := \frac{2}{3}\cdot 3^{-(k-1)}\rho_k(y)$ ($y \equiv 2 \pmod{3}$), and $\pi_k(y) := \frac{1}{2}\pi_k(2y \bmod 3^k)$ ($y \equiv 1 \pmod{3}$).
+
+\begin{theorem}[\textbf{T5a}: Standalone finite-level \texttt{KL}--\texttt{H010} unification and marginal consistency]\label{thm:T5a}
+For every $k \ge 2$, the linear averaged operator $A_k$ of~\eqref{eq:A_KL} satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+    \item \emph{Column-stochasticity:} $\sum_{m \in [3^k]} (A_k v)(m) = \sum_{m \in [3^k]} v(m)$ for all $v$.
+    \item \emph{Uniqueness via single-cycle transitivity:} If $v > 0$ satisfies $A_k v = v$ and $A_k w = w$, then $w = t v$ for a unique $t \in \R$.
+    \item \emph{Cross-level marginal consistency:} The recursively defined density $\rho_k > 0$ in~\eqref{eq:h010_recurrence} satisfies
+    \begin{equation}\label{eq:marginal_consistent}
+    \frac{1}{3}\sum_{j=0}^{2} \rho_k(r + j\cdot 3^{k-1}) = \rho_{k-1}(r) \qquad (\forall r \in [3^{k-1}]).
+    \end{equation}
+    \item \emph{Exact finite \texttt{H010} identification:} $A_k \rho_k = \rho_k$; $v_k(m) := \frac{3}{2}\pi_k(m)$ is the unique probability-normalized right eigenvector of $A_k$; and $\pi_k$ satisfies $\sum_y \pi_k(y) = 1$, $\pi_k(y) = 0$ on $3 \mid y$, $\pi_k(2y \bmod 3^k) = 2\pi_k(y)$ on $y \equiv 1 \pmod{3}$, and the exact \texttt{H010} spine-step equation $4\pi_k(y) = \mathrm{marg}_k(\pi_k)(c_0(y)) + \pi_k(4y \bmod 3^k)$ for all $y \equiv 1 \pmod{3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Summing~\eqref{eq:A_KL} via Lemma~\ref{lem:spine_geom}(1)--(2) gives $(\frac{1}{4} + \frac{3}{4})\sum v = \sum v$.
+
+(2) Setting $t := \max_m w(m)/v(m)$ attained at $m_0$, $u := t v - w \ge 0$ satisfies $A_k u = u$ and $u(m_0) = 0$, which forces $u(4m \bmod 3^k) = 0$ inductively around the single Hamiltonian cycle of Lemma~\ref{lem:spine_geom}(1).
+
+(3) Induct on $k \ge 2$: at $k = 2$, summing~\eqref{eq:h010_recurrence} over $\{2, 5, 8\}$ yields $\frac{1}{3}\sum \rho_2 = \rho_1(2) = 1$. For $k \ge 3$, set $s(r) := \frac{1}{3}\sum_{j=0}^{2} \rho_k(r + j\cdot 3^{k-1})$; averaging~\eqref{eq:h010_recurrence} over $j \in \{0,1,2\}$ and invoking Lemma~\ref{lem:spine_geom}(3) with the induction hypothesis yields $(I - \frac{1}{4}S)s = (I - \frac{1}{4}S)\rho_{k-1}$, hence $s = \rho_{k-1}$.
+
+(4) Substituting~\eqref{eq:marginal_consistent} into~\eqref{eq:h010_recurrence} gives $A_k \rho_k = \rho_k$ and $\sum \rho_k = 3^{k-1}$. Checking the three cases $z \equiv 5, 8, 2 \pmod{9}$ verifies
+\[
+2\pi_k(z) = \mathrm{marg}_k(\pi_k)(c_0(z)) + \pi_k(2z \bmod 3^k) \qquad (\forall z \in [3^k]),
+\]
+and setting $z := 2y \bmod 3^k$ for $y \equiv 1 \pmod{3}$ yields $4\pi_k(y) = \mathrm{marg}_k(\pi_k)(c_0(y)) + \pi_k(4y \bmod 3^k)$.
+\end{proof}
+
+\begin{theorem}[\textbf{T5b}: Exact fiber-oscillation identity]\label{thm:T5b}
+For every $k \ge 2$ and every feasible vector $c^\ast$ of $\LNT(\lambda_k)$,
+\begin{equation}\label{eq:osc_identity}
+\frac{\sum_{r \in [3^{k-1}]} \osc_k(c^\ast; r)}{\frac{1}{3}\sum_{m \in [3^k]} c^\ast(m)} = 1 - \Phi_3(\lambda_k), \qquad \Phi_3(\lambda) = \frac{3(\lambda - 1)}{\lambda^{\log_2 3}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Summing $c^\ast = G_{k,\lambda_k} c^\ast$ (Theorem~\ref{thm:T2T4}(2)) over $[3^k]$ via Lemma~\ref{lem:spine_geom}(1)--(2) gives $(1 - \lambda_k^{-2})\sum c^\ast = (\lambda_k^{\alpha - 1} + \lambda_k^{\alpha - 2})\sum \bar{c}_{k-1}^\ast$, whence $\sum \bar{c}_{k-1}^\ast / (\frac{1}{3}\sum c^\ast) = 3(1 - \lambda_k^{-2})/(\lambda_k^{\alpha - 1} + \lambda_k^{\alpha - 2}) = 3(\lambda_k - 1)\lambda_k^{-\alpha} = \Phi_3(\lambda_k)$. Subtracting from $1$ yields~\eqref{eq:osc_identity}.
+\end{proof}
+
+\section{Multi-\texorpdfstring{$q$}{q} Active-Coset Scaling and Fine-Structure Probes of Open \texorpdfstring{$O(1/k)$}{O(1/k)} Sharpness}\label{sec:empirical}
+
+All algebraic identities were cross-checked by an independent exact rational Python oracle (\path{research/H013_kl_spine_duality/experiment.py}, \texttt{unittest}: $5/5$ pass in $1.19\text{ s}$) and scaled via a zero-dependency native Rust crate (\path{native/crates/h013-kl-duality}, using \texttt{std} and \texttt{collatz-core} only with \texttt{\#![forbid(unsafe\_code)]}, $5/5$ unit tests pass, $0$ \texttt{clippy} warnings). Using Collatz--Wielandt bisection with Neumaier-compensated sums on $8$ threads, \texttt{h013-kl-duality} solved the full multi-$q$ suite---$q = 3$ ($k = 2..14$, $N_{14} = 1{,}594{,}323$), $3n-1$ ($k = 2..8$), $5n+1$ ($k = 2..9$, $N_9 = 390{,}625$), and $7n+1$ ($k = 2..8$, $N_8 = 823{,}543$)---in $11.41\text{ s}$ with $71.80\text{ MiB}$ peak RSS ($1{,}067\times$ speedup over Python at $k = 10$; max $q = 3$ parity diff $5.06 \times 10^{-14}$ in $\lambda_k$, $4.32 \times 10^{-13}$ relative in $\cmax$, $2.30 \times 10^{-12}$ max generalized-$q$ diff, $100\%$ identical $\arg\max_m$ and $\arg\min_m$).
+
+\subsection{Supercritical \texorpdfstring{$5n+1$ and $7n+1$}{5n+1 and 7n+1} Active-Coset Eigenproblems and \texorpdfstring{$3n-1$}{3n-1} Conjugacy (\texorpdfstring{\texttt{H013-c}}{H013-c})}
+
+For $3n-1$ across $k = 2..8$, the Rust active-coset solver agrees bit-for-bit with $3n+1$ (maximum absolute difference $0.000\times 10^0$ across $\lambda_k$, $\gamma_k$, and $\cmax$), confirming Theorem~\ref{thm:T5c}(1). For $5n+1$ ($k = 2..9$, $594\text{ ms}$ at $k = 9$) and $7n+1$ ($k = 2..8$, $1{,}214\text{ ms}$ at $k = 8$), Collatz--Wielandt iteration on the folded single-cycle active coset $[q^k]$ converges cleanly ($\mathrm{eig\_gap} \le 8.2 \times 10^{-14}$, oscillation-identity residual~\eqref{eq:gen_q_osc_bound} $\le 2.8 \times 10^{-14}$) with strictly increasing $\gamma_k(q)$ confined strictly below the exact Galton--Watson ceilings $\gamma_{\mathrm{crit}}(5) = 0.6509186$ and $\gamma_{\mathrm{crit}}(7) = 0.3735010$ proved in Theorem~\ref{thm:T5d} (Table~\ref{tab:gen_q} and Figure~\ref{fig:fig3_q_phase}).
 
 \begin{table}[htbp]
 \centering
-\caption{Active-coset nonlinear eigenproblem for supercritical $5n+1$ ($k = 2..9$, ceiling $\gamma_{\mathrm{crit}} = 0.6509186$) and $7n+1$ ($k = 2..8$, ceiling $\gamma_{\mathrm{crit}} = 0.3735010$), computed in Rust \texttt{h013-kl-duality}.}
+\caption{Active-coset nonlinear eigenproblem for supercritical $5n+1$ ($k = 2..9$, Galton--Watson ceiling $\gamma_{\mathrm{crit}} = 0.6509186$) and $7n+1$ ($k = 2..8$, ceiling $\gamma_{\mathrm{crit}} = 0.3735010$), computed in Rust \texttt{h013-kl-duality}.}
 \label{tab:gen_q}
 \small
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Map & $k$ & $N_k = q^{k-1}$ & $\lambda_k(q)$ & $\gamma_k(q)$ & $\cmax$ & $1 - \Phi_q(\lambda_k)$ & \textbf{T5b} err \\
+Map & $k$ & $N_k = q^{k-1}$ & $\lambda_k(q)$ & $\gamma_k(q)$ & $\cmax$ & $1 - \Phi_q(\lambda_k)$ & Osc.\ eq.\ err \\
 \midrule
 $5n+1$ & $2$ & $5$         & $1.1956501$ & $0.2577953$ & $2.0437$   & $0.353961$ & $6.6\times 10^{-15}$ \\
 $5n+1$ & $3$ & $25$        & $1.2290544$ & $0.2975487$ & $4.3566$   & $0.290535$ & $1.4\times 10^{-14}$ \\
@@ -569,61 +345,110 @@ $7n+1$ & $8$ & $823{,}543$ & $1.2186363$ & $0.2852676$ & $150.4647$ & $0.121501$
 \end{figure}
 
 \begin{remark}[Honest non-separation for $q = 5, 7$ decay shapes]
-On $k = 3..9$ ($5n+1$) and $k = 3..8$ ($7n+1$), power-law fits to $1 - \Phi_q(\lambda_k)$ yield exponents $\beta \approx 0.997, 0.998$ ($R^2 = 0.9946, 0.9964$), but the exponential-to-power-law RMSE ratios ($1.43\times$ and $1.38\times$) stay below our pre-registered $1.5\times$ separation threshold. We therefore do not claim functional-form separation between power-law and exponential decay for $q \ge 5$.
+On $k = 3..9$ ($5n+1$) and $k = 3..8$ ($7n+1$), power-law fits to $1 - \Phi_q(\lambda_k)$ yield exponents $\beta \approx 0.997, 0.998$ ($R^2 = 0.9946, 0.9964$), while exponential-to-power-law RMSE ratios ($1.43\times$ and $1.38\times$) stay below our pre-registered $1.5\times$ separation threshold. Whether $\lim_{k\to\infty}\gamma_k(q) = \gamma_{\mathrm{crit}}(q)$ for $q > 4$ remains open.
 \end{remark}
 
-\section{Lean~4 + Mathlib4 Verification Architecture}\label{sec:lean}
+\subsection{Fine Structure at \texorpdfstring{$q = 3$ ($k = 2..14$)}{q = 3 (k = 2..14)}: Probing the Open Sharpness of \texorpdfstring{$O(1/k)$}{O(1/k)}}
 
-Unlike our earlier \texttt{Init}-only modules \texttt{H003}--\texttt{H012} (kept completely untouched in \texttt{formal/} on Lean~\texttt{v4.36.0} for companion preprint reproducibility), \texttt{H013} requires real analysis ($\log_2 3$, real powers $\lambda^\alpha$, Bolzano--Weierstrass compactness on $[1, 4^{N_k - 1}]^{N_k}$, continuity on finite spaces, and $\Z/p^k\Z$ multiplicative orders). We therefore constructed a standalone Lake package \texttt{formal\_mathlib/} pinned to \texttt{leanprover/lean4:v4.37.1} and \texttt{Mathlib4 v4.37.1} (using Lean~4's module system with zero warnings across all $4{,}229$ build jobs).
+While $2 - \lambda_k \le M/k$ is established in~\cite{FourierWren2026,ElJaouhari2026}, the exact asymptotic rate (whether $2 - \lambda_k \asymp 1/k$ is sharp) and the spatial geometry of the optimal nonlinear eigenvectors $c_k^\ast$ remain open. Table~\ref{tab:q3_scaling} reports full $q = 3$ fine-structure diagnostics through $k = 14$ (matching~\cite[Table~2]{KrasikovLagarias2003} on $k = 2..11$ within $\le 9 \times 10^{-7}$ in $\lambda_k$ and~\cite{SharpeCollatz2026} on $k = 12..14$ within $\le 2 \times 10^{-7}$).
 
 \begin{table}[htbp]
 \centering
-\caption{Lean~4 + Mathlib4 verification ledger for \texttt{H013} (\texttt{formal\_mathlib/CollatzAnalytic/}, $3{,}529$ total lines including the $6$-line umbrella file \texttt{CollatzAnalytic.lean}). Counts list all public \texttt{theorem} and \texttt{lemma} declarations ($95$ theorems $+ 71$ lemmas $= 166$). All $23$ audited headline theorems depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe}.}
-\label{tab:lean}
+\caption{Classical $q = 3$ eigenvector fine structure ($k = 2..14$, Rust \texttt{h013-kl-duality}, $8$ threads). Column ``Ratio'' is $\tilde{C}_k^{\max}/\tilde{C}_{k-1}^{\max}$; ``\textbf{T5b} err'' is the residual of~\eqref{eq:osc_identity}; $r_{\log}$ is Pearson correlation between $\log c_k^\ast$ and $\log \rho_k$; ``Mod-$9$ osc'' gives the share of $\sum_r \osc_k(c_k^\ast; r)$ at $r \equiv 2, 5, 8 \pmod{9}$.}
+\label{tab:q3_scaling}
 \small
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lrrll@{}}
+\begin{tabular}{@{}rrrrrrrrrrl@{}}
 \toprule
-Module & Lines & Decls & Representative Verified Symbols & Paper Target \\
+$k$ & $N_k$ & $\lambda_k$ & $\gamma_k = \log_2 \lambda_k$ & $\cmax$ & Ratio & $1 - \Phi_3(\lambda_k)$ & \textbf{T5b} err & $r_{\log}$ & $v_3(\arg\max + 1)$ & Mod-$9$ osc $(2 / 5 / 8)$ \\
 \midrule
-\texttt{H013SpineCore} & $1{,}080$ & $66$ & \texttt{orderOf\_four\_zmod}, \texttt{tau2\_bijective}, \texttt{tau8\_bijective}, & Lemma~\ref{lem:spine_geom}, \\
- & & & \texttt{tau2\_lift\_coverage}, \texttt{negMod3Pow\_bijective\_mod3}, & \textbf{T5c} (Thm.~\ref{thm:T5c}) \\
- & & & \texttt{negMod3Pow\_intertwines\_tau2}, \texttt{negMod3Pow\_intertwines\_tau8}, & \\
- & & & \texttt{q5\_four\_disjoint\_invariant\_orbits}, \texttt{q7\_three\_active\_disjoint\_orbits} & \\
-\texttt{H013KLOperator} & $788$ & $50$ & \texttt{isFeasible\_k2\_four\_thirds}, \texttt{isFeasible\_lift}, & \textbf{T1} (Thm.~\ref{thm:T1}) \\
- & & & \texttt{F\_KL\_apriori\_bound}, \texttt{F\_KL\_strict\_pos\_of\_strict}, \texttt{lamSup\_attained} & \\
-\texttt{H013Sharpness} & $563$ & $22$ & \texttt{descent\_of\_fiberConst}, \texttt{lamSup\_lt\_two}, \texttt{feasible\_at\_lamSup\_eq}, & \textbf{T2}--\textbf{T4}, \\
- & & & \texttt{sharpness\_exact\_solution\_Ik}, \texttt{sharpness\_no\_larger\_exponent}, & Cor.~\ref{cor:sharpness_Ik} \\
- & & & \texttt{lamSup\_strictMono} & \\
-\texttt{H013H010Unification} & $1{,}092$ & $28$ & \texttt{A\_KL\_sum\_preserve}, \texttt{A\_KL\_eigenvector\_unique}, & \textbf{T5a}, \textbf{T5b}, \\
- & & & \texttt{rhoH010\_marginal\_consistent}, \texttt{rhoH010\_eq\_H010\_full\_stationary}, & \textbf{T5d}(1)--(2) \\
- & & & \texttt{fiberOsc\_identity}, \texttt{phiBalance\_three\_lt\_one}, & \\
- & & & \texttt{phiBalance\_five\_gt\_one}, \texttt{phiBalance\_seven\_gt\_one} & \\
-\midrule
-\textbf{Total} & $\mathbf{3{,}529}$ & $\mathbf{166}$ & $95$ \texttt{theorem} $+$ $71$ \texttt{lemma}; $23$ headline \texttt{\#print axioms} audited & $0$ \texttt{sorry}, $0$ warnings \\
+$2$  & $3$           & $1.3534001$ & $0.4365884$ & $1.8317$   & ---      & $0.343730$ & $1.8\times 10^{-14}$ & $0.96803$ & $1$  & $1.0000 / 0.0000 / 0.0000$ \\
+$3$  & $9$           & $1.5275951$ & $0.6112622$ & $3.4882$   & $1.9044$ & $0.191322$ & $1.1\times 10^{-14}$ & $0.91243$ & $2$  & $0.1877 / 0.0804 / 0.7319$ \\
+$4$  & $27$          & $1.6122874$ & $0.6891089$ & $5.4952$   & $1.5754$ & $0.138435$ & $7.3\times 10^{-15}$ & $0.95405$ & $3$  & $0.2703 / 0.1040 / 0.6257$ \\
+$5$  & $81$          & $1.6627599$ & $0.7335799$ & $9.0756$   & $1.6516$ & $0.111881$ & $6.5\times 10^{-16}$ & $0.96764$ & $3$  & $0.3120 / 0.1129 / 0.5751$ \\
+$6$  & $243$         & $1.6944520$ & $0.7608188$ & $12.8769$  & $1.4188$ & $0.096848$ & $8.7\times 10^{-15}$ & $0.97610$ & $4$  & $0.3437 / 0.1197 / 0.5365$ \\
+$7$  & $729$         & $1.7201909$ & $0.7825687$ & $20.1964$  & $1.5684$ & $0.085489$ & $5.2\times 10^{-15}$ & $0.97958$ & $5$  & $0.3578 / 0.1209 / 0.5212$ \\
+$8$  & $2{,}187$     & $1.7449635$ & $0.8031969$ & $29.1316$  & $1.4424$ & $0.075230$ & $1.6\times 10^{-15}$ & $0.98220$ & $6$  & $0.3636 / 0.1194 / 0.5170$ \\
+$9$  & $6{,}561$     & $1.7615325$ & $0.8168311$ & $43.3393$  & $1.4877$ & $0.068716$ & $3.8\times 10^{-15}$ & $0.98360$ & $7$  & $0.3671 / 0.1183 / 0.5146$ \\
+$10$ & $19{,}683$    & $1.7771263$ & $0.8295463$ & $64.9800$  & $1.4993$ & $0.062829$ & $3.6\times 10^{-15}$ & $0.98496$ & $6$  & $0.3683 / 0.1166 / 0.5151$ \\
+$11$ & $59{,}049$    & $1.7922310$ & $0.8417566$ & $98.4010$  & $1.5143$ & $0.057344$ & $2.0\times 10^{-15}$ & $0.98559$ & $7$  & $0.3689 / 0.1148 / 0.5163$ \\
+$12$ & $177{,}147$   & $1.8064236$ & $0.8531363$ & $146.9677$ & $1.4936$ & $0.052378$ & $9.2\times 10^{-15}$ & $0.98646$ & $8$  & $0.3693 / 0.1132 / 0.5176$ \\
+$13$ & $531{,}441$   & $1.8188238$ & $0.8630058$ & $223.5282$ & $1.5209$ & $0.048183$ & $1.0\times 10^{-14}$ & $0.98719$ & $9$  & $0.3695 / 0.1117 / 0.5188$ \\
+$14$ & $1{,}594{,}323$ & $1.8307724$ & $0.8724524$ & $339.2574$ & $1.5177$ & $0.044265$ & $3.2\times 10^{-15}$ & $0.98788$ & $10$ & $0.3695 / 0.1102 / 0.5202$ \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Table~\ref{tab:lean} documents the complete verification footprint. To maintain strict audit transparency, four extensions are proved on paper rather than inside Lean~4: Corollary~\ref{cor:sharpness_EL} (combining Corollary~\ref{cor:sharpness_Ik} with~\cite[\S\S3--5]{KrasikovLagarias2003} to bound $\LEL$), the exact-orbit-count cardinality corollary and $3n+5$ transfer note in Theorem~\ref{thm:T5c}, the active-coset inequality~\eqref{eq:gen_q_osc_bound} for general odd primes $q$, and Theorem~\ref{thm:T5d}(3) (the general-$q > 4$ derivative and open-interval infeasibility wall on $(\lambda_{\mathrm{crit}}(q), 2)$). All other theorems in Sections~\ref{sec:setup}--\ref{sec:gen_q} are machine-checked end-to-end.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/h013_fig1_kl_h010_bridge.png}
+\caption{Quantitative \texttt{KL}--\texttt{H010} fine structure (\texttt{H013-a}): (a) log-density scatter of optimal eigenvector $c_k^\ast$ vs.\ \texttt{H010} stationary density $\rho_k$ at $k = 9$ ($r_{\log} = 0.9836$, rising to $0.98788$ at $k = 14$); (b) minimal spread $\cmax$ across $k = 2..14$ tracking the $(3/2)^k$ growth slope of \texttt{H010}'s $-1$ fixed-point singularity.}
+\label{fig:fig1_bridge}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{$3$-adic peak localization and direct-test barrier (\texttt{H013-a}, Figure~\ref{fig:fig1_bridge}):} For every $k \in \{10, 11, 12, 13, 14\}$, $v_3(\arg\max c_k^\ast + 1) = k - 4$, locking the peak inside the shrinking $3$-adic ball $-1 + 3^{k-4}\Z_3$ tied to the $-1$ fixed-point singularity of~\cite[\texttt{H010}]{Antelo2026H010H012}. Consecutive spread ratios $\tilde{C}_{k+1}^{\max}/\tilde{C}_k^{\max}$ for $k \ge 8$ lie in $[1.4877, 1.5209]$ (tracking $(3/2)^k$, exponentially tighter than the universal a priori bound $4^{3^{k-1}-1}$ of Theorem~\ref{thm:T1}), while $r(\log c_k^\ast, \log \rho_k)$ climbs monotonically across $k = 3..14$ to $0.98788$ (Spearman $0.98811$). Yet plugging raw $\rho_k$ directly into $G_{k,\lambda}$ certifies only $\gamma_{\mathrm{H010}}(k) = 0$ on $k = 2..10$, isolating why $c_k^\ast$ acts as a fiber-min-regularized counterpart of $\rho_k$.
+
+    \item \textbf{Empirical power-law scaling and spatial oscillation shares (\texttt{H013-b}, Figure~\ref{fig:fig2_decay}):} Over $k = 4..14$,
+    \[
+    1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897} \qquad (R^2 = 0.99813,\ \mathrm{RMSE} = 0.001030),
+    \]
+    beating exponential decay ($0.1903\,e^{-0.1081 k}$, $\mathrm{RMSE} = 0.005145$) by $4.99\times$ in RMSE; likewise $1 - \gamma_k \approx 0.8307\,k^{-0.6970}$ beats exponential by $2.47\times$. Spatially, oscillation concentrates at $r \equiv 8 \pmod{9}$ ($52.02\%$) and $r \equiv 2 \pmod{9}$ ($36.95\%$) rather than immediate dead leaves $r \equiv 5 \pmod{9}$ ($11.02\%$). Together with the proven $O(1/k)$ upper bound~\cite{FourierWren2026,ElJaouhari2026}, this slow algebraic pre-asymptotic scaling motivates testing whether $2 - \lambda_k = \Theta(1/k)$ is sharp.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/h013_fig2_oscillation_decay.png}
+\caption{Fiber-oscillation scaling and localization (\texttt{H013-b}, $k = 2..14$): (a) power-law dominance for $1 - \Phi_3(\lambda_k)$ ($4.99\times$ RMSE over exponential) and $1 - \gamma_k$ ($2.47\times$ RMSE) probing the open sharpness of $2 - \lambda_k = O(1/k)$; (b) mod-$9$ oscillation shares locking at $(0.3695, 0.1102, 0.5202)$.}
+\label{fig:fig2_decay}
+\end{figure}
+
+\section{Lean~4 + Mathlib4 Verification Architecture}\label{sec:lean}
+
+The standalone package \texttt{formal\_mathlib/} (\texttt{leanprover/lean4:v4.37.1} + \texttt{Mathlib4 v4.37.1}; legacy \texttt{Init}-only \texttt{formal/} on \texttt{v4.36.0} untouched) builds with zero warnings across all $4{,}229$ Lake jobs for \texttt{H013} ($166$ public declarations across $4$ modules, $3{,}529$ lines). Table~\ref{tab:lean} explicitly tags each verified component as \emph{orthogonal} to~\cite{FourierWren2026,ElJaouhari2026} versus \emph{independent $q = 3$ engine}.
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4 + Mathlib4 verification ledger for \texttt{H013} (\texttt{formal\_mathlib/CollatzAnalytic/}, $3{,}529$ total lines including \texttt{CollatzAnalytic.lean}). All $23$ audited headline theorems depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe}.}
+\label{tab:lean}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrlll@{}}
+\toprule
+Module & Lines & Decls & Representative Verified Symbols & Paper Target & Scope Status \\
+\midrule
+\texttt{H013SpineCore} & $1{,}080$ & $66$ & \texttt{negMod3Pow\_bijective\_mod3}, \texttt{q5\_four\_disjoint\_invariant\_orbits}, & \textbf{T5c} (Thm.~\ref{thm:T5c}), & Orthogonal (\textbf{T5c}); \\
+ & & & \texttt{q7\_dead\_unit\_classes}, \texttt{q7\_three\_active\_disjoint\_orbits}, & Lemma~\ref{lem:spine_geom} & shared spine core \\
+ & & & \texttt{orderOf\_four\_zmod}, \texttt{tau2\_bijective}, \texttt{tau8\_bijective} & & \\
+\texttt{H013KLOperator} & $788$ & $50$ & \texttt{F\_KL\_apriori\_bound}, \texttt{isFeasible\_k2\_four\_thirds}, & \textbf{T1} (Thm.~\ref{thm:T1}) & Explicit $4^{3^{k-1}-1}$ bound; \\
+ & & & \texttt{F\_KL\_strict\_pos\_of\_strict}, \texttt{lamSup\_attained} & & indep.\ $q = 3$ engine \\
+\texttt{H013Sharpness} & $563$ & $22$ & \texttt{lamSup\_lt\_two}, \texttt{sharpness\_exact\_solution\_Ik}, & \textbf{T2}--\textbf{T4}, & Non-circular \textbf{T2} \& $\Ik$; \\
+ & & & \texttt{sharpness\_no\_larger\_exponent}, \texttt{lamSup\_strictMono} & Cor.~\ref{cor:sharpness_Ik} & indep.\ $q = 3$ engine \\
+\texttt{H013H010Unification} & $1{,}092$ & $28$ & \texttt{phiBalance\_three\_lt\_one}, \texttt{phiBalance\_five\_gt\_one}, & \textbf{T5d}(1)--(2), & Orthogonal (\textbf{T5d}); \\
+ & & & \texttt{phiBalance\_seven\_gt\_one}, \texttt{rhoH010\_marginal\_consistent}, & \textbf{T5a}, \textbf{T5b} & standalone finite \textbf{T5a} \\
+ & & & \texttt{A\_KL\_eigenvector\_unique}, \texttt{fiberOsc\_identity} & & \\
+\midrule
+\textbf{Total} & $\mathbf{3{,}529}$ & $\mathbf{166}$ & $95$ \texttt{theorem} $+$ $71$ \texttt{lemma}; $23$ headline \texttt{\#print axioms} audited & $0$ \texttt{sorry}, $0$ warnings & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Paper-proved extensions remain explicitly separated from the mechanized core: the exact-orbit-count cardinality step and $3n+5$ transfer note in Theorem~\ref{thm:T5c}, the active-coset oscillation inequality~\eqref{eq:gen_q_osc_bound} and general-$q > 4$ derivative/open-interval wall in Theorem~\ref{thm:T5d}(3), and the $\LEL$ deduction in Corollary~\ref{cor:sharpness_Ik}.
 
 \section{Conclusions and Open Frontiers}\label{sec:open}
 
-By inverting the single Hamiltonian $4m$-cycle on $[3^k]$ into the positive spine-folded operator $\Fop_{k,\lambda}$, we have completely resolved the three general-$k$ structural problems posed in Section~6 of Krasikov and Lagarias~\cite{KrasikovLagarias2003}: attainment with an explicit universal cone bound $\cmax \le 4^{3^{k-1}-1}$ (\textbf{T1}), non-circular strictness $\lambda_k < 2$ (\textbf{T2}), universal exact equality and sharpness against $\Ik$ (\textbf{T3}), and strict monotonicity $\lambda_k < \lambda_{k+1}$ for every $k \ge 2$ (\textbf{T4}). Simultaneously, we proved that the averaged linear twin $A_k$ of $G_{k,2}$ has \texttt{H010}/Tao's stationary $3$-adic Syracuse measure $(3/2)\pi_k|_{[3^k]}$ as its unique positive right eigenvector (\textbf{T5a}), established the exact fiber-oscillation identity $1 - \Phi_3(\lambda_k)$ (\textbf{T5b}), and proved why $q = 3$ sits on the subcritical side of a transcritical bifurcation at $q = 4$ separating $3n \pm 1$ from the Galton--Watson infeasibility wall of $5n+1$ and $7n+1$ (\textbf{T5c}--\textbf{T5d}).
+Complementing the October--November 2026 resolution of the $q = 3$ Krasikov--Lagarias limit $\lambda_k \to 2$~\cite{FourierWren2026,ElJaouhari2026}, we proved along an orthogonal axis why $q = 3$ occupies a structurally unique position below a transcritical bifurcation at $q = 4$: $3n \pm 1$ acts on a single Hamiltonian spine cycle with $\Phi_3(\lambda) < 1$ on $(1, 2)$, whereas generalized odd-$q$ maps ($q \ge 5$) undergo both unit-group cycle fragmentation (\textbf{T5c}) and an unconditional Galton--Watson infeasibility wall strictly below $\lambda = 2$ (\textbf{T5d}), corroborated by active-coset Rust scaling for $5n+1$ and $7n+1$. Alongside these generalized-$q$ theorems, our standalone Lean~4 + Mathlib4 engine supplies an explicit universal cone spread bound $4^{3^{k-1}-1}$ and finite-level \texttt{H010} marginal consistency.
 
-Two clear open problems are sharpened by these results:
+Three genuinely open problems emerge cleanly from this picture:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-    \item \textbf{Vanishing normalized fiber oscillation ($\lim_{k\to\infty}\lambda_k = 2$):} By Theorem~\ref{thm:T5b}, proving $\pi_a(x) \ge x^{1 - \varepsilon}$ via the Krasikov--Lagarias hierarchy is equivalent to proving
-    \[
-    \lim_{k\to\infty}\frac{\sum_{r \in [3^{k-1}]} \osc_k(c_k^\ast; r)}{\frac{1}{3}\sum_{m \in [3^k]} c_k^\ast(m)} = 0.
-    \]
-    Our empirical data ($k = 4..14$) show a clean algebraic decay $0.4774\,k^{-0.8897}$ dominated by $r \equiv 8 \pmod{9}$, suggesting that any proof must control fiber-min regularization away from the $-1$ singularity rather than merely at dead leaves $r \equiv 5 \pmod{9}$.
-    \item \textbf{Analytic phase diagram of the projective Syracuse limit $\pi_\infty = \varprojlim \pi_k$ on $\Z_q$:} Because cross-level marginal consistency (\texttt{rhoH010\_marginal\_consistent} in \texttt{formal\_mathlib/}) holds for every $k \ge 2$, Kolmogorov extension yields a canonical Borel probability measure $\pi_\infty^{(q)}$ on $\Z_q$. Proving mutual singularity $\pi_\infty^{(q)} \perp \mu_{\mathrm{Haar}}(\Z_q)$ for $q \ge 5$, unconditional $L^2$ divergence for $q = 3$, and determining whether $\pi_\infty^{(3)}$ enjoys $L\log L$ regularity or sub-exponential lower-tail control remain natural analytic targets.
+    \item \textbf{Sharpness of the $O(1/k)$ rate at $q = 3$:} Given the $2 - \lambda_k \le M/k$ upper bound of~\cite{FourierWren2026,ElJaouhari2026} and our $k \le 14$ algebraic fit $1 - \Phi_3(\lambda_k) \approx 0.4774\,k^{-0.8897}$ dominated by $r \equiv 8 \pmod{9}$, proving a matching lower bound $2 - \lambda_k \ge c/k$ (or determining the exact asymptotic rate) remains open.
+    \item \textbf{Supercritical limit $\lim_{k\to\infty}\gamma_k(q)$ for odd $q > 4$:} Theorem~\ref{thm:T5d} bounds $\gamma_k(q) \le \gamma_{\mathrm{crit}}(q)$ unconditionally for all $k \ge 2$ on the active coset $[q^k]$, and Table~\ref{tab:gen_q} shows monotone growth up to $0.4645 < 0.6509$ ($5n+1$) and $0.2853 < 0.3735$ ($7n+1$). Determining whether $\lim_{k\to\infty}\gamma_k(q) = \gamma_{\mathrm{crit}}(q)$ strictly (or stalls strictly below the Galton--Watson wall) remains open.
+    \item \textbf{Exact $q \ge 5$ Hausdorff dimension and Rajchman decay on $\Z_q$:} While El~Jaouhari~\cite{ElJaouhari2026} settled $q = 3$ integrability ($\pi_\infty^{(3)} \ll \mu_3$, $p_\ast = 2$) and Chronopoulos~\cite{Chronopoulos2026} proved purity and mutual singularity for $q \ge 5$ (formalized in Lean~4 + Mathlib4 together with $\dim_H(S) \le 2/\log_2 q$ and universal $d_q$-orthogonal Fourier shell bounds in our follow-up module \texttt{H014}), proving the matching Hausdorff lower bound $\dim_H(\pi_\infty^{(q)}) \ge 2/\log_2 q$ and asymptotic Rajchman Fourier decay for odd $q \ge 5$ remain open.
 \end{enumerate}
 
 \section*{Acknowledgments and AI Disclosure}
 
-In accordance with emerging standards for transparency in computer-assisted mathematics, the author discloses that proof exploration, Lean~4 + Mathlib4 formalization engineering, zero-dependency Rust benchmarking, and LaTeX manuscript drafting were conducted with the assistance of the large language model \emph{Gemini 4 Neon (Extra High)} within a structured multi-agent verification workflow. Every formal mathematical claim in Table~\ref{tab:lean} was independently verified by the Lean~4 (\texttt{v4.37.1}) kernel with zero \texttt{sorry} and zero custom axioms, and all empirical metrics were cross-checked by deterministic Python exact-rational oracles and reproducible Rust unit tests. Full authorship and scientific responsibility for all statements in this preprint rest solely with the human author.
+In accordance with emerging standards for transparency in computer-assisted mathematics, the author discloses that proof exploration, Lean~4 + Mathlib4 formalization engineering, zero-dependency Rust benchmarking, and LaTeX manuscript drafting were conducted with the assistance of the large language model \emph{Gemini 4 Neon (Extra High)} within a structured multi-agent verification workflow. Every formal mathematical claim in Table~\ref{tab:lean} was independently verified by the Lean~4 (\texttt{v4.37.1}) kernel with zero \texttt{sorry} and zero custom axioms, and all empirical metrics were cross-checked by deterministic Python exact-rational oracles and reproducible Rust unit tests. The author gratefully acknowledges N.~El~Jaouhari for pointing out the November 2026 Zenodo preprint~\cite{ElJaouhari2026} and the October 2026 rStation preprint~\cite{FourierWren2026}, enabling clean scope separation in this revised version. Full authorship and scientific responsibility for all statements in this preprint rest solely with the human author.
 
 \bibliographystyle{plain}
 \bibliography{references}
