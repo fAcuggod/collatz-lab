@@ -16,4 +16,5 @@ members = [
     "crates/h014-adic-measure",
     "crates/h015-kl-tilted-dual",
     "crates/h016-golden-bridge",
+    "crates/h017-spine-mixing",
 ]

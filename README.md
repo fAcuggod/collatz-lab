@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h016)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h017)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016)
-├── research/                   # Hypothesis-driven research log (H001–H016)
+├── research/                   # Hypothesis-driven research log (H001–H017)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -67,7 +67,8 @@ collatz-lab/
 │   ├── H013_kl_spine_duality/
 │   ├── H014_qadic_projective_measure/
 │   ├── H015_generalized_kl_tilted_duality/
-│   └── H016_golden_bridge_and_barrier/
+│   ├── H016_golden_bridge_and_barrier/
+│   └── H017_spine_spreading_and_core_witness/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -405,6 +406,21 @@ PYTHONPATH=src:. python3 research/H016_golden_bridge_and_barrier/experiment.py -
 PYTHONPATH=src:. python3 -m unittest discover -s research/H016_golden_bridge_and_barrier -p "test_*.py" -q
 ```
 
+### [H017](research/H017_spine_spreading_and_core_witness/results.md) — Non-Wieferich Spine Spreading, Unconditional `L^∞` Spike Blow-Up No-Go & Constructive `CoreWitnessQ` Reductions (`CLOSED`)
+
+* **Stage 0b Multi-Portal & Tier-0 Audit (28 Dec 2026):** Full four-portal-family sweep plus GitHub `.lean` code search and active watchlist audit (`neljaouh/uniform-syracuse-atoms-lean` `SHA e4a195f873`, `EvanOman/collatz-lean` `SHA 7817f37928` up to `Wave 298`, `Abd0r/syracuse-tilted-fourier-decay` `SHA 1f23e11f3b`, `anotb/collatz-density` `SHA 39759688d4`) confirmed `[OPEN / NO PRIOR PROOF FOUND IN CHECKED VENUES]` for tilted `q >= 5` atom floors, non-Wieferich spine spreading, `CoreWitnessQ`, and the `L^∞` blow-up no-go theorem (strictly Rumbo B; Rumbo A reserved for `H018`).
+* **Track 1 — Non-Wieferich Spine Spreading (`S1`–`S2`), Fekete–`C1_q` Obstruction (`M1`–`M2`), `G3A`/`G3B` Bridges, `CoreWitnessQ` (`E1`–`E2`) & Unconditional `L^∞` Spike No-Go (Pillar 1E, `[PROVEN]` in Lean 4 + `Mathlib4`):** Added [H017SpineSpreadingAndCoreWitness.lean](formal_mathlib/CollatzAnalytic/H017SpineSpreadingAndCoreWitness.lean) in [formal_mathlib/](formal_mathlib/README.md) (`1,457` lines, `22` public theorems + `19` public lemmas = `41` proved public declarations, `6,453` Lake jobs, `0` warnings, `0` `sorry`, all `41/41` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`): (1) generalizes El Jaouhari's `q = 3` cylinder spreading to every non-Wieferich odd prime $q \ge 5$ without primitive-root assumptions via `shiftQ_orbit_surj` + `tauQOfExp_bijective`, yielding exact factor $`(1 - \lambda^{-d_q q^{k - 1}})^{-1}\lambda^{-d_q(q^m - 1) - e}\,q(1 - \lambda^{-1})\,\kappa`$ and uniform pullback across all $k \ge 1$; (2) proves antitone minimum limit $`\ell(q, \lambda) > 0 \iff \exists\text{ persistent cylinder}`$ and the Fekete–`C1_q` obstruction ($`C_1 < 1`$ rules out pure $`a_1^k`$ certification of `G3A`); (3) discharges `H016` Corollary `G3A` from dynamic cylinders ($`q^{m_{k - 1}}/k \to 0`$, no uniformity in $\lambda$) and `G3B` ($`O_q(1/k)`$) from uniform persistent cylinders; (4) formalizes the direct $`L^\infty`$ shortcut (`E1`) and generalized `CoreWitnessQ` (`E2`); and (5) proves **unconditionally** that $`\lambda_\infty(q) := q/(q - 1) < \lambda_{\mathrm{crit}}(q)`$, that the projective $e = 0$ fixed point `fixedSpike_q` blows up as $`(q(1 - \lambda^{-1}))^{k - 1} C_1`$, and that $`\neg\,\mathrm{Summable}(\mathrm{tvInf\_q}\ q\ \lambda)`$ for every $`\lambda > q/(q - 1)`$ (including $`\lambda = \lambda_{\mathrm{crit}}(q)`$), proving `CoreWitnessQ` smoothing is structurally unavoidable.
+* **Track 2 — Fiber Oscillation Dichotomy (`H017-a`) & Cylinder Persistence (`H017-b`, `h017-spine-mixing` + Python):** Dedicated zero-dependency Rust engine (`14.54 s` on `8` threads, `537.19 MiB` peak OS RSS = `13.1%` of `4 GiB` cap, pushing **`q = 13` to `r = 8`** with `62.7M` base residues, `max mass_err = 3.89e-16`, `max marginal_err = 4.26e-14`, `0` antitone and `0` `S1` violations; Python bit-parity `overall_max_err = 4.441e-16` plus `66` zero-slack `Fraction` checks): confirms `L1_MIXING_SUPPORTED` in `12/12` sweeps (`R^2 = 0.995–1.000`, even at `q = 5 sub90/crit` where $`L^2`$ diverges at $`\sqrt{\alpha_2}`$), splits `Linf_SHORTCUT` sharply across $`q\rho(\lambda) = 1`$ (`SUPPORTED` in `q = 11, 13 mid`, `REFUTED` in `9/9` sweeps with $`q\rho > 1`$ matching $`q\rho`$ within `0.017%–0.139%` across all `8` `sub90/crit` sweeps), and confirms `PERSISTENT_CYLINDER_SUPPORTED` in `6/12` sweeps at `m = 2` and `4/12` at `m = 4` (`3.55x–64.31x` above global $`m_r`$).
+* **Full Test Suite & Diagnostics:** `6/6` `H017` Python oracle/parity tests + `45/45` core Python tests + `6/6` `h017-spine-mixing` Rust tests (`113/113` release workspace tests, `0` clippy warnings) + `6,453/6,453` `formal_mathlib/` Lake jobs, summarized in [research/H017_spine_spreading_and_core_witness/results.md](research/H017_spine_spreading_and_core_witness/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h017-spine-mixing --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h017-spine-mixing -- --threads 8 --out research/H017_spine_spreading_and_core_witness/native_results.json
+PYTHONPATH=src:. python3 research/H017_spine_spreading_and_core_witness/experiment.py --verify-rust
+PYTHONPATH=src:. python3 -m unittest discover -s research/H017_spine_spreading_and_core_witness -p "test_*.py" -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -417,7 +433,7 @@ PYTHONPATH=src:. python3 -m unittest discover -s research/H016_golden_bridge_and
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from the standalone `q >= 5` preprint ([papers/h014_h016/main.pdf](papers/h014_h016/main.pdf), `515` public + `26` private `Mathlib4` declarations): proving $`\alpha_{\max}(\pi_\infty^{(q, \rho(\lambda))}) = 1`$ to discharge Corollary `G3A` unconditionally, bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$, unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H017` (`556` public + `28` private `Mathlib4` declarations across `q >= 5`): constructing concrete `CoreWitnessQ` witnesses (tilted balanced prefixes `SelectedPrefixes_q` + unconditional $`O(m^{-A})`$ $`L^1`$ fine-scale mixing for $`q \ge 5`$, now proven unavoidable above $`q/(q - 1)`$ by `H017` Pillar 1E) to close $`\lim \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ unconditionally, bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$ (`H018`), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

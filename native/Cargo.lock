@@ -103,3 +103,10 @@ version = "0.1.0"
 dependencies = [
  "collatz-core",
 ]
+
+[[package]]
+name = "h017-spine-mixing"
+version = "0.1.0"
+dependencies = [
+ "collatz-core",
+]
