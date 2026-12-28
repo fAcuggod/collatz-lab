@@ -11,3 +11,5 @@ public import CollatzAnalytic.H015BifurcationAndTiltedDual
 public import CollatzAnalytic.H015PrimeKLHierarchy
 public import CollatzAnalytic.H016GoldenBridgeAndBarrier
 public import CollatzAnalytic.H017SpineSpreadingAndCoreWitness
+public import CollatzAnalytic.H018EntropicPhaseAndDarkBand
+public import CollatzAnalytic.H018SparseWordKernelAndCoreWitness

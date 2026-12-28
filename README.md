@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h017)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h018)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016)
-├── research/                   # Hypothesis-driven research log (H001–H017)
+├── research/                   # Hypothesis-driven research log (H001–H018)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -68,7 +68,8 @@ collatz-lab/
 │   ├── H014_qadic_projective_measure/
 │   ├── H015_generalized_kl_tilted_duality/
 │   ├── H016_golden_bridge_and_barrier/
-│   └── H017_spine_spreading_and_core_witness/
+│   ├── H017_spine_spreading_and_core_witness/
+│   └── H018_entropic_phase_and_sparse_kernel/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -421,6 +422,21 @@ PYTHONPATH=src:. python3 research/H017_spine_spreading_and_core_witness/experime
 PYTHONPATH=src:. python3 -m unittest discover -s research/H017_spine_spreading_and_core_witness -p "test_*.py" -q
 ```
 
+### [H018](research/H018_entropic_phase_and_sparse_kernel/results.md) — Universal Entropic Phase Diagram, Dark-Band Singularity, Concrete-Kernel $`D_{\mathrm{KL}}`$-Vise & Tilted `SelectedPrefixesQ` Smoothing (`CLOSED`)
+
+* **Stage 0b Multi-Portal & Tier-0 Audit (28 Dec 2026):** Four-portal-family sweep plus coordinator `gh api` Tier-0 code audits (`neljaouh/uniform-syracuse-atoms-lean` `SHA e4a195f873`, `EvanOman/collatz-lean` `SHA 7817f37928` `Wave 252`, `Abd0r/syracuse-tilted-fourier-decay` `SHA 1f23e11f3b`, `anotb/collatz-density` `SHA 39759688d4`) confirmed `[OPEN / NO PRIOR PROOF FOUND IN CHECKED VENUES]` for the universal 4-threshold entropic phase diagram ($q > 4$), dark-band mutual singularity and unconditional refutation of $L^1$ mixing / `CoreWitnessQ`, the $`D_{\mathrm{KL}}`$-vise obstruction ruling out `ConcreteKernel` for all $q \ge 5$, and the tilted `SelectedPrefixesQ` $\to$ `CoreWitnessQ` smoothing engine (100% Rumbo B; Tier-2 cloud audit of `Wave 252` logged as preparatory gate for `H019`).
+* **Track 1 — Pillars `D1`, `D2`, `D3` & `B4-R` (`[PROVEN]` in Lean 4 + `Mathlib4`):** Added [H018EntropicPhaseAndDarkBand.lean](formal_mathlib/CollatzAnalytic/H018EntropicPhaseAndDarkBand.lean) (`2,285` lines, `68` proved decls) and [H018SparseWordKernelAndCoreWitness.lean](formal_mathlib/CollatzAnalytic/H018SparseWordKernelAndCoreWitness.lean) (`2,500` lines, `65` proved decls) in [formal_mathlib/](formal_mathlib/README.md) (`4,785` lines total, `36` public theorems + `97` public lemmas = `133` proved public declarations, `6,457` Lake jobs, `0` warnings, `0` `sorry`, `133/133` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`): (1) **Pillar `D1`** proves $`1/q < \rho_{\mathrm{crit}}(q) < \rho_H(q) < \log 2 / \log q < 1/2`$ for all real $q > 4$ via $`\rho_{\mathrm{crit}}(H(\rho_{\mathrm{crit}}) - \log q) = \gamma_{\mathrm{crit}}(\log 2 - \rho_{\mathrm{crit}}\log q) > 0`$, $`H(\mathrm{Geom}(\rho)) \to +\infty`$ as $\rho \to 0^+$, and $`H(\rho_{\mathrm{crit}}(q)) - \log q \to 1`$; (2) **Pillar `D2`** proves mutual singularity $`\pi_\infty^{(q, \rho)} \perp \mu_q`$ (`dim_H <= H/log q < 1`), exact marginal identification with `H015` `piTilted`/`rhoTilted`, and unconditional refutation of both `HasProjectiveL1MixingQ` and `CoreWitnessQ` across the entire dark band $`(\rho_H(q), \log 2 / \log q)`$; (3) **Pillar `D3`** proves universal divergence $`K_{\mathrm{Concrete}} \cdot E(m_N) \to +\infty`$ against any sub-exponential mixing envelope (polynomial or quasi-polynomial) for all $q \ge 5$, $\rho \in (0, 1/2)$; and (4) **Pillar `B4-R`** constructs the exact `ZMod (q^k)` Syracuse word pullback, exact full-ring-to-base-coset $L^1$ oscillation identity, MGF Chernoff block rejection ($`1 - \mathbb{P}_\rho(B_N) \le 2 e^{-c_\rho b_N^{1/5}}`$), geometric entropy-excess schedule ($`q_N \le (3/S) d_N`$), and master reduction `SparseWordKernelQ` (degree $\kappa$) + `L1MixingQ` ($A > \kappa$) $\implies$ `CoreWitnessQ` $\implies$ $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$.
+* **Track 2 — Single-Sum Balanced-Word Kernel Proxy (`H018-a`) & Dark-Band Collapse (`H018-b`, `h018-sparse-kernel` + Python):** Dedicated zero-dependency Rust engine (`18.60 s` on `8` threads, `544.74 MiB` peak OS RSS = `13.3%` of `4 GiB` cap, `< 2^53` integer-exactness guard on `f64` DP; Python parity: `84` exact integer `H018-a` overlaps `max_rel_err = 8.91e-16`, `76` `H018-b` float-oracle levels including `active_frac_10pct` `max_rel_err = 5.69e-16`, `D1` `max_identity_err = 9.71e-17` through $q = 1009$): confirms **`16/16` exact separation in `H018-b`** (`8/8` `L1_DECAY_OBSERVED` in `sub75`/`crit` vs. `8/8` `DARK_BAND_COLLAPSE_OBSERVED` in `dark`/`super_drift`, active support falling to `8.4%–72.6%`) and **`13/16` `SPARSE_KERNEL_SUPPORTED` in `H018-a`** (`6/6` `prefix_balanced` `m = 0` sweeps stay `< 1.0`, beating `K_Concrete` by up to `5.6e10x`, while suppressing correlated Syracuse collision spikes seen in `fixed_sum` down to near-Poisson levels; multi-`A` block-balanced diagnostic queued for `H019`).
+* **Full Test Suite & Diagnostics:** `5/5` `H018` Python oracle/parity tests + `45/45` core Python tests + `8/8` `h018-sparse-kernel` Rust tests (`121/121` release workspace tests, `0` clippy warnings) + `6,457/6,457` `formal_mathlib/` Lake jobs, summarized in [research/H018_entropic_phase_and_sparse_kernel/results.md](research/H018_entropic_phase_and_sparse_kernel/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h018-sparse-kernel --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h018-sparse-kernel -- --threads 8 --out research/H018_entropic_phase_and_sparse_kernel/native_results.json
+PYTHONPATH=src python3 research/H018_entropic_phase_and_sparse_kernel/experiment.py --verify-rust
+PYTHONPATH=src python3 -m unittest research/H018_entropic_phase_and_sparse_kernel/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -433,7 +449,7 @@ PYTHONPATH=src:. python3 -m unittest discover -s research/H017_spine_spreading_a
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H017` (`556` public + `28` private `Mathlib4` declarations across `q >= 5`): constructing concrete `CoreWitnessQ` witnesses (tilted balanced prefixes `SelectedPrefixes_q` + unconditional $`O(m^{-A})`$ $`L^1`$ fine-scale mixing for $`q \ge 5`$, now proven unavoidable above $`q/(q - 1)`$ by `H017` Pillar 1E) to close $`\lim \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ unconditionally, bounding intra-shell $`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$ (`H018`), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H018` (`689` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining open analytical bricks of `H018` Pillar `B4-R` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) tilted $`q \ge 5`$ Tao Section 6 fine-scale $L^1$ mixing `L1MixingQ` (preceded by Tier-2 cloud verification of `EvanOman/collatz-lean` `Wave 252` `SHA 7817f37928`) and (ii) multi-sum balanced-word fiber kernel `SparseWordKernelQ` (bypassing `2^A` interval counting) — to close $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ unconditionally, plus separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
