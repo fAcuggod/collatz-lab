@@ -408,16 +408,23 @@ jobs:
 
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           parsed = {}
-          for line in combined.splitlines():
-              m1 = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
-              if m1:
-                  name = m1.group(1)
-                  axs = [a.strip() for a in m1.group(2).split(",") if a.strip()]
-                  parsed[name] = axs
-                  continue
-              m2 = re.match(r"^'([^']+)' does not depend on any axioms$", line.strip())
-              if m2:
-                  parsed[m2.group(1)] = []
+          for m1 in re.finditer(
+              r"^'([^'\n]+)'\s+depends\s+on\s+axioms:\s*\[([A-Za-z0-9_.,\s]*)\]",
+              combined,
+              flags=re.MULTILINE,
+          ):
+              name = m1.group(1).strip()
+              axs = [a.strip() for a in m1.group(2).split(",") if a.strip()]
+              prev = parsed.setdefault(name, [])
+              for ax in axs:
+                  if ax not in prev:
+                      prev.append(ax)
+          for m2 in re.finditer(
+              r"^'([^'\n]+)'\s+does\s+not\s+depend\s+on\s+any\s+axioms$",
+              combined,
+              flags=re.MULTILINE,
+          ):
+              parsed.setdefault(m2.group(1).strip(), [])
 
           results = []
           all_ok = (proc.returncode == 0)

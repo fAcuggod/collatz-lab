@@ -18,4 +18,5 @@ members = [
     "crates/h016-golden-bridge",
     "crates/h017-spine-mixing",
     "crates/h018-sparse-kernel",
+    "crates/h019-balanced-tail",
 ]

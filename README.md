@@ -46,9 +46,9 @@ collatz-lab/
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
-├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h018)
+├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016)
-├── research/                   # Hypothesis-driven research log (H001–H018)
+├── research/                   # Hypothesis-driven research log (H001–H019)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -69,7 +69,8 @@ collatz-lab/
 │   ├── H015_generalized_kl_tilted_duality/
 │   ├── H016_golden_bridge_and_barrier/
 │   ├── H017_spine_spreading_and_core_witness/
-│   └── H018_entropic_phase_and_sparse_kernel/
+│   ├── H018_entropic_phase_and_sparse_kernel/
+│   └── H019_entropic_tail_l2_and_multia_kernel/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -437,6 +438,21 @@ PYTHONPATH=src python3 research/H018_entropic_phase_and_sparse_kernel/experiment
 PYTHONPATH=src python3 -m unittest research/H018_entropic_phase_and_sparse_kernel/test_experiment.py -q
 ```
 
+### [H019](research/H019_entropic_tail_l2_and_multia_kernel/results.md) — Wall #6 Archimedean-Cut $L^2$ Obstruction, Supercritical Left-Prefix Ballot Tail $L^2$ Bridge & Exact `[0]`-Anchored Multi-Sum Kernel (`CLOSED`)
+
+* **Preparatory Tier-2 Cloud Audit & Stage 0b Sweep (28 Dec 2026):** Executed ephemeral GitHub Actions kernel verification of `EvanOman/collatz-lean` `Wave 252` (`SHA 7817f37928dd53fe4628e32257f5c347eff6f903`, Run `52401867983`, `leanprover/lean4:v4.36.0`, `0` static hits, `5/5` theorems strictly inside `[propext, Classical.choice, Quot.sound]`; confirmed `ReloadBarrier` does not obstruct Rumbo B), four-portal-family sweep plus filtered Tier-0 MCP check of Principia Collatz (`21101d29c1c16bddbe4be7f9951c8db5`, strictly `q = 3`), confirming `[NO PRIOR PROOF FOUND IN CHECKED VENUES]` for Wall #6 and the supercritical ballot Parseval bridge to `L1MixingQ` for $q \ge 5$.
+* **Track 1 — Pillars `W6`, `T1` & `T2` (`[PROVEN]` / `[CONDITIONAL]` in Lean 4 + `Mathlib4`):** Added [H019Wall6AndTailL2Bridge.lean](formal_mathlib/CollatzAnalytic/H019Wall6AndTailL2Bridge.lean) (`3,308` lines, `24` defs/structures + `85` proved theorems/lemmas, `6,459` Lake jobs, `0` errors, `0` warnings, `0` `sorry`, `85/85` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`): (1) **Pillar `W6` (`[PROVEN]`)** proves that for every $q \ge 3$ and every $\rho \ne 1/2$, any mass $\delta$ truncation of the Tao Section 6 Archimedean cut ($`S(v) \le \lfloor n \log_2 q \rfloor`$) under any residue map into $`\mathbb{Z}/q^n\mathbb{Z}`$ has normalized $L^2$ energy at least $`(\delta/2)\exp(l_n(\log 2 - h_2(\rho) - \varepsilon))`$, crushing any quasi-polynomial Fourier decay envelope; (2) **Pillar `T1` (`[PROVEN]`)** constructs the supercritical all-left-prefix ballot family `ballotTailQ` aligned with `wordStepZMod_append`, proving exact Bernstein–Chernoff rejection ($`\le 2p\exp(-c_{\mathrm{bal}}(\log n)^2)`$), exponential diagonal $L^2$ decay for $`\log q / H(\mathrm{Geom}(\rho)) < \theta < 1`$, slice domination, and exact slice-DFT factorization; and (3) **Pillar `T2` (`[PROVEN]` implication; `[CONDITIONAL]` corollary)** proves `BiasedQuasipolyFourierDecayQ` + `TailCollisionL2Q` ($`c_{\mathrm{tail}} < 2 c_F`$) $\implies$ `L1MixingQ q lam A` for every $A$, reducing generalized KL convergence $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ to `(BiasedQuasipolyFourierDecayQ, TailCollisionL2Q, SparseWordKernelQ)`.
+* **Track 2 — Exact `[0]`-Anchored Multi-Sum Kernel (`H019-a`) & Finite-Window Ballot $L^2$ Diagnostic (`H019-b`, `h019-balanced-tail` + Python):** Dedicated zero-dependency Rust engine (`1,240.2 s` on `8` threads with explicit PI waiver, `3,040.03 MiB` peak OS RSS = `74.2%` of `4 GiB` cap, `< 2^53` integer-exactness assertions; Python parity: `94` `H019-a` overlaps `0` int errors `max_rel_err = 1.67e-15`, `44` `H019-b` overlaps `0` int errors `max_rel_err = 7.77e-15`): `H019-a` yields **`MULTIA_KERNEL_SUPPORTED` in `12/12` multi-point `m >= 1` sweeps** (`R_stack <= 5.26 < |A_b|`, first measurement of cross-sum $z$ alignment $`R_z \le 1.905`$, with `10/12` degenerate `m = 0` flags matching `H017 1E`), while `H019-b` confirms **Wall #6 magnitude separation in `6/6` sweeps (`24x–6.0e5x`)** but **refutes** the pre-registered left-vs.-right ballot energy suppression prediction (`6/6`, right ballot `2.42%–9.20%` lower) and exhibits monotone off-diagonal growth (`6/6`), giving an honest Track 2 verdict of **`INCONCLUSIVE`**.
+* **Full Test Suite & Diagnostics:** `4/4` `H019` Python oracle/parity tests + `45/45` core Python tests + `12/12` `h019-balanced-tail` Rust tests (`133/133` release workspace tests, `0` clippy warnings with `--no-deps`) + `6,459/6,459` `formal_mathlib/` Lake jobs, summarized in [research/H019_entropic_tail_l2_and_multia_kernel/results.md](research/H019_entropic_tail_l2_and_multia_kernel/results.md).
+
+```bash
+cd formal_mathlib && lake build
+cargo test --manifest-path native/Cargo.toml -p h019-balanced-tail --release -q
+cargo run --manifest-path native/Cargo.toml --release -p h019-balanced-tail -- --threads 8 --out research/H019_entropic_tail_l2_and_multia_kernel/native_results.json
+PYTHONPATH=src python3 research/H019_entropic_tail_l2_and_multia_kernel/experiment.py --verify-rust
+PYTHONPATH=src python3 -m unittest research/H019_entropic_tail_l2_and_multia_kernel/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -449,7 +465,7 @@ PYTHONPATH=src python3 -m unittest research/H018_entropic_phase_and_sparse_kerne
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H018` (`689` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining open analytical bricks of `H018` Pillar `B4-R` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) tilted $`q \ge 5`$ Tao Section 6 fine-scale $L^1$ mixing `L1MixingQ` (preceded by Tier-2 cloud verification of `EvanOman/collatz-lean` `Wave 252` `SHA 7817f37928`) and (ii) multi-sum balanced-word fiber kernel `SparseWordKernelQ` (bypassing `2^A` interval counting) — to close $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ unconditionally, plus separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H019` (`774` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining collision bricks of `H018`–`H019` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionL2Q` (supercritical off-diagonal tail collision control where $`2^{S(v)} \gg q^n`$) and (ii) `SparseWordKernelQ` (multi-sum $`m \propto d`$ pointwise bound including $z \ne 0$), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
