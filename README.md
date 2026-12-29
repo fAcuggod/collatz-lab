@@ -48,7 +48,7 @@ collatz-lab/
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019)
-├── research/                   # Hypothesis-driven research log (H001–H020)
+├── research/                   # Hypothesis-driven research log (H001–H021)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -71,7 +71,8 @@ collatz-lab/
 │   ├── H017_spine_spreading_and_core_witness/
 │   ├── H018_entropic_phase_and_sparse_kernel/
 │   ├── H019_entropic_tail_l2_and_multia_kernel/
-│   └── H020_multistep_nogo_and_lp_bridges/
+│   ├── H020_multistep_nogo_and_lp_bridges/
+│   └── H021_exact_frontier_and_kl_deficit/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -466,6 +467,21 @@ PYTHONPATH=src python3 research/H020_multistep_nogo_and_lp_bridges/experiment.py
 PYTHONPATH=src python3 -m unittest research/H020_multistep_nogo_and_lp_bridges/test_experiment.py -q
 ```
 
+### [H021](research/H021_exact_frontier_and_kl_deficit/results.md) — Exact Asymptotic Frontier (`W8`–`W10`, `ColdPointExclusionQ`, `DenseOrEmptyColdSet`) & Exact `q`-Adic Log-Fiber KL Deficit (`M1`) (`CLOSED`)
+
+* **Stage 0b Multi-Portal Non-Duplication Sweep (29 Dec 2026):** Audited `arXiv`, `HAL`, `OSF`, `ResearchGate`, `Zenodo`, `Preprints.org`, `rStation`, `Lean4Human`, `r/Collatz`, GitHub (`EvanOman/collatz-lean` @ `7817f37928`, `Wave 298`; `neljaouh/uniform-syracuse-atoms-lean` @ `e4a195f873`; `Abd0r/syracuse-tilted-fourier-decay` @ `1f23e11f3b`), and Tier-0 Principia Collatz (`0` hits), confirming `[NO PRIOR PROOF FOUND IN CHECKED VENUES]` across all three formal pillars.
+* **Track 1 — Three Lean 4 + `Mathlib4` Modules (`[PROVEN]` Walls, Frontier Equivalences & `M1` Reduction / `[OPEN]` Analytic Inputs):** Added [H021WallsAndCollapse.lean](formal_mathlib/CollatzAnalytic/H021WallsAndCollapse.lean) (`2,465` lines, `31` thms/lemmas), [H021ExactFrontierAndColdPoints.lean](formal_mathlib/CollatzAnalytic/H021ExactFrontierAndColdPoints.lean) (`3,492` lines, `65` thms/lemmas), and [H021LogFiberKLDeficit.lean](formal_mathlib/CollatzAnalytic/H021LogFiberKLDeficit.lean) (`1,635` lines, `31` thms/lemmas) — totaling `7,592` lines, `55` public theorems + `72` lemmas = `127` public proved theorems/lemmas (`37` defs), `0` errors, `0` warnings, `0` `sorry`, `127/127` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`:
+  1. **Part 1 — Walls & Collapse:** Unconditional **Wall #8** (`W8-L∞` & `W8-Lp`, exponential blow-up on every AEP-typical word band `aepBandWords`, with kernel-verified specialization $`\alpha_2(5, \rho_{\mathrm{crit}}(5)) > 1`$), `S3-Lp` Jensen collapse (`SparseWordKernelLpQ` forces pointwise $`L^\infty`$ family-density bounds hitting `fixedSpike_q`), **Wall #7** range-subspace no-go (strict norm growth $`\lVert \pi_n \rVert_{L^p} < \lVert \pi_{n+1} \rVert_{L^p}`$ whenever $`q\rho > 1`$, $`1 < p < \infty`$), and the `0-1` dichotomy of `LowerCoreWitnessQ` ($`\iff \inf_{n \ge 1} m_n > 0`$).
+  2. **Part 2 — Exact Asymptotic Frontier & Cold Points:** Supermultiplicativity and Fekete limit $`\lambda_{\mathrm{unif}}(q, \lambda) = \lim_n n^{-1} \log(C_1^{-1} m_n) \le 0`$, **Wall #9** necessity (`W9-Nec`: $`\lambda_k(q) \to \lambda_{\mathrm{crit}}(q)`$ forces $`\limsup_{\lambda \uparrow \lambda_{\mathrm{crit}}} \lambda_{\mathrm{unif}}(q, \lambda) = 0`$), asymptotic completeness of `golden_bridge` via `ColdPointExclusionQ`, a six-way pointwise-to-uniform collapse equating $`\inf_x \liminf`$, $`\inf_x \limsup`$, $`\lambda_{\mathrm{unif}}`$, $`\sup_L \log \gamma_L`$ (Bellman lower spectral rates), $`(1 - \sup_x \underline{d}(\pi_\infty, x))\log q`$, and $`-\lim_{p \to \infty} p^{-1} \limsup_n n^{-1} \log \mathbb{E}[D_n^{-p}]`$, **Wall #4 Sharp** exact Cramér ceiling $`\lambda_{\mathrm{unif}} \le -\rho_H(q)^{-1} D_{\mathrm{KL}}^{\mathrm{bin}}(\rho_H(q) \Vert \rho) < 0`$ throughout $`\rho > \rho_H(q)`$, **Wall #10** ruling out nontrivial nonnegative finite-level cylinder subsolutions and proving clipped-cone mean collapse $`\mathbb{E}[R_0^k(1)] \to 0`$ when $`q\rho > 1`$, and the topological `DenseOrEmptyColdSet` dichotomy via single-cycle transitivity of `shiftZAdic`.
+  3. **Part 3 — Exact `q`-Adic Log-Fiber KL Deficit (`M1`) & $`p = 1^+`$ Pinsker Bridge:** Self-contained finite Pinsker inequality (`pinsker_fin`) giving $`\mathbb{E}[|D_n - D_m \circ \mathrm{proj}|] \le C_1(q, \lambda)\sqrt{2(\mathcal{D}_n - \mathcal{D}_m)}`$ with zero $`L^p`$ ($`p > 1`$) moment requirements, exact discrete-log bijection `expToLift` and product-measure factorization `piFinTilted_fiberCoord_eq_mul`, and the Master `M1` identity $`\mathcal{D}_{n+1} - \mathcal{D}_n = H(T_{n+1} \mid Z_n) - (H(\mathrm{Geom}(\rho)) - \log q) \ge 0`$, wired end-to-end into `L1MixingQ` and `tendsto_lambdaK_q_of_sparseWordKernelQ_and_condEntropy_deficit`.
+* **Exact Python Oracle, Unit Tests & Figures:** Exact `Fraction` verification (`0/1` discrepancy) of `expToLift_bijective`, `fiberCoord_injective`, and `piFinTilted_fiberCoord_eq_mul`; exact `baseTransferStep` Haar mean conservation (`max err = 3.33e-16`); `W8-Lp` AEP blow-up, `W7` range strict monotonicity, Bellman rates $`\gamma_L`$, `W10` clipped cone decay, `shiftQ` single-cycle transitivity, and `M1` identity parity (`max err = 5.11e-15`, Pinsker tightness `0.702–0.879`) across `q in {5, 7, 11}`, with `5/5` `H021` unit tests + `45/45` core tests passing, summarized in [research/H021_exact_frontier_and_kl_deficit/results.md](research/H021_exact_frontier_and_kl_deficit/results.md).
+
+```bash
+cd formal_mathlib && lake build
+PYTHONPATH=src python3 research/H021_exact_frontier_and_kl_deficit/experiment.py
+PYTHONPATH=src python3 -m unittest research/H021_exact_frontier_and_kl_deficit/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -479,7 +495,7 @@ PYTHONPATH=src python3 -m unittest research/H020_multistep_nogo_and_lp_bridges/t
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H020` (`854` public + `37` private proved `Mathlib4` theorems/lemmas across `12` `q >= 5` modules): discharging the sharpened analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionLpQ` at $`1 < p < p^*(q)`$ ($`p^*(5) \approx 1.5363`$ bypassing `E1`'s single-step $`L^2`$ blow-up at $`q = 5`$; $`p = 2`$ for $`q \ge 7`$) and (ii) `SparseWordKernelLpQ` + `DensityLpQ` ($`p^{-1} + s^{-1} < 1`$, or direct `SparseWordKernelQ`), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside vector-specific (non-operator-norm, post-Wall #7) analysis of $`\widehat{\pi_\infty}\lvert_{S_{r-m}}`$ for $`q \ge 7`$, unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H021` (`981` public + `55` private proved `Mathlib4` theorems/lemmas across `15` `q >= 5` modules): (i) directly proving `ColdPointExclusionQ` along a sequence $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$ (equivalently ruling out dense cold points in $`\mathbb{Z}_q`$ where $`\underline{d}(\pi_\infty, x) > 1`$, or proving $`\sup_L \gamma_L = 1`$); or (ii) discharging the information-theoretic `M1` / `T2-Lp` analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — polynomial tail summability of the cyclic log-convolution entropy deficit $`\delta_k = H(T_{k+1} \mid Z_k) - \Delta_H`$ (or `TailCollisionLpQ` at $`1 < p < p^*(q)`$) paired with `SparseWordKernelQ` (`A > hK.κ`) — alongside unbiased Rajchman decay for odd $`q \ge 5`$ and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
