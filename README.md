@@ -47,7 +47,7 @@ collatz-lab/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
-├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016)
+├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019)
 ├── research/                   # Hypothesis-driven research log (H001–H019)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
@@ -457,6 +457,7 @@ PYTHONPATH=src python3 -m unittest research/H019_entropic_tail_l2_and_multia_ker
 
 | Manuscript | Scope & Verification | PDF / Source |
 | :--- | :--- | :--- |
+| **Entropic Barriers & Conditional KL Convergence (`H017`–`H019`)** | Sequel strictly on `q >= 5`: non-Wieferich spine spreading & `CoreWitnessQ`, $`L^\infty`$ spike no-go (`1E`), `4`-threshold entropic phase chain & dark-band exponential `G3A`/`B_G3A` collapse ([H018DarkBandG3ANoGo.lean](formal_mathlib/CollatzAnalytic/H018DarkBandG3ANoGo.lean)), `ConcreteKernel` $`D_{\mathrm{KL}}`$-vise (`D3`), Wall #6 Archimedean-cut blow-up (`W6`), and conditional KL reduction to `(BiasedQuasipolyFourierDecayQ, TailCollisionL2Q, SparseWordKernelQ)` (`20` pp.; `5` Lean 4 + `Mathlib4` modules, `275` public + `2` private declarations, `0` `sorry`; `3` Rust crates; Tier-2 CI `Wave 252` Runs `52401867983` & `52438530028`) | [main.pdf](papers/h017_h019/main.pdf) \| [LaTeX & README](papers/h017_h019/README.md) |
 | **Generalized `q >= 5` Syracuse & KL Theory (`H014`–`H016`)** | Strictly `q >= 5` projective singularity & $d_q$-orthogonal Fourier shells, universal `q > 4` bifurcation & $`q_2 = 3 + 2\sqrt{2}`$ tilted duality, non-Wieferich KL hierarchy, Golden Bridge, and 2-step Fermat-quotient barrier (`25` pp.; `6` Lean 4 + `Mathlib4` modules, `515` public + `26` private declarations, `0` `sorry`; `3` Rust crates) | [main.pdf](papers/h014_h016/main.pdf) \| [LaTeX & README](papers/h014_h016/README.md) |
 | **Generalized `qn + c` KL Operators (`H013`)** | Orthogonal `qn + c` orbit structure (`T5c`), `q = 4` bifurcation (`T5d`), explicit spread bound, and multi-`q` scaling (`16` pp.; `4` Lean 4 + `Mathlib4` modules, `166` declarations; updated with full `q = 3` and Kontorovich–Lagarias 2010 attribution) | [main.pdf](papers/h013/main.pdf) \| [LaTeX & README](papers/h013/README.md) |
 | **Inverse Syracuse Laws & Affine Dynamics (`H010`–`H012`)** | Spine-folded transfer laws, `2`-adic/`3`-adic duality, and comparative `3n + c`, `5n + 1`, `7n + 1` dynamics (`Init`-only Lean 4) | [main.pdf](papers/h010_h012/main.pdf) \| [LaTeX & README](papers/h010_h012/README.md) |
@@ -465,7 +466,7 @@ PYTHONPATH=src python3 -m unittest research/H019_entropic_tail_l2_and_multia_ker
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H019` (`774` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining collision bricks of `H018`–`H019` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionL2Q` (supercritical off-diagonal tail collision control where $`2^{S(v)} \gg q^n`$) and (ii) `SparseWordKernelQ` (multi-sum $`m \propto d`$ pointwise bound including $z \ne 0$), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H019` (`790` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining collision bricks of `H018`–`H019` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionL2Q` (supercritical off-diagonal tail collision control where $`2^{S(v)} \gg q^n`$) and (ii) `SparseWordKernelQ` (multi-sum $`m \propto d`$ pointwise bound including $z \ne 0$), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

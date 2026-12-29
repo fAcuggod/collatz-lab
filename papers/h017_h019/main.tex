@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\emergencystretch=1.5em
+\newcommand{\ul}{\_\allowbreak}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\lamcrit}{\lambda_{\mathrm{crit}}}
+\newcommand{\gamcrit}{\gamma_{\mathrm{crit}}}
+\newcommand{\rhocrit}{\rho_{\mathrm{crit}}}
+\newcommand{\laminf}{\lambda_{\infty}}
+\newcommand{\rhoinf}{\rho_{\infty}}
+\newcommand{\rhoH}{\rho_H}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+
+\title{\textbf{Entropic Phase Barriers, Archimedean-Cut Obstructions,\\
+and Conditional Reductions for Generalized Prime\\
+Krasikov--Lagarias Convergence ($q \ge 5$)}}
+
+\author{Facundo Antelo\thanks{All Lean~4 + Mathlib4 formalizations (\texttt{formal\_mathlib/CollatzAnalytic/H017*.lean}, \texttt{H018*.lean}, \texttt{H019*.lean}), zero-dependency Rust scaling crates, exact rational Python oracles, and manuscript sources are available at \url{https://github.com/fAcuggod/collatz-lab}.} \\
+\small Department of Computer Science, Universidad de Buenos Aires (UBA)}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In a companion paper~\cite{Antelo2026a}, we constructed the projective $q$-adic Syracuse measures $\pi_\infty^{(q,\rho)}$, established the all-$k$ non-Wieferich generalized Krasikov--Lagarias (KL) hierarchy $\lambda_k(q) < \lamcrit(q)$ for odd primes $q \ge 5$, and proved a multiscale Golden Bridge reducing $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ to sub-exponential tilted atom floors (\textbf{G3A}). Here we determine which analytic pathways can and cannot discharge \textbf{G3A} for $q \ge 5$, across $5$ self-contained Lean~4 + Mathlib4 modules ($10{,}499$ lines, $85$ public theorems and $190$ public lemmas plus $2$ private helper lemmas, zero \texttt{sorry}, zero custom axioms) paired with three zero-dependency native Rust engines. First, we establish unconditional non-Wieferich spine spreading (requiring no primitive-root assumption), the monotone-minimum dichotomy, the Fekete--$C_1(q,\lambda)$ supermultiplicativity obstruction, and the exact $L^\infty$ spike blow-up no-go above $\laminf(q) = q/(q - 1) < \lamcrit(q)$, ruling out direct $L^\infty$ total-variation shortcuts across $(q/(q - 1), \lamcrit(q)]$. Second, we prove a universal $4$-threshold entropic phase chain $1/q < \rhocrit(q) < \rhoH(q) < \log 2 / \log q < 1/2$ for all real $q > 4$ (with $H(\mathrm{Geom}(\rhocrit(q))) - \log q \to 1$), prove mutual singularity $\pi_\infty^{(q,\rho)} \perp \mu_q$ with $\dim_H \le H/\log q < 1$ across the nonempty ``dark band'' $(\rhoH(q), \log 2 / \log q)$ where biased superpolynomial Fourier decay still holds, and prove unconditionally that not only projective $L^1$ mixing and \texttt{CoreWitnessQ} fail in the dark band, but \textbf{G3A} and every sub-linear dynamic-cylinder floor (\textbf{B\_G3A}, $m_k / k \to 0$) collapse exponentially at rate $\DKL(\mathrm{Geom}(\rho_1)\,\|\,\mathrm{Geom}(\rho)) > 0$. Third, we prove two further exact obstructions barring direct $q = 3$ imports: El Jaouhari's $2^A$ interval-count kernel (\texttt{ConcreteKernel}) diverges against every sub-exponential mixing envelope for all $q \ge 5$ ($\DKL$-vise), and Tao's Section~6 Archimedean stopping-time cut suffers exponential $L^2$ blow-up for every $\rho \ne 1/2$ under any mass-$\delta$ truncation and any residue map (Wall~\#6). Fourth, bypassing these walls, we formalize an exact \texttt{ZMod} balanced-word smoothing architecture (\texttt{selectedPrefixesQ}) and a supercritical left-prefix ballot-tail $L^2$ Parseval bridge that unconditionally reduces $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ for every non-Wieferich prime $q \ge 5$ to three explicit, non-circular analytic interfaces: \texttt{BiasedQuasipolyFourierDecayQ} (whose matching Lean~4.36.0 theorem in~\cite{OmanWave252} is independently kernel-verified via cloud CI), \texttt{TailCollisionL2Q} (open), and \texttt{SparseWordKernelQ} (open). Honest empirical diagnostics up to $6.27 \times 10^7$ residues ($2.97\text{ GiB}$ / $3{,}040.03\text{ MiB}$ peak RSS) confirm the sharp $q\rho(\lambda)$ and $\rhoH(q)$ transitions, confirm Wall~\#6 separation up to $6.0 \times 10^5\times$, reveal real cross-sum target alignment ($R_z \le 1.905$), and refute a pre-registered left-vs.-right ballot energy suppression hypothesis in $6/6$ finite windows while documenting monotone off-diagonal tail growth.
+\end{abstract}
+
+\medskip
+\noindent\textbf{MSC 2020:} 11B83 (Primary); 11S82, 28A80, 42A38, 60F10, 68V20 (Secondary). \\
+\noindent\textbf{Keywords:} generalized Collatz maps, $qn+1$ dynamics, Krasikov--Lagarias inequalities, tilted $q$-adic Syracuse measures, entropic phase transitions, non-Wieferich primes, Lean~4 formalization.
+
+\section{Introduction, Companion Context, and Epistemic Scope}\label{sec:intro}
+
+For an odd prime $q \ge 5$, the generalized Collatz map $T_q(n) = (qn + 1)/2$ ($n$ odd), $T_q(n) = n/2$ ($n$ even)~\cite{Crandall1978,Lagarias1985} drifts upward in the supercritical regime $q > 4$, while the backward preimage tree of a fixed integer grows with fractional exponent governed by the characteristic curve $q^{\gamma - 1} = 2^\gamma - 1$~\cite{KontorovichLagarias2010}. Building on the classical $q = 3$ Krasikov--Lagarias difference-inequality program~\cite{Krasikov1989,KrasikovLagarias2003} and its late-2026 resolution via $3$-adic Syracuse measures~\cite{Tao2022,FourierWren2026,ElJaouhari2026,Ali2026} alongside $q$-adic singularity and Wieferich criteria~\cite{Silverman1988,FrancoPomerance1995,DoraisKlyve2011,Chronopoulos2026}, our companion paper~\cite{Antelo2026a} established the foundational $q \ge 5$ theory in Lean~4 + Mathlib4:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item Across all real $q > 4$, the balance function $\Phi_q(\lambda) := q(\lambda - 1)\lambda^{-\log_2 q}$ crosses $1$ at a unique $\lamcrit(q) = 2^{\gamcrit(q)} \in (1, 2)$ solving $q^{\gamma - 1} = 2^\gamma - 1$, with critical tilt $\rhocrit(q) := 1 - \lamcrit(q)^{-1}$ satisfying $\rhocrit(q)\log q < \log 2$ unconditionally, and a diagonal $L^2$ transition at $q_2 = 3 + 2\sqrt{2} \approx 5.8284$ ($\alpha_2(q, \rhocrit(q)) > 1$ for $q = 5$, $\alpha_2 < 1$ for every prime $q \ge 7$).
+    \item For every non-Wieferich odd prime $q \ge 5$ (meaning $q^2 \nmid (2^{d_q} - 1)$ with $d_q := \ord_q(2)$), the level-$k$ folded Krasikov--Lagarias exponent $\lambda_k(q)$ is strictly increasing and bounded above by $\lamcrit(q)$, and its linearized critical fixed point on the base coset $[q^k] := \{y \in \Z/q^k\Z : 2y \equiv 1 \pmod{q}\}$ coincides identically with the base-coset restriction $\rho_k^{\mathrm{tilted}}$ of the tilted Syracuse law $\pi_k^{(q,\rhocrit)}$ (of exact total mass $C_1(q,\lambda) := (1 - \lambda^{-1})/(1 - \lambda^{-d_q})$).
+    \item Rescaling $f_k^{(\lambda)}(i) := q^{k - 1}\rho_k^{\mathrm{tilted}}(i)$ on $\mathrm{Fin}(q^{k - 1})$, the Golden Bridge (\cite[Corollary~G3A]{Antelo2026a}) proves that $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ follows whenever, for each fixed $\lambda \in (1, \lamcrit(q))$ (with no uniformity in $\lambda$), the minimum base-coset density avoids exponential decay:
+    \begin{equation}\label{eq:G3A_intro}
+    \forall \delta > 0,\;\; \exists K,\;\; \forall k \ge K,\;\; \min_{i \in \mathrm{Fin}(q^{k - 1})} f_k^{(\lambda)}(i) \ge e^{-\delta k}.
+    \end{equation}
+\end{itemize}
+
+\subsection{Why the \texorpdfstring{$q = 3$}{q = 3} Machinery Breaks at \texorpdfstring{$q \ge 5$}{q >= 5} and What This Sequel Proves}
+
+A natural hope after~\cite{Antelo2026a} is to adapt the late-2026 $q = 3$ proof blueprint~\cite{Tao2022,ElJaouhari2026} directly to the tilted measures $\pi_\infty^{(q,\rho)}$ for $q \ge 5$ and $\rho < \rhocrit(q)$. The main finding of this sequel is that \emph{every single elementary shortcut and direct $q = 3$ mechanism fails unconditionally for $q \ge 5$}, for five distinct, machine-checked mathematical reasons summarized in Table~\ref{tab:six_walls} (completing the $1$-step $L^2$ barrier from~\cite{Antelo2026a}).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete ledger of the $6$ unconditional obstructions formalized across~\cite{Antelo2026a} (Wall~\#1) and the present sequel (Walls~\#2--\#6, $0$ \texttt{sorry}, standard Lean axioms only).}
+\label{tab:six_walls}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+Wall & Short Name & Formal Theorem (\texttt{CollatzAnalytic.*}) & Mechanism Ruled Out \\
+\midrule
+\#1 & $1$-step $L^2$ barrier~\cite{Antelo2026a} & \texttt{one\ul step\ul triangle\ul barrier\ul all\ul rho} & $1$-step $L^2$ contraction ($> q/d_q > 1$, all odd $q \ge 3$, $\rho \in (0, 1)$) \\
+\#2 & Fekete--$C_1$ obstruction & \texttt{fekete\ul supermult\ul obstruction} & Pure supermultiplicative $a_1^k$ floor ($a_1 \le C_1(q,\lambda) < 1$, all $q \ge 5$) \\
+\#3 & $L^\infty$ spike blow-up & \texttt{not\ul summable\ul tvInf\ul of\ul gt\ul q\ul div\ul pred} & Direct $\TV_1^{(\infty)}$ shortcut on $(q/(q - 1), \lamcrit(q)]$ along \texttt{fixedSpike\_q} \\
+\#4 & Dark-band no-go (\textbf{D2} + \textbf{D2+}) & \texttt{dark\ul band\ul no\ul go}, \texttt{\small not\ul G3A\ul atom\ul floor\ul in\ul dark\ul band}, \texttt{\small not\ul B\ul G3A\ul dynamic\ul cylinder\ul in\ul dark\ul band} & Fourier-decay-only proofs of $L^1$ mixing, \texttt{CoreWitnessQ}, \textbf{G3A}, or \textbf{B\_G3A} under $\rho \log q < \log 2$ \\
+\#5 & \texttt{ConcreteKernel} $\DKL$-vise & \texttt{concreteKernel\ul dkl\ul vise\ul divergence} & El Jaouhari's $2^A$ interval-count kernel for all $q \ge 5$, $\rho \in (0, 1/2)$ \\
+\#6 & Archimedean-cut $L^2$ blow-up & \texttt{\small wall6\ul arbitrary\ul truncation\ul parseval\ul blowup} & Tao~\S6 stopping-time cut $l_n = \lfloor n \log_2 q \rfloor$ for every $\rho \ne 1/2$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Navigating strictly around Walls~\#1--\#6, we construct the surviving analytic architecture for $q \ge 5$ and formalize it end-to-end in Lean~4 + Mathlib4 ($5$ modules, $10{,}499$ lines, $85$ public theorems and $190$ public lemmas plus $2$ private helper lemmas, zero \texttt{sorry}, zero custom axioms). To maintain strict epistemic discipline, every claim in this manuscript is explicitly separated into three statuses:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Unconditionally proved in Lean~4 (\texttt{[PROVEN]}):} Non-Wieferich spine spreading and \texttt{CoreWitnessQ} bridges (Section~\ref{sec:h017}); the universal $4$-threshold entropic phase chain, dark-band singularity, and exponential collapse of \textbf{G3A} and \textbf{B\_G3A} (Section~\ref{sec:dark_band}); the \texttt{ConcreteKernel} $\DKL$-vise obstruction and tilted \texttt{selectedPrefixesQ} smoothing reduction (Section~\ref{sec:h018_kernel}); Wall~\#6 (Archimedean-cut blow-up), the supercritical left-prefix ballot toolkit, and the Parseval implication from biased Fourier decay + tail collision $L^2$ control to polynomial $L^1$ mixing (Section~\ref{sec:h019}).
+    \item \textbf{Conditionally proved in Lean~4 (\texttt{[CONDITIONAL]}):} The generalized prime KL convergence theorem $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ (Theorem~\ref{thm:master_conditional}) is formally deduced in-kernel from three explicit, non-circular interfaces: \texttt{BiasedQuasipolyFourierDecayQ}, \texttt{TailCollisionL2Q}, and \texttt{SparseWordKernelQ}. No unconditional proof of $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ is claimed here.
+    \item \textbf{Empirical diagnostics and honest falsifications (\texttt{[EMPIRICAL]}):} Three zero-dependency native Rust crates (\texttt{h017-spine-mixing}, \texttt{h018-sparse-kernel}, \texttt{h019-balanced-tail}), bit-verified against exact rational Python oracles to $\le 7.77 \times 10^{-15}$, map finite-window behavior across $q \in \{5, 7, 11, 13\}$ (Section~\ref{sec:empirical}), explicitly reporting inconclusive windows and a refuted pre-registered ballot-orientation prediction.
+\end{enumerate}
+
+\subsection{External Verification Boundary and Prior-Art Attribution}
+
+We enforce a strict separation between our Lean~4.37.1 library and concurrent external Lean~4 developments. In particular, E.~Oman's module \texttt{\small Collatz.\allowbreak Wave252.\allowbreak UniversalBiasedFourier\allowbreak AndReloadBarrier}~\cite{OmanWave252} (Lean~4.36.0, commit \texttt{\small 7817f37928dd53fe4628e32257f5c347eff6f903}) proves universal biased quasi-polynomial and super-polynomial Fourier decay under $\rho\log q < \log 2$ for all odd $q \ge 3$. Rather than citing it unverified or cross-importing across incompatible toolchains, we executed an independent ephemeral cloud sandbox audit via GitHub Actions (initial \texttt{H019} audit Run~\texttt{52401867983} and hardened multi-line parser re-run Run~\texttt{52438530028} on \texttt{main}, \texttt{ubuntu-latest}, zero local clone, comment-stripped static scan \texttt{0} hits, full \texttt{lake build}, and \texttt{\#print axioms} confirming strictly \texttt{[propext, Classical.choice, Quot.sound]} for all $5$ target theorems) and verified definition-by-definition anti-vacuity matching against our interface \texttt{BiasedQuasipolyFourierDecayQ}. Other concurrent modules in that repository (such as $q$-adic entropy/$L^k$ dimensions for $\rho = 1/2$, non-$L^p$ boundaries, and operator autopsies) are treated strictly as unverified external background and are never used as hypotheses in any theorem below.
+
+\section{Non-Wieferich Spine Spreading, \texttt{CoreWitnessQ}, and the \texorpdfstring{$L^\infty$}{L-infinity} Spike Blow-Up No-Go}\label{sec:h017}
+
+Throughout Sections~\ref{sec:h017}--\ref{sec:h019}, let $q \ge 5$ be a non-Wieferich odd prime ($q^2 \nmid (2^{d_q} - 1)$ where $d_q := \ord_q(2) \ge 2$). Recall from~\cite{Antelo2026a} that the base coset $[q^k]$ is parameterized by $i \in \mathrm{Fin}(q^{k - 1})$ via $\mathrm{res}_q(k, i) := q i + (q + 1)/2 \in \Z/q^k\Z$, with projection $\mathrm{projToQ}_{k \to m} : \mathrm{Fin}(q^{k - 1}) \to \mathrm{Fin}(q^{m - 1})$ ($1 \le m \le k$), cyclic spine shift $\mathrm{shift}_q$ (multiplication by $2^{d_q}$ modulo $q^k$, forming a single orbit of length $q^{k - 1}$ by prime-power Lifting the Exponent), active branch exponents $\mathrm{branchExp}_q(i) \in \mathrm{Option}(\mathrm{Fin}(d_q))$, and rescaled base-coset tilted density $f_k^{(\lambda)}(i) := q^{k - 1} \rho_k^{\mathrm{tilted}}(i)$ at tilt $\rho(\lambda) := 1 - \lambda^{-1}$ ($\lambda > 1$), whose uniform average over $\mathrm{Fin}(q^{k - 1})$ equals $C_1(q, \lambda) = (1 - \lambda^{-1})/(1 - \lambda^{-d_q})$.
+
+\subsection{Non-Wieferich Spine Spreading and Monotone Minimum Dichotomy}
+
+A critical structural obstacle for $q \ge 5$ is that $2$ need not be a primitive root modulo $q$ (e.g.\ $d_7 = 3 < 6$, $d_{17} = 8 < 16$), leaving $q - d_q$ dead-leaf residue classes modulo $q$ where no single-step Syracuse branch enters. Nevertheless, the single-cycle property of $\mathrm{shift}_q$ on $\mathrm{Fin}(q^{k - 1})$ forces any local floor on a single cylinder at depth $m$ to propagate across the entire base coset with \emph{no} primitive-root assumption. All results in this section are formalized in \texttt{H017SpineSpreadingAndCoreWitness.lean}.
+
+\begin{theorem}[Non-Wieferich spine spreading (\textbf{S1}--\textbf{S2})]\label{thm:spine_spreading}
+Let $q \ge 5$ be a non-Wieferich odd prime, $\lambda > 1$, $m \ge 1$, and $u_0 \in \mathrm{Fin}(q^{m - 1})$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Single-level spreading (\texttt{spine\ul spreading\ul single\ul level}):} For every $k \ge m + 1$, if $f_{k - 1}^{(\lambda)}(y) \ge \kappa \ge 0$ for every $y \in \mathrm{Fin}(q^{k - 2})$ satisfying $\mathrm{projToQ}(y) = u_0$, then for every $e \in \mathrm{Fin}(d_q)$ and every $i \in \mathrm{Fin}(q^{k - 1})$,
+    \begin{equation}\label{eq:S1_bound}
+    f_k^{(\lambda)}(i) \ge \frac{\lambda^{-d_q (q^m - 1) - e}\, q(1 - \lambda^{-1})}{1 - \lambda^{-d_q q^{k - 1}}}\,\kappa.
+    \end{equation}
+    In particular, choosing $e = 0$ yields the $k$-uniform bound $f_k^{(\lambda)}(i) \ge \beta_{\mathrm{sp}}(q,\lambda,m,\kappa) := \lambda^{-d_q (q^m - 1)}\, q(1 - \lambda^{-1})\,\kappa$.
+    \item \emph{Persistent-cylinder spreading (\texttt{spine\ul spreading\ul persistent}):} Say $(m, u_0, \kappa)$ is a \emph{persistent cylinder} (\texttt{IsPersistentCylinder}) if $\kappa > 0$ and $f_\ell^{(\lambda)}(y) \ge \kappa$ for all $\ell \ge m$ and all $y \in \mathrm{Fin}(q^{\ell - 1})$ above $u_0$. Then every persistent cylinder spreads globally to $f_k^{(\lambda)}(i) \ge \beta_{\mathrm{sp}}(q,\lambda,m,\kappa) > 0$ for \emph{all} $k \ge 1$ and all $i \in \mathrm{Fin}(q^{k - 1})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At any $i \in \mathrm{Fin}(q^{k - 1})$, folding the exact tilted recurrence along the single $\mathrm{shift}_q$-orbit yields
+\[
+f_k^{(\lambda)}(i) = \frac{1}{1 - \lambda^{-d_q q^{k - 1}}} \sum_{t = 0}^{q^{k - 1} - 1} \lambda^{-d_q t}\, \mathbf{1}_{\mathrm{branchExp}_q(\mathrm{shift}_q^t(i)) = e_t}\, q(1 - \lambda^{-1})\lambda^{-e_t} f_{k - 1}^{(\lambda)}\bigl(\tau_q(\mathrm{shift}_q^t(i))\bigr).
+\]
+Because $\mathrm{projToQ}$ commutes with $\mathrm{shift}_q$, the projected trajectory $t \mapsto \mathrm{projToQ}_{k \to m + 1}(\mathrm{shift}_q^t(i))$ is a single cycle of length $q^m$ on $\mathrm{Fin}(q^m)$. For any fixed active exponent $e \in \mathrm{Fin}(d_q)$, the map $\tau_{q,e}$ restricts to a bijection between the $e$-active class of $\mathrm{Fin}(q^m)$ and $\mathrm{Fin}(q^{m - 1})$, so there is a unique $t_0 \in \{0, \dots, q^m - 1\}$ at which $\mathrm{shift}_q^{t_0}(i)$ is $e$-active and $\mathrm{projToQ}(\tau_q(\mathrm{shift}_q^{t_0}(i))) = u_0$. Retaining only the single term $t = t_0$ gives~\eqref{eq:S1_bound}, and marginal pullback (\texttt{tiltedDensity\ul q\ul pullback\ul ge}) extends the lower bound downward to levels $1 \le k \le m$.
+\end{proof}
+
+Define the level-$k$ minimum base-coset density $m_k(q, \lambda) := \min_{i \in \mathrm{Fin}(q^{k - 1})} f_k^{(\lambda)}(i)$.
+
+\begin{theorem}[Monotone dichotomy and Wall~\#2: Fekete--$C_1$ obstruction (\textbf{M1}--\textbf{M2})]\label{thm:M1_M2}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda > 1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item $m_k(q,\lambda)$ is antitone in $k \ge 1$ with $m_1(q,\lambda) = C_1(q,\lambda)$ (\texttt{minTiltedDensity\ul q\ul antitone}), so the monotone limit $\ell(q,\lambda) := \lim_{k\to\infty} m_k(q,\lambda) \in [0, C_1(q,\lambda)]$ exists unconditionally (\texttt{exists\ul minTiltedDensity\ul q\ul limit}), and $\ell(q,\lambda) > 0$ holds if and only if there exists a persistent cylinder (\texttt{uniform\ul floor\ul iff\ul persistent\ul cylinder}).
+    \item Because $q \ge 5$ implies $d_q \ge 2$, we have $C_1(q,\lambda) < 1$ strictly (\texttt{C1\ul q\ul lt\ul one\ul of\ul prime\ul five}). Consequently, $\delta_0 := -\log C_1(q,\lambda) > 0$ satisfies $a_1^k < e^{-\delta k}$ for every $0 < a_1 \le C_1(q,\lambda)$, every $\delta < \delta_0$, and every $k \ge 1$ (\texttt{fekete\ul supermult\ul obstruction}), unconditionally barring any pure Fekete supermultiplicative proof of~\eqref{eq:G3A_intro}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Dynamic-Cylinder Bridges, \texttt{CoreWitnessQ}, and Wall~\#3 (\texorpdfstring{$L^\infty$}{L-infinity} Spike Blow-Up)}
+
+Theorem~\ref{thm:spine_spreading} immediately weakens~\eqref{eq:G3A_intro} from a global floor to a single cylinder whose depth may grow logarithmically with $k$, and yields a clean constructive interface for producing persistent cylinders from lower approximants.
+
+\begin{theorem}[Dynamic-cylinder Golden Bridge and \texttt{CoreWitnessQ} (\textbf{B\_G3A}--\textbf{B\_G3B}, \textbf{E2})]\label{thm:B_G3A_core}
+Let $q \ge 5$ be a non-Wieferich odd prime.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Dynamic cylinder (\texttt{tendsto\ul lambdaK\ul q\ul of\ul dynamic\ul cylinder}):} Suppose that for each fixed $\lambda \in (1, \lamcrit(q))$ there exist depth and floor schedules $m_k \ge 1$ and $\kappa_k \in \R$ satisfying $q^{m_{k - 1}} / k \to 0$, $\kappa_{k - 1} \ge e^{-\delta k}$ eventually for every $\delta > 0$, and eventually a cylinder $u_k \in \mathrm{Fin}(q^{m_{k - 1} - 1})$ with $f_{k - 1}^{(\lambda)}(y) \ge \kappa_{k - 1}$ for all $y$ above $u_k$. Then $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+    \item \emph{Quantitative rate (\texttt{\small lambdaCrit\ul sub\ul lambdaK\ul q\ul le\ul inv\ul k\ul of\ul uniform\ul cylinder}):} If a single persistent cylinder $(m, u_0, \kappa)$ holds uniformly for $\lambda \in [\lambda_0, \lamcrit(q))$, then $\lamcrit(q) - \lambda_k(q) \le M_q / k$ for all $k \ge 2$.
+    \item \emph{Constructive \texttt{CoreWitnessQ} (\texttt{tendsto\ul lambdaK\ul q\ul of\ul coreWitnessQ}):} A \texttt{CoreWitnessQ} at $(q, \lambda)$ consists of depths $d_N \ge 1$ ($d_N \le d_{N + 1}$ with $d_N \to \infty$), lower approximants $g_N : \mathrm{Fin}(q^{d_N - 1}) \to \R$ with $g_N \le f_{d_N}^{(\lambda)}$, a positive mean mark $\mu_0 > 0$ with $q^{-(d_N - 1)}\sum_i g_N(i) \ge \mu_0$, and a summable sequence $\varepsilon_N \ge 0$ ($\sum_N \varepsilon_N < \infty$) bounding the two-sided pointwise increment: $|g_{N + 1}(y) - g_N(\mathrm{projToQ}(y))| \le \varepsilon_N$. Any \texttt{CoreWitnessQ} produces a persistent cylinder of floor $\mu_0 / 2$ (\texttt{persistent\ul cylinder\ul of\ul coreWitnessQ}); thus existence of a \texttt{CoreWitnessQ} for every $\lambda \in (1, \lamcrit(q))$ implies $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+\end{enumerate}
+\end{theorem}
+
+A tempting shortcut to a persistent cylinder is to bound the $L^\infty$ one-step fiber oscillation $\TV_1^{(\infty)}(q,\lambda,r) := \max_{i \in \mathrm{Fin}(q^r)} |f_{r+1}^{(\lambda)}(i) - f_r^{(\lambda)}(\mathrm{projToQ}(i))|$: indeed, \texttt{tendsto\ul lambdaK\ul q\ul of\ul summable\ul linf\ul tv} (\textbf{E1}) shows that summability $\sum_r \TV_1^{(\infty)}(q,\lambda,r) < \infty$ immediately produces a persistent cylinder of floor $C_1/2$. However, our empirical diagnostics in Section~\ref{sec:empirical} revealed an exact phase transition at $q\rho(\lambda) = 1$, triggering the following unconditional no-go theorem.
+
+\begin{theorem}[Wall~\#3: Exact $L^\infty$ spike blow-up no-go (\textbf{1E})]\label{thm:wall3_linf}
+For every real $q > 4$, define $\laminf(q) := q / (q - 1)$ (equivalently $\rhoinf(q) := 1 - \laminf(q)^{-1} = 1/q$). Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item $\laminf(q) < \lamcrit(q)$ strictly (\texttt{q\ul div\ul pred\ul lt\ul lamCrit}).
+    \item Let $q \ge 5$ be a non-Wieferich odd prime and let $i_\ast(k) \in \mathrm{Fin}(q^{k - 1})$ (\texttt{fixedSpike\_q}) denote the unique projective solution to $2(q - 2) i_\ast(k) \equiv 1 - q \pmod{q^{k - 1}}$ (corresponding to the $2$-adic fixed point $y_\ast = -(q - 2)^{-1}$ of the $a = 1$ branch $y \mapsto (qy + 1)/2$). Then for every $\lambda > 1$ and every $k \ge 1$ (\texttt{linf\ul spike\ul exponential\ul blowup}),
+    \begin{equation}\label{eq:spike_blowup}
+    f_k^{(\lambda)}\bigl(i_\ast(k)\bigr) \ge \bigl(q(1 - \lambda^{-1})\bigr)^{k - 1} C_1(q, \lambda).
+    \end{equation}
+    \item Consequently, for every $\lambda > \laminf(q)$ (in particular, across the entire neighborhood $(\laminf(q), \lamcrit(q)]$ and at $\lambda = \lamcrit(q)$), $\sum_{r \ge 1} \TV_1^{(\infty)}(q,\lambda,r) = +\infty$ (\texttt{not\ul summable\ul tvInf\ul of\ul gt\ul q\ul div\ul pred}, \texttt{not\ul summable\ul tvInf\ul at\ul lamCrit}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $q > 4$, evaluating $\Phi_q$ at $q/(q - 1)$ gives $\Phi_q(\laminf(q)) = (q/(q - 1))^{1 - \log_2 q} < 1$, and strict monotonicity of $\Phi_q$ on $[1, \lamcrit(q)]$ gives $\laminf(q) < \lamcrit(q)$. For $k \ge 2$, direct modular arithmetic confirms that $i_\ast(k)$ projects to $i_\ast(k - 1)$, has active branch exponent $e = 0$ (\texttt{branchExpQ\ul fixedSpike\ul q}), and maps under $\tau_{q, 0}$ back to $i_\ast(k - 1)$ (\texttt{tauQOfExp\ul fixedSpike\ul q}). Dropping the nonnegative spine term in the tilted recurrence gives $f_k^{(\lambda)}(i_\ast(k)) \ge q(1 - \lambda^{-1}) f_{k - 1}^{(\lambda)}(i_\ast(k - 1))$, yielding~\eqref{eq:spike_blowup} by induction from $f_1^{(\lambda)} = C_1(q, \lambda)$. When $\lambda > \laminf(q)$, $q(1 - \lambda^{-1}) > 1$, so $f_k^{(\lambda)}(i_\ast(k)) \to +\infty$ exponentially, contradicting the uniform boundedness implied by telescoping a summable $\TV_1^{(\infty)}$ series.
+\end{proof}
+
+Theorem~\ref{thm:wall3_linf} proves that \texttt{CoreWitnessQ} smoothing---not direct $L^\infty$ contraction---is mathematically unavoidable to reach $\lamcrit(q)$ for \emph{every} prime $q \ge 5$, including $q \ge 7$ where $\alpha_2(q, \rhocrit(q)) < 1$.
+
+\section{Universal Entropic Phase Diagram, Dark-Band Singularity, and Exponential Collapse of \textbf{G3A} / \textbf{B\_G3A}}\label{sec:dark_band}
+
+For any tilt $\rho \in (0, 1)$, the Shannon entropy of $\mathrm{Geom}(\rho)$ on $\N_{\ge 1}$ is
+\[
+H(\mathrm{Geom}(\rho)) := \frac{-\rho \log \rho - (1 - \rho)\log(1 - \rho)}{\rho} = \frac{h_2(\rho)}{\rho},
+\]
+where $h_2(\rho) := -\rho\log\rho - (1 - \rho)\log(1 - \rho)$ is binary entropy. The next theorem, formalized in \texttt{H018EntropicPhaseAndDarkBand.lean}, shows that every supercritical $q > 4$ splits $(0, 1/2)$ into four strictly ordered regimes.
+
+\begin{theorem}[Universal $4$-threshold entropic phase chain (\textbf{D1})]\label{thm:D1_chain}
+For every real $q > 4$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item $H(\mathrm{Geom}(\cdot))$ is strictly decreasing on $(0, 1)$, blows up to $+\infty$ as $\rho \to 0^+$, and satisfies $H(\mathrm{Geom}(1/2)) = 2\log 2 < \log q$; hence there is a unique threshold $\rhoH(q) \in (0, 1/2)$ solving $H(\mathrm{Geom}(\rhoH(q))) = \log q$ (\texttt{\small existsUnique\ul rhoH}).
+    \item At the KL-critical tilt $\rhocrit(q) = 1 - \lamcrit(q)^{-1}$, the excess entropy satisfies the exact algebraic identity (\texttt{rhoCrit\ul mul\ul geomEntropy\ul sub\ul log}):
+    \begin{equation}\label{eq:D1_identity}
+    \rhocrit(q)\bigl(H(\mathrm{Geom}(\rhocrit(q))) - \log q\bigr) = \gamcrit(q)\bigl(\log 2 - \rhocrit(q)\log q\bigr) > 0.
+    \end{equation}
+    \item Consequently, the four dynamical thresholds satisfy the strict universal chain (\texttt{four\ul threshold\ul chain}):
+    \begin{equation}\label{eq:four_chain}
+    \frac{1}{q} = \rhoinf(q) < \rhocrit(q) < \rhoH(q) < \frac{\log 2}{\log q} < \frac{1}{2}.
+    \end{equation}
+    \item As $q \to \infty$, $\gamcrit(q) \to 0$ and the critical excess entropy converges to $1$ nat (\texttt{\small tendsto\ul geomEntropy\ul rhoCrit\ul sub\ul log}):
+    \[
+    \lim_{q \to \infty} \bigl(H(\mathrm{Geom}(\rhocrit(q))) - \log q\bigr) = 1.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $4$-threshold entropic phase values across $q \in \{5, 7, 11, 13, 17, 101\}$ (verified against identity~\eqref{eq:D1_identity} to $\le 9.71 \times 10^{-17}$; extended to $q = 1009$ with $H(\rhocrit) - \log q = +0.99052$). Note that $q = 5$ has both the narrowest dark band ($0.00733$) and the smallest critical entropy excess ($+0.19488$).}
+\label{tab:D1_thresholds}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$q$ & $\rhoinf = 1/q$ & $\rhocrit(q)$ & $\rhoH(q)$ & $\frac{\log 2}{\log q}$ & $H(\rhocrit) - \log q$ & $\DKL(\rhocrit\,\|\,\tfrac{1}{2})$ & Dark Band Width \\
+\midrule
+$5$   & $0.20000$ & $0.36313$ & $0.42335$ & $0.43068$ & $+0.19488$ & $0.10451$ & $0.00733$ \\
+$7$   & $0.14286$ & $0.22809$ & $0.32348$ & $0.35621$ & $+0.40823$ & $0.68474$ & $0.03273$ \\
+$11$  & $0.09091$ & $0.12694$ & $0.21944$ & $0.28906$ & $+0.59978$ & $2.46262$ & $0.06962$ \\
+$13$  & $0.07692$ & $0.10324$ & $0.18899$ & $0.27024$ & $+0.65224$ & $3.49667$ & $0.08124$ \\
+$17$  & $0.05882$ & $0.07478$ & $0.14792$ & $0.24465$ & $+0.72169$ & $5.71474$ & $0.09674$ \\
+$101$ & $0.00990$ & $0.01051$ & $0.02656$ & $0.15019$ & $+0.93494$ & $60.39483$ & $0.12363$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The strict inequality $\rhoH(q) < \log 2 / \log q$ in~\eqref{eq:four_chain} carves out a nonempty \textbf{dark band} $(\rhoH(q), \log 2 / \log q)$ in which the drift condition $\rho\log q < \log 2$ required for biased superpolynomial Fourier decay~\cite{OmanWave252} holds, yet $H(\mathrm{Geom}(\rho)) < \log q$. Our first dark-band theorem (\texttt{H018EntropicPhaseAndDarkBand.lean}) proves singularity and refutes constant-floor / $L^1$-mixing mechanisms; our second, newly formalized strengthening (\texttt{H018DarkBandG3ANoGo.lean}) closes the remaining conceptual gap by proving exponential collapse of both \textbf{G3A} and every sub-linear dynamic cylinder in \textbf{B\_G3A}.
+
+\begin{theorem}[Wall~\#4a: Dark-band singularity and refutation of $L^1$ mixing and \texttt{CoreWitnessQ} (\textbf{D2})]\label{thm:D2_dark}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\rho \in (0, 1)$ with $H(\mathrm{Geom}(\rho)) < \log q$ (in particular, any $\rho \in (\rhoH(q), \log 2 / \log q)$). Let $\lambda := (1 - \rho)^{-1}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item The stationary tilted Syracuse measure $\pi_\infty^{(q,\rho)}$ on $\Z_q$ is mutually singular to Haar measure $\mu_q$ (\texttt{piInfTilted\ul mutuallySingular\ul haar}), supported on an explicit Borel set $S$ with $\dim_H(S) \le H(\mathrm{Geom}(\rho)) / \log q < 1$ (\texttt{exists\ul full\ul measure\ul tilted\ul dimH\ul le}).
+    \item Across the entire dark band $\rho \in (\rhoH(q), \log 2 / \log q)$, $\rho\log q < \log 2$ holds, yet projective base-coset $L^1$ mixing (\texttt{HasProjectiveL1MixingQ}) fails and \texttt{CoreWitnessQ} is empty (\texttt{dark\ul band\ul no\ul go}).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:D2_dark} uses Chebyshev concentration along a sparse subsequence to refute constant floors ($c > 0$) and $L^1$ mixing, leaving open a priori whether a sub-exponential atom floor $e^{-o(k)}$ (\textbf{G3A},~\eqref{eq:G3A_intro}) or a single dynamic cylinder (\textbf{B\_G3A}, Theorem~\ref{thm:B_G3A_core}(1)) could still survive inside the dark band. The following theorem eliminates that possibility completely.
+
+\begin{theorem}[Wall~\#4b: Dark-band exponential collapse of \textbf{G3A} and \textbf{B\_G3A} (\textbf{D2+})]\label{thm:D2_plus}
+For $0 < \rho_1 < \rho < 1$, define the geometric Kullback--Leibler divergence
+\[
+\DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho) := \log\!\left(\frac{\rho_1}{\rho}\right) + \left(\frac{1}{\rho_1} - 1\right)\log\!\left(\frac{1 - \rho_1}{1 - \rho}\right) > 0 \qquad (\text{\texttt{geomKL\_pos}}).
+\]
+Let $q \ge 5$ be a non-Wieferich odd prime, let $\rho \in (\rhoH(q), 1)$, and set $\lambda := (1 - \rho)^{-1}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Exponential atom-floor collapse (\texttt{exp\ul collapse\ul minTiltedDensity\ul of\ul gt\ul rhoH}):} For every $\rho_1 \in (\rhoH(q), \rho)$, there exists $K_0 \in \N$ such that for all $k \ge K_0$,
+    \begin{equation}\label{eq:dark_g3a_collapse}
+    m_k(q, \lambda) = \min_{i \in \mathrm{Fin}(q^{k - 1})} f_k^{(\lambda)}(i) \le 2 \exp\bigl(-k\,\DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho)\bigr).
+    \end{equation}
+    \item \emph{Sub-linear dynamic-cylinder collapse (\texttt{\small exp\ul collapse\ul dynamic\ul cylinder\ul sharp\ul of\ul gt\ul rhoH}, \texttt{\small exp\ul collapse\ul dynamic\ul cylinder\ul of\ul gt\ul rhoH}):} For every depth schedule $m_k \ge 1$ with $m_k \le k$ eventually and $m_k / k \to 0$, and every $\rho_1 \in (\rhoH(q), \rho)$, there exists $K_0$ such that for all $k \ge K_0$ and \emph{every} cylinder $u \in \mathrm{Fin}(q^{m_k - 1})$, there exists $y \in \mathrm{Fin}(q^{k - 1})$ above $u$ satisfying
+    \[
+    f_k^{(\lambda)}(y) \le 2 q^{m_k - 1} \exp\bigl(-k\,\DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho)\bigr);
+    \]
+    hence for every $c < \DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho)$, $f_k^{(\lambda)}(y) \le 2 e^{-c k}$ eventually.
+    \item \emph{Direct dark-band refutation of \textbf{G3A} and \textbf{B\_G3A} (\texttt{\small dark\ul band\ul g3a\ul and\ul dynamic\ul cylinder\ul no\ul go}, \texttt{\small not\ul G3A\ul atom\ul floor\ul in\ul dark\ul band}, \texttt{\small not\ul B\ul G3A\ul dynamic\ul cylinder\ul in\ul dark\ul band}):} For every $\rho \in (\rhoH(q), \log 2 / \log q)$, $\rho\log q < \log 2$ holds, yet \emph{both} the sub-exponential atom-floor hypothesis~\eqref{eq:G3A_intro} of \textbf{G3A} and the dynamic-cylinder hypothesis ($q^{m_{k - 1}}/k \to 0$) of \textbf{B\_G3A} are unconditionally false at $\lambda = (1 - \rho)^{-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $\rho_1 \in (\rhoH(q), \rho)$ (e.g.\ $\rho_1 = (\rhoH(q) + \rho)/2$ in Part~(3)) and set $M_k := \lfloor k / \rho_1 \rfloor$. Because $\rho_1 > \rhoH(q)$ and $H(\mathrm{Geom}(\cdot))$ is strictly decreasing, $\Delta_H := \log q - H(\mathrm{Geom}(\rho_1)) > 0$. By \texttt{card\ul typicalPrefixes\ul le\ul tilted} (\texttt{H018EntropicPhaseAndDarkBand.lean}), the set $T_k \subseteq \mathrm{Fin}(q^{k - 1})$ of base-coset residues mod $q^k$ hit by at least one length-$k$ word with total gap $S_k \le M_k$ has cardinality
+\[
+|T_k| \le \exp\bigl(k\, H(\mathrm{Geom}(\rho_1))\bigr) = q^k e^{-\Delta_H k}.
+\]
+Inside any cylinder $u$ of depth $m_k$ ($q^{k - m_k}$ residues; $m_k = 1$ gives the whole base coset $q^{k - 1}$), $m_k / k \to 0$ ensures $|T_k| \le \tfrac{1}{2} q^{k - m_k}$ for all $k \ge K_0$, so at least $\tfrac{1}{2} q^{k - m_k}$ residues $y$ above $u$ lie outside $T_k$. For every $y \notin T_k$, every word hitting $y \bmod q^k$ must satisfy $S_k > M_k$, i.e.\ $S_k \ge M_k + 1 > k / \rho_1$. Evaluating the exact geometric MGF $\E_\rho[e^{t A}] = \rho e^t / (1 - (1 - \rho)e^t)$ at $e^t = (1 - \rho_1)/(1 - \rho) \in (1, (1 - \rho)^{-1})$ yields the Chernoff bound (\texttt{geomProdTilted\ul chernoff\ul upper\ul tail})
+\[
+\sum_{y \in \mathrm{cyl}(u) \setminus T_k} \rho_k^{\mathrm{tilted}}(y) \le \PP_\rho\bigl(S_k > M_k\bigr) \le \exp\bigl(-k\,\DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho)\bigr).
+\]
+By pigeonhole over the $\ge \tfrac{1}{2} q^{k - m_k}$ residues in $\mathrm{cyl}(u) \setminus T_k$, there exists $y \in \mathrm{cyl}(u)$ with $f_k^{(\lambda)}(y) = q^{k - 1} \rho_k^{\mathrm{tilted}}(y) \le 2 q^{m_k - 1} \exp(-k\,\DKL^{\mathrm{geom}}(\rho_1 \,\|\, \rho))$, proving Parts~(1)--(2). Taking $\delta = c/2$ contradicts~\eqref{eq:G3A_intro} and \textbf{B\_G3A} as soon as $e^{(c/2)k} > 2$.
+\end{proof}
+
+\begin{remark}[Consequence for all proof strategies]\label{rem:dark_band_moral}
+Note that dark-band tilts $\rho \in (\rhoH(q), \log 2 / \log q)$ correspond to $\lambda = (1 - \rho)^{-1} > \lamcrit(q)$, so Theorem~\ref{thm:D2_plus} does \emph{not} refute~\eqref{eq:G3A_intro} on the KL-subcritical range $\lambda \in (1, \lamcrit(q))$ (where $\rho < \rhoH(q)$ and $H(\mathrm{Geom}(\rho)) > \log q$). Rather, it seals the dark band with complete finality: \emph{no} argument relying solely on biased Fourier decay under $\rho\log q < \log 2$~\cite{OmanWave252} can ever discharge even the weakest known route to $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ (\textbf{G3A} or \textbf{B\_G3A}). Every valid proof must genuinely exploit the entropy excess $H(\mathrm{Geom}(\rho)) > \log q$ ($\rho < \rhoH(q)$).
+\end{remark}
+
+\section{The \texttt{ConcreteKernel} \texorpdfstring{$\DKL$}{DKL}-Vise and Tilted \texttt{selectedPrefixesQ} Smoothing}\label{sec:h018_kernel}
+
+To convert projective $L^1$ mixing into a \texttt{CoreWitnessQ} (Theorem~\ref{thm:B_G3A_core}(3)), El Jaouhari~\cite{ElJaouhari2026} at $q = 3, \rho = 1/2$ bounds the fiber kernel of balanced words of length $d$ and total gap $A$ by counting integer intervals of width $2^A$, yielding the kernel bound $(B\cdot 2^A / q^{d + m} + 1)\, q^{d + m} \rho^d (1 - \rho)^{A - d}$. At $\rho = 1/2$ the first term collapses identically to $B$ because $2^A \rho^d (1 - \rho)^{A - d} = 1$, while the second term $(q/4)^d q^m$ decays exponentially at $q = 3$ for $m \ll d$. The next theorem (\texttt{H018EntropicPhaseAndDarkBand.lean}, Pillar~\textbf{D3}) proves that for \emph{every} $q \ge 5$ and \emph{every} $\rho \in (0, 1/2)$, these two terms form an inescapable exponential vise.
+
+\begin{theorem}[Wall~\#5: Universal \texttt{ConcreteKernel} $\DKL$-vise divergence (\textbf{D3})]\label{thm:D3_vise}
+Define the exact tilted $2^A$ interval-count kernel bound (\texttt{concreteKernelBound})
+\[
+K_{\mathrm{Concrete}}(q, \rho, B, d, m, A) := B\,(2\rho)^d (2(1 - \rho))^{A - d} + q^{d + m} \rho^d (1 - \rho)^{A - d}.
+\]
+For every integer $q \ge 5$, every $\rho \in (0, 1/2)$, every $B > 0$, any schedules $d_N, m_N \to \infty$ with $A_N / d_N \to 1/\rho$, and \emph{any} sub-exponential mixing envelope $E : \N \to (0, \infty)$ satisfying $\frac{1}{m}\log(1/E(m)) \to 0$ (including both polynomial $C m^{-p}$ and quasi-polynomial $C e^{-c(\log m)^2}$ envelopes),
+\[
+\lim_{N \to \infty} K_{\mathrm{Concrete}}(q, \rho, B, d_N, m_N, A_N)\, E(m_N) = +\infty \qquad (\text{\texttt{\small concreteKernel\ul dkl\ul vise\ul divergence}}).
+\]
+\end{theorem}
+
+\begin{proof}
+Because $\rho \in (0, 1/2)$, the Kullback--Leibler divergence $\DKL(\mathrm{Geom}(\rho)\,\|\,\mathrm{Geom}(1/2)) = \log(2\rho) + (\rho^{-1} - 1)\log(2(1 - \rho)) > 0$ (\texttt{geomKLHalf\_pos}). Taking logarithms of Term~1 (\texttt{concreteKernel\ul term1\ul log}) and Term~2 (\texttt{concreteKernel\ul term2\ul log}) yields
+{\small
+\begin{align*}
+\log\bigl(B\,(2\rho)^{d_N}(2(1 - \rho))^{A_N - d_N}\bigr)
+  &= \log B + d_N\,\DKL(\mathrm{Geom}(\rho)\,\|\,\mathrm{Geom}(\tfrac{1}{2})) + (A_N - d_N/\rho)\log(2(1 - \rho)), \\
+\log\bigl(q^{d_N + m_N}\rho^{d_N}(1 - \rho)^{A_N - d_N}\bigr)
+  &= m_N\log q - d_N(H(\mathrm{Geom}(\rho)) - \log q) + (A_N - d_N/\rho)\log(1 - \rho).
+\end{align*}}
+Since $A_N/d_N \to 1/\rho$, Term~1 grows exponentially at rate $\DKL > 0$ in $d_N$, whereas keeping Term~2 bounded requires $m_N\log q \lesssim d_N(H(\mathrm{Geom}(\rho)) - \log q)$ (i.e.\ $d_N \gtrsim c\, m_N$). Comparing against any sub-exponential envelope $E(m_N)$ ($\frac{1}{m_N}\log(1/E(m_N)) \to 0$): whenever $m_N$ is large compared to $d_N$, Term~2 $\cdot E(m_N)$ diverges exponentially in $m_N$; whenever $d_N \gtrsim c\, m_N$, Term~1 $\cdot E(m_N)$ diverges exponentially in $d_N$.
+\end{proof}
+
+\subsection{Tilted \texttt{ZMod} Pullback Algebra and the \texttt{SparseWordKernelQ} + \texttt{L1MixingQ} Reduction}
+
+To bypass Wall~\#5 completely, \texttt{H018SparseWordKernelAndCoreWitness.lean} (Pillar~\textbf{B4-R}) replaces the $2^A$ interval-count envelope with the \emph{exact} finite-ring Syracuse fiber kernel summed over a $[0]$-anchored block-balanced word family.
+
+For an odd prime $q \ge 5$, a word $w = [a_0, \dots, a_{d - 1}] \in \N^d$ (0-indexed gaps, corresponding to exponents $a_j + 1 \ge 1$) has probability $P_\rho(w) := \prod_{j=0}^{d - 1} \rho(1 - \rho)^{a_j}$ and induces the exact partial pullback \texttt{wordStepZMod} $\psi_w^{-1} : \Z/q^{m + d}\Z \to \mathrm{Option}(\Z/q^m\Z)$. For any finite family $s \subseteq \N^d$ of length-$d$ words, define the exact multi-sum fiber kernel mass
+\begin{equation}\label{eq:kernel_mass}
+K_{q,\rho}(s, d, m; y, z) := q^{m + d} \sum_{\substack{w \in s \\ \psi_w^{-1}(y) = \mathrm{some}\, z}} P_\rho(w) \qquad \bigl(y \in \Z/q^{m + d}\Z,\; z \in \Z/q^m\Z\bigr).
+\end{equation}
+Given an integer step denominator $S \ge 4$ and base block length $b_0 \ge 4 S$, define the iterated-floor geometric block schedule $b_0$ and $b_{N + 1} := b_N + \lfloor b_N / S \rfloor$ (\texttt{blockLenQ}), terminal depths $m_N$, and accumulated prefix depths $d_N$ (\texttt{prefixDepthQ}) satisfying the entropy-excess ratio bound $q_N := b_N + m_{N + 1} \le (3/S)\, d_N$ (\texttt{nextBlockDepth\ul le\ul ratio\ul prefixDepthQ}). Each block $B_N$ (\texttt{balancedBlockQ}) keeps words $v \in \N^{b_N}$ whose total gap deviates from $b_N(1/\rho - 1)$ by at most $b_N^{3/5}$, and \texttt{selectedPrefixesQ} anchors step $0$ at $a_0 = 0$ (forcing landing in the base coset $[q^k]$) before concatenating balanced blocks $B_0 \times \dots \times B_{N - 1}$.
+
+\begin{definition}[Two clean non-circular interfaces (\texttt{\small H018SparseWordKernel\allowbreak AndCoreWitness.lean})]\label{def:two_bricks}
+Fix a non-Wieferich odd prime $q \ge 5$ and $\lambda \in (1, \lamcrit(q))$ ($\rho = 1 - \lambda^{-1}$).
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \texttt{SparseWordKernelQ q lam S b0}: There exist $\kappa \ge 0$, $C \ge 0$, and $N_0 \in \N$ such that for all $N \ge N_0$ and all $(y, z) \in \Z/q^{q_N + d_N}\Z \times \Z/q^{q_N}\Z$, $K_{q,\rho}(\mathrm{selectedPrefixesQ}_N, d_N, q_N; y, z) \le C (d_N + 1)^\kappa$.
+    \item \texttt{L1MixingQ q lam A}: There exists $C \ge 0$ such that for all $1 \le m \le n$,
+    \[
+    \frac{1}{q^{n - 1}} \sum_{i \in \mathrm{Fin}(q^{n - 1})} \bigl|f_n^{(\lambda)}(i) - f_m^{(\lambda)}(\mathrm{projToQ}(i))\bigr| \le \frac{C}{m^A}.
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Tilted smoothing reduction to \texttt{SparseWordKernelQ} + \texttt{L1MixingQ} (\textbf{B4-R})]\label{thm:B4R_reduction}
+Let $q \ge 5$ be a non-Wieferich odd prime.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Exact ring-to-base-coset $L^1$ bridge (\texttt{ringMeanQ\ul abs\ul diff\ul eq}):} For every $\lambda > 1$ and $1 \le m \le n$, the full-ring normalized density $D_k(y) := q^k \pi_k^{(q,\rho)}(y)$ satisfies
+    \[
+    \frac{1}{q^n} \sum_{y \in \Z/q^n\Z} \bigl|D_n(y) - D_m(y \bmod q^m)\bigr| = \frac{1}{C_1(q,\lambda)}\,\frac{1}{q^{n - 1}} \sum_{i \in \mathrm{Fin}(q^{n - 1})} \bigl|f_n^{(\lambda)}(i) - f_m^{(\lambda)}(\mathrm{projToQ}(i))\bigr|.
+    \]
+    \item \emph{MGF Chernoff acceptance (\texttt{\small geom\ul block\ul chernoff\ul rejection}, \texttt{\small exists\ul schedule\ul prefixProb\ul ge\ul half}):} For every $\rho \in (0, 1)$, there exists $c_\rho > 0$ such that $1 - \PP_\rho(B_N) \le 2 \exp(-c_\rho b_N^{1/5})$, and for every $S \ge 4$ there exists $b_0 \ge 4 S$ whose $[0]$-anchored prefix family retains total probability $\ge \rho / 2$ uniformly for all $N$.
+    \item \emph{Master reduction (\texttt{\small tendsto\ul lambdaK\ul q\ul of\ul sparseWordKernelQ\ul and\ul l1MixingQ}):} If for every $\lambda \in (1, \lamcrit(q))$ there exists $S \ge 4$ such that for \emph{every} $b_0 \ge 4 S$ there exist a \texttt{SparseWordKernelQ q lam S b0} of degree $\kappa$ and an \texttt{L1MixingQ q lam A} with $A > \kappa$, then invoking Part~(2) yields an explicit \texttt{CoreWitnessQ} for every $\lambda \in (1, \lamcrit(q))$, and consequently $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Wall~\#6 (Archimedean-Cut Obstruction) and the Supercritical Ballot-Tail \texorpdfstring{$L^2$}{L2} Bridge}\label{sec:h019}
+
+How might one prove \texttt{L1MixingQ} (Definition~\ref{def:two_bricks}) from biased superpolynomial Fourier decay~\cite{OmanWave252}? At $q = 3, \rho = 1/2$, Tao~\cite[Section~6, Proposition~1.14]{Tao2022} splits a word at the Archimedean stopping time $l_n := \lfloor n \log_2 q \rfloor$ ($2^{l_n} \approx q^n$). At $\rho = 1/2$, two miracles coincide: (i) integer numerators stay below $q^n$, preventing modular wrapping collisions (Archimedean injectivity), and (ii) binary entropy $h_2(1/2) = \log 2$ is maximal, so the $\approx 2^{l_n} \approx q^n$ typical words exactly cancel the factor $q^n$ in Parseval's identity.
+
+Our module \texttt{H019Wall6AndTailL2Bridge.lean} proves first that this entire mechanism breaks exponentially for \emph{every} $\rho \ne 1/2$---not merely for raw words, but for \emph{every} truncation of positive mass under \emph{any} residue map whatsoever.
+
+\begin{theorem}[Wall~\#6: Archimedean-cut $L^2$ blow-up for all $\rho \ne 1/2$ (\textbf{W6})]\label{thm:wall6}
+Let $q \ge 3$ be an integer, $\rho \in (0, 1) \setminus \{1/2\}$, and $l_n := \lfloor n \log_2 q \rfloor$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Raw stopping-time blow-up (\texttt{wall6\ul raw\ul diagonal\ul blowup}, \texttt{wall6\ul raw\ul bern\ul diagonal\ul blowup}):} Because $\rho^2 + (1 - \rho)^2 > 1/2$ for $\rho \ne 1/2$, the raw diagonal energy $q^n(\rho^2 + (1 - \rho)^2)^{l_n} \to +\infty$ exponentially as $n \to \infty$.
+    \item \emph{Universal arbitrary-truncation lower bound (\texttt{\small wall6\ul arbitrary\ul truncation\ul l2\ul lower}):} For every $\delta \in (0, 1]$ and every $\varepsilon > 0$, there exists $N_0$ such that for all $n \ge N_0$, \emph{every} subset $G \subseteq \{0, 1\}^{l_n}$ of $\mathrm{Bernoulli}(\rho)^{\otimes l_n}$-mass at least $\delta$, and \emph{every} map $\phi : \{0, 1\}^{l_n} \to \Z/q^n\Z$, the normalized $L^2$ energy of the pushforward $\mu_G := \phi_*(\PP_\rho|_G)$ satisfies
+    \begin{equation}\label{eq:wall6_lb}
+    q^n \sum_{y \in \Z/q^n\Z} \mu_G(y)^2 \ge \frac{\delta}{2} \exp\Bigl(l_n\bigl(\log 2 - h_2(\rho) - \varepsilon\bigr)\Bigr).
+    \end{equation}
+    \item \emph{Parseval envelope divergence (\texttt{\small wall6\ul arbitrary\ul truncation\ul parseval\ul blowup}):} Since $\log 2 - h_2(\rho) > 0$ for every $\rho \ne 1/2$, choosing $\varepsilon < (\log 2 - h_2(\rho))/2$ forces the product of the square-root $L^2$ energy~\eqref{eq:wall6_lb} with \emph{any} quasi-polynomial Fourier decay envelope $C_F e^{-c_F (\log n)^2}$ to diverge to $+\infty$ as $n \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By the weak law of large numbers for $\mathrm{Bernoulli}(\rho)^{\otimes l_n}$, the atypical set $B_n$ of binary strings whose bit-count deviates from $\rho l_n$ has mass $< \delta / 2$ for large $n$, so $G' := G \setminus B_n$ retains mass $\sum_{x \in G'} P_\rho(x) \ge \delta / 2$ while every element $x \in G'$ has individual weight $P_\rho(x) \ge \exp(-l_n(h_2(\rho) + \varepsilon))$. By diagonal dominance inside each fiber $\phi^{-1}(y)$ (dropping nonnegative cross-terms $P_\rho(x) P_\rho(x')$ for $x \ne x'$),
+\[
+q^n \sum_{y \in \Z/q^n\Z} \mu_G(y)^2 \ge q^n \sum_{x \in G'} P_\rho(x)^2 \ge q^n \left(\sum_{x \in G'} P_\rho(x)\right) \min_{x \in G'} P_\rho(x) \ge \frac{\delta}{2}\, q^n \exp\bigl(-l_n(h_2(\rho) + \varepsilon)\bigr).
+\]
+Since $q^n \ge 2^{l_n} = e^{l_n \log 2}$, the factor $e^{l_n(\log 2 - h_2(\rho) - \varepsilon)}$ grows exponentially in $n$, overwhelming every quasi-polynomial decay $e^{-c_F (\log n)^2}$.
+\end{proof}
+
+\subsection{Supercritical Left-Prefix Ballot Tail and the Conditional Master Reduction}
+
+Wall~\#6 forces the tail word length $p$ out of the Archimedean window ($\approx \rho n \log_2 q$) into the **entropy-supercritical window**
+\begin{equation}\label{eq:supercrit_window}
+\frac{\log q}{H(\mathrm{Geom}(\rho))} < \theta < 1, \qquad p = \lfloor \theta n \rfloor,
+\end{equation}
+which is nonempty \emph{if and only if} $H(\mathrm{Geom}(\rho)) > \log q$ ($\rho < \rhoH(q)$)---precisely respecting Theorem~\ref{thm:D2_plus}! In this window, $2^{S(v)} \gg q^n$ (Archimedean injectivity is lost), but the diagonal $L^2$ contribution $q^n \sum_{v \in \mathcal{G}} P_\rho(v)^2$ decays exponentially as $q^n e^{-p H(\rho)} \to 0$.
+
+Define the all-left-prefix ballot family \texttt{ballotTailQ} $\mathcal{G}_{\mathrm{bal}}(n, p, C) \subseteq \N^p$ of length-$p$ words $v = (v_0, \dots, v_{p - 1})$ satisfying, for \emph{every} prefix $1 \le t \le p$,
+\[
+\left|\sum_{j = 0}^{t - 1} v_j - t\left(\frac{1}{\rho} - 1\right)\right| \le C\bigl(\sqrt{t}\log n + (\log n)^2\bigr).
+\]
+For each fixed total gap $s \in \N$, let $\mu_{n,p,s}(y) := \sum_{v \in \mathcal{G}_{\mathrm{bal}},\, \sum v = s,\, \mathrm{eval}(v) = y} P_\rho(v)$ be the $s$-slice tail weight (\texttt{tailProbSliceW}), and let $\mu_{n,p}(y) := \sum_{s \in \N} \mu_{n,p,s}(y)$ be the full ballot-tail weight on $\Z/q^n\Z$ (\texttt{tailProbW}). Because \texttt{wordStepZMod} concatenates a head of length $n - p$ with a tail $v$ of length $p$ by shifting residues by $2^{-(S(v) + p)}$, the discrete Fourier transform of the truncated good density \texttt{goodDensityZMod} factorizes cleanly slice-by-slice against the head's characteristic function $\widehat{\pi}_{n - p}$ (\texttt{ringHat\ul goodDensityZMod}), while nonnegativity yields the slice domination $\sum_s q^n \sum_y \mu_{n,p,s}(y)^2 \le q^n \sum_y \mu_{n,p}(y)^2$ (\texttt{sum\ul tailProbSliceW\ul sq\ul le}).
+
+\begin{definition}[Supercritical tail-bridge interfaces (\texttt{\small H019Wall6AndTailL2Bridge.lean})]\label{def:H019_interfaces}
+Fix an odd prime $q \ge 5$ and $\rho \in (0, \rhoH(q))$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \texttt{BiasedQuasipolyFourierDecayQ q rho}: There exist $C_F > 0$ and $c_F > 0$ such that for \emph{all} $L \ge 1$ and all primitive frequencies $\xi \in (\Z/q^L\Z)^\times$, $|\widehat{\pi}_L^{(q,\rho)}(\xi)| \le C_F \exp(-c_F (\log L)^2)$. (Definition-matched to the Tier-2 cloud-verified theorem in~\cite{OmanWave252}.)
+    \item \texttt{TailCollisionL2Q q rho theta C}: There exist $C_{\mathrm{tail}} \ge 0$, $c_{\mathrm{tail}} \ge 0$, and $N_0 \in \N$ such that for all $n \ge N_0$ (with $p = \lfloor \theta n \rfloor$), the full normalized $L^2$ tail energy (including cross-slice $s \ne s'$ collisions) obeys
+    \[
+    q^n \sum_{y \in \Z/q^n\Z} \mu_{n,p}(y)^2 \le C_{\mathrm{tail}} \exp\bigl(c_{\mathrm{tail}} (\log n)^2\bigr).
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Supercritical ballot toolkit and conditional master reduction (\textbf{T1}--\textbf{T2})]\label{thm:master_conditional}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda \in (1, \lamcrit(q))$ ($\rho = 1 - \lambda^{-1} < \rhoH(q)$).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Bernstein--Chernoff ballot acceptance (\texttt{ballotTailQ\ul bernstein\ul rejection}):} For every $C > 0$, setting $u_{\max}(\rho) := \log((1 - \rho/2)/(1 - \rho)) > 0$ and $c_{\mathrm{bal}} := \min(\rho^2 C^2 / 8,\, u_{\max}(\rho) C / 2) > 0$,
+    \[
+    1 - \PP_\rho\bigl(\mathcal{G}_{\mathrm{bal}}(n, p, C)\bigr) \le 2 p \exp\bigl(-c_{\mathrm{bal}} (\log n)^2\bigr).
+    \]
+    \item \emph{Supercritical diagonal decay (\texttt{\small tendsto\ul ballotTailQ\ul diag\ul l2\ul zero}):} Whenever $\theta$ lies in $(\log q / H(\mathrm{Geom}(\rho)), 1)$ and $C > 0$,
+    \[
+    q^n \sum_{v \in \mathcal{G}_{\mathrm{bal}}(n, \lfloor\theta n\rfloor, C)} P_\rho(v)^2 \longrightarrow 0 \qquad \text{exponentially as } n \to \infty.
+    \]
+    \item \emph{Fourier + tail-$L^2$ bridge to \texttt{L1MixingQ} (\texttt{\small l1MixingQ\ul of\ul fourierDecay\ul and\ul tailCollisionL2Q}):} Given \texttt{\small BiasedQuasipoly\allowbreak FourierDecayQ q rho} (rate $c_F > 0$) and \texttt{\small TailCollisionL2Q q rho theta C} with $0 < \theta < 1$ (where $\theta > \log q / H(\mathrm{Geom}(\rho))$ is necessary for the diagonal itself to decay by Part~(2)) and $c_{\mathrm{tail}} < 2 c_F$, the projective base-coset $L^1$ oscillation decays quasi-polynomially and hence yields \texttt{L1MixingQ q lam A} for \emph{every} exponent $A > 0$.
+    \item \emph{Conditional KL convergence (\texttt{\small tendsto\ul lambdaK\ul q\ul of\ul fourier\ul tailL2\ul and\ul sparseKernel}):} Combining Part~(3) with Theorem~\ref{thm:B4R_reduction}(3), if for every $\lambda \in (1, \lamcrit(q))$ there exist $S \ge 4$, $\theta \in (0, 1)$, $C > 0$, \texttt{\small BiasedQuasipoly\allowbreak FourierDecayQ q rho}, \texttt{\small TailCollisionL2Q q rho theta C} with $c_{\mathrm{tail}} < 2 c_F$, and for every $b_0 \ge 4 S$ a \texttt{\small SparseWordKernelQ q lam S b0}, then $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Native Rust Empirical Diagnostics and Honest Falsifications}\label{sec:empirical}
+
+Three dedicated zero-dependency Rust engines (\texttt{\#![forbid(unsafe\ul code)]}, strictly \texttt{std} + \texttt{collatz-core}, explicit $< 2^{53}$ integer-exactness guards where \texttt{f64} counts are used, $0$ \texttt{clippy} warnings, and $1$-vs.-$4$-vs.-$8$-thread $0$-ULP determinism) probe the open interfaces across $q \in \{5, 7, 11, 13\}$. Table~\ref{tab:rust_bench} records the exact performance footprint and Python oracle bit-parity.
+
+\begin{table}[htbp]
+\centering
+\caption{Hardware footprint and exact Python oracle bit-parity across all three native Rust engines ($8$ threads, $\le 4\text{ GiB}$ RAM cap). Note transparently that \texttt{h019-balanced-tail} took $20.7\text{ min}$ (exceeding our internal $10\text{ min}$ heavy-run target under explicit waiver) while remaining at $74.2\%$ of the $4\text{ GiB}$ memory cap.}
+\label{tab:rust_bench}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Rust Crate & Wall Time & Peak RSS & Max Rel.\ Parity Err & Int.\ Mismatches & Scale Reached \\
+\midrule
+\texttt{h017-spine-mixing}  & $14.54\text{ s}$    & $537.19\text{ MiB}$ & $4.44 \times 10^{-16}$ & $0$ / $66$  & $q = 13, r = 8$ ($6.27 \times 10^7$ states) \\
+\texttt{h018-sparse-kernel} & $18.60\text{ s}$    & $544.74\text{ MiB}$ & $8.91 \times 10^{-16}$ & $0$ / $84$  & $132$ DP configs + $16$ dark-band sweeps \\
+\texttt{h019-balanced-tail} & $1{,}240.2\text{ s}$ & $2.97\text{ GiB}$ ($3{,}040\text{ MiB}$) & $7.77 \times 10^{-15}$ & $0$ / $138$ & $158$ multi-$A$ + $132$ ballot-$L^2$ sweeps \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Fiber Mixing Dichotomy and Cylinder Persistence (\texttt{H017})}
+
+Across all $12$ \texttt{(q, regime)} sweeps ($q = 5: r \le 12$; $q = 7: r \le 10$; $q = 11, 13: r \le 8$; regimes \texttt{mid}, \texttt{sub90}, \texttt{crit}), the one-step base-coset $L^1$ fiber oscillation $\TV_1^{(1)}(r)$ decays cleanly ($R^2 = 0.995$--$1.000$), even at \texttt{q = 5 sub90/crit} where $\alpha_2 = 1.0209, 1.1092 > 1$ drives $L^2$ divergence (Table~\ref{tab:h017_summary}, Figure~\ref{fig:h017_tv}). Simultaneously, $\TV_1^{(\infty)}(r)$ locks onto the exact multiplier $q\rho(\lambda)$ within $0.017\%$--$0.139\%$ across all $8$ \texttt{sub90/crit} sweeps (and $0.835\%$ at \texttt{q = 5 mid}), directly discovering Wall~\#3 (Theorem~\ref{thm:wall3_linf}). Every level obeys $m_r \le m_{r - 1} \le C_1$ and Theorem~\ref{thm:spine_spreading} with zero violations; fixed depth-$4$ cylinders lift floors $3.55\times$--$64.31\times$ above global $m_r$ (e.g.\ $u = 41 = \texttt{fixedSpike\_q}\; 5\; 4$ at $q = 5$), yet gentle finite-depth decline in near-critical sweeps (\texttt{CYLINDER\ul DECAY\ul WARNING}) confirms that finite inspection cannot replace \texttt{CoreWitnessQ} (Figure~\ref{fig:h017_cyl}).
+
+\begin{table}[htbp]
+\centering
+\caption{Selected \texttt{H017-a} fiber mixing metrics (\texttt{h017-spine-mixing}): universal $L^1$ decay ($12/12$ sweeps) vs.\ sharp $L^\infty$ transition at $q\rho(\lambda) = 1$ confirming Wall~\#3.}
+\label{tab:h017_summary}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcrrrrrrrl@{}}
+\toprule
+$q$ & Regime & $q\rho(\lambda)$ & $r_{\max}$ & $\TV_1^{(1)}(r_{\max})$ & $p_1$ ($R^2$) & $\TV_1^{(2)}(r_{\max})$ & $\TV_1^{(\infty)}(r_{\max})$ & Top $L^\infty$ Ratio & $L^\infty$ Verdict \\
+\midrule
+$5$  & \texttt{mid}   & $1.1092$ & $12$ & $5.80 \times 10^{-3}$ & $2.63$ ($0.998$) & $9.39 \times 10^{-3}$ & $4.97 \times 10^{-1}$ & $1.118$ & \texttt{REFUTED} \\
+$5$  & \texttt{crit}  & $1.8156$ & $12$ & $9.38 \times 10^{-2}$ & $0.65$ ($1.000$) & $3.98 \times 10^{-1}$ & $1.60 \times 10^{2}$  & $1.816$ & \texttt{REFUTED} \\
+$7$  & \texttt{mid}   & $0.9011$ & $10$ & $4.71 \times 10^{-3}$ & $3.17$ ($0.997$) & $7.07 \times 10^{-3}$ & $1.25 \times 10^{-1}$ & $0.900$ & \texttt{INCONCLUSIVE} \\
+$7$  & \texttt{crit}  & $1.5967$ & $10$ & $6.01 \times 10^{-2}$ & $1.11$ ($0.999$) & $1.66 \times 10^{-1}$ & $1.53 \times 10^{1}$  & $1.596$ & \texttt{REFUTED} \\
+$11$ & \texttt{mid}   & $0.7455$ & $8$  & $9.50 \times 10^{-4}$ & $3.02$ ($0.995$) & $1.26 \times 10^{-3}$ & $1.42 \times 10^{-2}$ & $0.763$ & \texttt{SUPPORTED} \\
+$11$ & \texttt{crit}  & $1.3964$ & $8$  & $1.35 \times 10^{-2}$ & $1.24$ ($0.997$) & $2.39 \times 10^{-2}$ & $9.44 \times 10^{-1}$ & $1.394$ & \texttt{REFUTED} \\
+$13$ & \texttt{mid}   & $0.7076$ & $8$  & $5.88 \times 10^{-4}$ & $3.17$ ($0.995$) & $7.76 \times 10^{-4}$ & $8.72 \times 10^{-3}$ & $0.698$ & \texttt{SUPPORTED} \\
+$13$ & \texttt{crit}  & $1.3421$ & $8$  & $9.28 \times 10^{-3}$ & $1.32$ ($0.996$) & $1.64 \times 10^{-2}$ & $6.40 \times 10^{-1}$ & $1.342$ & \texttt{REFUTED} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig1_h017a_fiber_tv_dichotomy.png}
+\caption{\texttt{H017-a} fiber oscillation dichotomy ($L^1$ vs.\ $L^2$ vs.\ $L^\infty$): monotone $L^1$ decay across all $12$ sweeps contrasted with exact exponential $L^\infty$ blow-up at rate $q\rho(\lambda) > 1$ (Wall~\#3).}
+\label{fig:h017_tv}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h017b_cylinder_persistence_and_spreading.png}
+\caption{\texttt{H017-b} monotone minimum $m_r$, fixed depth-$2$ and depth-$4$ cylinder floors, and certified Theorem~\ref{thm:spine_spreading} spine-spreading lower bounds ($0$ violations across all $12$ sweeps).}
+\label{fig:h017_cyl}
+\end{figure}
+
+\subsection{Dark-Band Collapse and Single-Sum Kernel vs.\ \texttt{ConcreteKernel} (\texttt{H018})}
+
+Backward sweeps across $16$ \texttt{(q, regime)} pairs ($q \in \{5, 7, 11, 13\}$ across \texttt{sub75}, \texttt{crit}, \texttt{dark}, \texttt{super\_drift}) produce a $16/16$ exact phase separation across $\rho = \rhoH(q)$ (Figure~\ref{fig:h018_phase}): in \texttt{sub75}/\texttt{crit}, tail log-slopes of $\TV_1^{(1)}$ lie in $[-0.3236, -0.0717]$ with $90.8\%$--$100.0\%$ active support ($\ge 10\%$ of mean), whereas inside the dark band ($\rhoH(q) < \rho < \log 2 / \log q$) tail slopes stall in $[-0.0453, -0.0207]$ and active support evacuates to $50.1\%$--$72.6\%$ (collapsing to $8.4\%$ in \texttt{q = 13 super\ul drift}), visually illustrating Theorems~\ref{thm:D2_dark} and~\ref{thm:D2_plus}.
+
+In parallel, exact \texttt{u128}/\texttt{f64} dynamic programming on single-sum slices $S_d = \mathrm{round}(d/\rho)$ ($132$ configurations) confirms Wall~\#5 dramatically (Figure~\ref{fig:h018_kernel}): $K_{\mathrm{Concrete}}$ explodes up to $5.78 \times 10^8$ (\texttt{q = 11 sub75 d = 5}), whereas the true \texttt{prefix\ul balanced} single-sum kernel stays $< 1.0$ across all $36/36$ \texttt{prefix\ul balanced} $m = 0$ points ($0.942$ at \texttt{q = 5 crit d = 9}, $0.318$ at \texttt{q = 7 crit d = 7}, $0.053$ at \texttt{q = 11 crit d = 5}, beating $K_{\mathrm{Concrete}}$ by up to $5.6 \times 10^{10}\times$, while \texttt{fixed\_sum} reaches $1.728$ at \texttt{q = 5 crit d = 9}). Crucially, comparing observed maximum collisions against i.i.d.\ Poisson tails reveals genuine correlated Syracuse spikes in \texttt{fixed\_sum} ($B\cdot\PP(\mathrm{Pois}(0.721) \ge 16) = 1.07 \times 10^{-10}$ at \texttt{q = 7 crit d = 7}) that \texttt{prefix\ul balanced} suppresses by orders of magnitude. Because \texttt{H018-a} tests a single sum $A$ rather than the $O(d^{3/5})$ multi-sum band of \texttt{selectedPrefixesQ}, we engineered \texttt{H019-a} specifically to close that diagnostic gap.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig1_h018_phase_diagram_and_dark_band.png}
+\caption{\texttt{H018-b} universal $4$-threshold phase diagram (Theorem~\ref{thm:D1_chain}) and $16/16$ exact $L^1$-mixing separation across $\rho = \rhoH(q)$ (Theorems~\ref{thm:D2_dark}--\ref{thm:D2_plus}).}
+\label{fig:h018_phase}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h018_sparse_kernel_vs_concrete_vise.png}
+\caption{\texttt{H018-a} exponential explosion of $K_{\mathrm{Concrete}}$ (Wall~\#5, up to $5.6 \times 10^{10}\times$ above $K_{\mathrm{true}}$) contrasted with flat single-sum balanced-word fiber kernels.}
+\label{fig:h018_kernel}
+\end{figure}
+
+\subsection{Exact Multi-Sum Kernel, Wall~\#6 Separation, and Ballot Refutation (\texttt{H019})}
+
+\texttt{H019-a} computes the \emph{exact} maximum $\max_{y, z} K_{q,\rho}$ over all targets $(y, z) \in \Z/q^{d + m}\Z \times \Z/q^m\Z$ for $[0]$-anchored multi-sum families ($158$ sweeps, collapsing total gaps modulo $\ord_{q^m}(2)$). Three findings emerge (Table~\ref{tab:h019_combined}, Figure~\ref{fig:h019_multia}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \emph{Sub-linear multi-sum stacking:} Across all $30$ groups, the stacking ratio $R_{\mathrm{stack}}$ (multi-sum max divided by worst single-sum max) stays $\le 5.26 < |\mathcal{A}_b| \in \{6, 7\}$, and every multi-point $m \ge 1$ group ($12/12$) is \texttt{MULTIA\ul KERNEL\ul SUPPORTED}. Conversely, $10/12$ degenerate $m = 0$ groups raise \texttt{MULTIA\ul GROWTH\ul FLAG}---expected from Wall~\#3 since $m = 0$ reduces to the anchored $L^\infty$ norm above $\rhoinf(q) = 1/q$.
+    \item \emph{Real cross-sum $z \ne 0$ alignment:} Because $2^{-A} \bmod q^m$ varies with $A$ when $m \ge 1$, the true maximum over $z \ne 0$ exceeds the $z = 0$ value by up to $90.5\%$ ($R_z = 1.905$ at \texttt{q = 11 sub75 block\ul only d = 3 m = 1}, and up to $30.2\%$ at top $d$), proving that any future proof of \texttt{SparseWordKernelQ} must control all targets $z$, not merely $z = 0$.
+    \item \emph{Honest finite-depth limit:} All tested depths have $d \le 10, m \le 2$, and $K$ increases with $m$ at fixed $d$ (e.g.\ \texttt{q = 5 sub75 left\ul ballot d = 9}: $3.672$ at $m = 1$ vs.\ $8.599$ at $m = 2$), so finite data cannot decide the asymptotic $m \propto d$ polynomial bound of \texttt{SparseWordKernelQ}.
+\end{enumerate}
+
+\texttt{H019-b} tests Wall~\#6 and ballot orientation across $6$ \texttt{(q, regime)} sweeps ($132$ records; scale-invariant band $0.75\sigma_\rho\sqrt{t}\log n$ retaining $75.8\%$--$82.5\%$ mass; Table~\ref{tab:h019_combined}, Figure~\ref{fig:h019_wall6}). The results are sharply informative and include an explicit falsification:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+    \item \emph{Wall~\#6 confirmed $6/6$:} The Archimedean cut yields $E_2^{\mathrm{arch}} \in [3.18 \times 10^2, 5.19 \times 10^5]$, exceeding every supercritical family by $24\times$ to $6.0 \times 10^5\times$.
+    \item \emph{Pre-registered orientation prediction REFUTED ($0/6$):} Although word reversal preserves total probability mass and left ballot beats total-sum-only in $6/6$ sweeps, the \emph{right} ballot has strictly lower $L^2$ energy than the \emph{left} ballot at top $n$ in all $6/6$ sweeps (by $2.42\%$--$9.20\%$). Thus the left-prefix orientation in Theorem~\ref{thm:master_conditional} is justified strictly by the algebraic DFT factorization of \texttt{wordStepZMod\ul append}, not by finite-window energy suppression.
+    \item \emph{Monotone off-diagonal growth (\texttt{INCONCLUSIVE} on \texttt{TailCollisionL2Q}):} While the diagonal term decays as predicted for $q = 7, 11$, the off-diagonal collision energy grows monotonically in all $6/6$ sweeps (e.g.\ $2.10 \to 4.45$ at \texttt{q = 7 crit} across $n = 6..10$). Because separating $e^{c_0 (\log n)^2}$ from $e^{c n}$ requires $n \gg 10^3$ ($5^{300}$ states), further finite-depth scaling cannot resolve \texttt{TailCollisionL2Q}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Top-depth summary of \texttt{H019-a} (multi-sum \texttt{left\_ballot}, $m = 1$) and \texttt{H019-b} (Wall~\#6 separation and ballot-orientation test, \texttt{h019-balanced-tail}). Right ballot beats left ballot in $6/6$ sweeps, and left off-diagonal $L^2$ energy grows monotonically in $6/6$ sweeps.}
+\label{tab:h019_combined}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{\texttt{H019-a} (\texttt{left\_ballot}, $m = 1$)} & \multicolumn{6}{c}{\texttt{H019-b} (Wall~\#6 vs.\ Supercritical Ballot)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-12}
+$q$ & Regime & $d_{\max}$ & $K_{\mathrm{multi}}^{\max}$ & $R_z$ & $R_{\mathrm{stack}}$ & $n_{\max}$ ($p$) & $E_2^{\mathrm{arch}}$ & $E_2^{\mathrm{total}}$ & $E_2^{\mathrm{right}}$ & $E_2^{\mathrm{left}}$ & Off-Diag (1st$\to$top) \\
+\midrule
+$5$  & \texttt{sub75} & $10$ & $3.451$  & $1.107$ & $2.776$ & $12$ ($10$) & $5.86 \times 10^2$ & $3.345$  & $2.791$  & $2.895$  & $0.231 \to 1.403$ \\
+$5$  & \texttt{crit}  & ---  & ---      & ---     & ---     & $12$ ($11$) & $3.18 \times 10^2$ & $14.992$ & $12.797$ & $13.298$ & $2.257 \to 3.493$ \\
+$7$  & \texttt{sub75} & $8$  & $2.937$  & $1.095$ & $3.331$ & $10$ ($9$)  & $2.14 \times 10^4$ & $3.331$  & $2.416$  & $2.636$  & $0.927 \to 2.547$ \\
+$7$  & \texttt{crit}  & $8$  & $12.332$ & $1.000$ & $2.395$ & $10$ ($9$)  & $1.27 \times 10^3$ & $7.303$  & $5.482$  & $6.037$  & $2.096 \to 4.446$ \\
+$11$ & \texttt{sub75} & $6$  & $1.315$  & $1.124$ & $2.043$ & $8$ ($7$)   & $5.19 \times 10^5$ & $1.150$  & $0.839$  & $0.866$  & $0.260 \to 0.768$ \\
+$11$ & \texttt{crit}  & $6$  & $5.271$  & $1.155$ & $1.660$ & $8$ ($7$)   & $6.48 \times 10^4$ & $2.133$  & $1.668$  & $1.709$  & $0.403 \to 0.874$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig1_h019_multia_sparse_kernel.png}
+\caption{\texttt{H019-a} exact $[0]$-anchored multi-sum fiber kernel $\max_{y,z} K_{q,\rho}$: sub-linear stacking ($R_{\mathrm{stack}} \le 5.26$) and cross-sum $z \ne 0$ alignment ($R_z \le 1.905$ across all $m \ge 1$ rows).}
+\label{fig:h019_multia}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig2_h019_wall6_and_ballot_tail_l2.png}
+\caption{\texttt{H019-b} Wall~\#6 Archimedean-cut $L^2$ blow-up ($24\times$--$6.0 \times 10^5\times$ above supercritical families), right-vs.-left ballot refutation, and monotone off-diagonal tail growth.}
+\label{fig:h019_wall6}
+\end{figure}
+
+\section{Lean~4 Verification Ledger and Structural Open Frontiers}\label{sec:ledger_open}
+
+All formal theorems in Sections~\ref{sec:h017}--\ref{sec:h019} reside in \texttt{formal\ul mathlib/CollatzAnalytic/} (\texttt{lean4:v4.37.1}, \texttt{Mathlib4 v4.37.1}), building cleanly across $6{,}461$ Lake jobs with zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{unsafe}. Every audited theorem and lemma depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} (Table~\ref{tab:lean_ledger}).
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4 + Mathlib4 verification ledger across all $5$ sequel modules in \texttt{formal\ul mathlib/CollatzAnalytic/} ($10{,}499$ lines, $85$ public theorems + $190$ public lemmas = $275$ public declarations plus $2$ private helper lemmas = $277$ total; $0$ \texttt{sorry}, $0$ warnings, strictly \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean_ledger}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+Module & Lines & Pub.\ Thm & Pub.\ Lem & Priv.\ Lem & Representative Verified Symbols & Paper Target \\
+\midrule
+\texttt{H017SpineSpreadingAndCoreWitness} & $1{,}457$ & $22$ & $19$ & $2$ & \texttt{spine\ul spreading\ul persistent}, \texttt{CoreWitnessQ}, \texttt{linf\ul spike\ul exponential\ul blowup} & Sec.~\ref{sec:h017} (Walls~\#2--\#3) \\
+\texttt{H018EntropicPhaseAndDarkBand} & $2{,}285$ & $28$ & $40$ & $0$ & \texttt{four\ul threshold\ul chain}, \texttt{dark\ul band\ul no\ul go}, \texttt{concreteKernel\ul dkl\ul vise\ul divergence} & Sec.~\ref{sec:dark_band}--\ref{sec:h018_kernel} (\textbf{D1}--\textbf{D3}) \\
+\texttt{H018DarkBandG3ANoGo} & $949$ & $8$ & $8$ & $0$ & \texttt{geomProdTilted\ul chernoff\ul upper\ul tail}, \texttt{\small not\ul G3A\ul atom\ul floor\ul in\ul dark\ul band}, \texttt{\small not\ul B\ul G3A\ul dynamic\ul cylinder\ul in\ul dark\ul band} & Thm.~\ref{thm:D2_plus} (Wall~\#4b) \\
+\texttt{H018SparseWordKernelAndCoreWitness} & $2{,}500$ & $8$ & $57$ & $0$ & \texttt{ringMeanQ\ul abs\ul diff\ul eq}, \texttt{SparseWordKernelQ}, \texttt{\small tendsto\ul lambdaK\ul q\ul of\ul sparseWordKernelQ\ul and\ul l1MixingQ} & Sec.~\ref{sec:h018_kernel} (\textbf{B4-R}) \\
+\texttt{H019Wall6AndTailL2Bridge} & $3{,}308$ & $19$ & $66$ & $0$ & \texttt{\small wall6\ul arbitrary\ul truncation\ul parseval\ul blowup}, \texttt{TailCollisionL2Q}, \texttt{\small tendsto\ul lambdaK\ul q\ul of\ul fourier\ul tailL2\ul and\ul sparseKernel} & Sec.~\ref{sec:h019} (Wall~\#6, \textbf{T1}--\textbf{T2}) \\
+\midrule
+\textbf{Total (\texttt{H017}--\texttt{H019})} & $\mathbf{10{,}499}$ & $\mathbf{85}$ & $\mathbf{190}$ & $\mathbf{2}$ & \textbf{$275$ public declarations ($277$ incl.\ private); $0$ \texttt{sorry}, $0$ warnings} & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Why Unconditional Convergence Remains Hard---Especially at \texorpdfstring{$q = 5$}{q = 5}}
+
+Theorem~\ref{thm:master_conditional} isolates the exact remaining gap for unconditional $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ down to two open analytical bricks, both sitting in the supercritical wrapping regime $2^{S(w)} \gg q^n$ where Archimedean injectivity has already failed:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Open Brick 1 (\texttt{TailCollisionL2Q} --- sub-quasi-polynomial ballot-tail $L^2$ flattening):} One must prove that the full normalized $L^2$ collision energy $q^n \sum_y \mu_{n,p}(y)^2$ of supercritical ballot tails $\mathcal{G}_{\mathrm{bal}}(n, \lfloor\theta n\rfloor, C)$ grows at most as $C_{\mathrm{tail}} e^{c_{\mathrm{tail}}(\log n)^2}$ with $c_{\mathrm{tail}} < 2 c_F$ (where $c_F > 0$ is the biased Fourier decay constant of~\cite{OmanWave252}). Existing non-abelian $L^2$-flattening tools do not apply to the $1$-dimensional abelian action of $\langle 2 \rangle \subset (\Z/q^n\Z)^\times$ at fixed prime powers $q^n$. For $q \ge 7$ ($\alpha_2(q, \rhocrit) < 1$), proving $\pi_\infty^{(q,\rhocrit)} \in L^2(\Z_q)$ via the separately queued multi-step intra-shell $S_{r - 2}$ cancellation path of~\cite{Antelo2026a} would immediately discharge \texttt{TailCollisionL2Q} with $c_{\mathrm{tail}} = 0$, but that path is closed at $q = 5$ where $\alpha_2(5, \rhocrit(5)) = 1.1092 > 1$ forces $\pi_\infty^{(5,\rhocrit)} \notin L^2(\Z_5)$.
+    \item \textbf{Open Brick 2 (\texttt{SparseWordKernelQ} --- multi-sum fiber sparsity):} One must prove a polynomial upper bound $K_{q,\rho} \le C (d_N + 1)^\kappa$ uniformly over all $(y, z)$ for $[0]$-anchored balanced prefix words in the window $q_N \le (3/S) d_N$, controlling cross-sum $z \ne 0$ alignment without invoking the dead $2^A$ interval count (Wall~\#5).
+    \item \textbf{Structural parallel to Bernoulli convolutions and Bellman duality:} Even conditioning length-$k$ words on fixed block sums $S_{rn} - S_{(r-1)n} = L = \lfloor n/\rho \rfloor$ produces a pure-homothety $q$-adic self-similar measure $\mu_{n,L}$ with exact exponential separation and diagonal $L^2$ contraction $q^n/\binom{L - 1}{n - 1} \approx e^{-n(H(\rho) - \log q)} < 1$ even at $q = 5$. Yet upgrading $L^p$-dimension $1$ ($\dim_p = 1$, in the spirit of~\cite{Hochman2014,Shmerkin2019,HareVavra2024}) to absolute continuity or a positive cylinder floor (\textbf{G3A}/\textbf{B\_G3A}) faces both the fat-Cantor obstruction (even a bounded density $f \in L^\infty(\Z_q)$ can vanish on a dense open set) and the $q$-adic twin of the open absolute-continuity problem for rational-contraction Bernoulli convolutions such as $\nu_{2/3}$~\cite{Varju2019}. Equally, reformulating $\lambda \le \lambda_k(q)$ via Bellman/Howard policy duality as $\min_{\sigma : \mathrm{Fin}(q^{k - 2}) \to \mathrm{Fin}(q)} \rho_{\mathrm{PF}}(R_\sigma(\lambda)) \ge 1$ reveals a $q$-adic shift-register game whose row sums depend solely on $r \bmod q$ with mean $\Phi_q(\lambda)^{-1} > 1$, yet preventing a depth-$k$ adversary $\sigma$ from concentrating the dual left eigenvector on low-entropy valleys encounters the same mixing bottleneck as $k \to \infty$.
+    \item \textbf{Toolchain unification for \texttt{BiasedQuasipolyFourierDecayQ}:} Porting or independently proving the Tier-2 cloud-verified biased Fourier decay theorem~\cite{OmanWave252} directly inside \texttt{Mathlib4 v4.37.1} would eliminate the toolchain boundary and leave \texttt{TailCollisionL2Q} and \texttt{SparseWordKernelQ} as the sole remaining assumptions in Theorem~\ref{thm:master_conditional}.
+\end{enumerate}
+
+\section*{Acknowledgments and AI Disclosure}
+
+In accordance with standards for transparency in computer-assisted mathematics, the author discloses that Lean~4 + Mathlib4 proof engineering, zero-dependency Rust benchmarking, exact Python oracle auditing, and LaTeX drafting were conducted with substantial assistance from large language model agents (\emph{Gemini 4 Neon / Pro}) operating inside a structured multi-agent verification workflow supervised by the human author. Every formal theorem in Table~\ref{tab:lean_ledger} was independently verified by the Lean~4 (\texttt{v4.37.1}) kernel with zero \texttt{sorry} and zero custom axioms, the external biased Fourier decay module~\cite{OmanWave252} was independently kernel-verified via GitHub Actions Runs~\texttt{52401867983} and~\texttt{52438530028}, and every numerical table was cross-checked against deterministic Python oracles. Full authorship and scientific responsibility rest solely with the human author.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

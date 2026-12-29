@@ -12,5 +12,6 @@ public import CollatzAnalytic.H015PrimeKLHierarchy
 public import CollatzAnalytic.H016GoldenBridgeAndBarrier
 public import CollatzAnalytic.H017SpineSpreadingAndCoreWitness
 public import CollatzAnalytic.H018EntropicPhaseAndDarkBand
+public import CollatzAnalytic.H018DarkBandG3ANoGo
 public import CollatzAnalytic.H018SparseWordKernelAndCoreWitness
 public import CollatzAnalytic.H019Wall6AndTailL2Bridge
