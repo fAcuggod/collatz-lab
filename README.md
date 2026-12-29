@@ -48,7 +48,7 @@ collatz-lab/
 ├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
 ├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019)
-├── research/                   # Hypothesis-driven research log (H001–H019)
+├── research/                   # Hypothesis-driven research log (H001–H020)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -70,7 +70,8 @@ collatz-lab/
 │   ├── H016_golden_bridge_and_barrier/
 │   ├── H017_spine_spreading_and_core_witness/
 │   ├── H018_entropic_phase_and_sparse_kernel/
-│   └── H019_entropic_tail_l2_and_multia_kernel/
+│   ├── H019_entropic_tail_l2_and_multia_kernel/
+│   └── H020_multistep_nogo_and_lp_bridges/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -453,6 +454,18 @@ PYTHONPATH=src python3 research/H019_entropic_tail_l2_and_multia_kernel/experime
 PYTHONPATH=src python3 -m unittest research/H019_entropic_tail_l2_and_multia_kernel/test_experiment.py -q
 ```
 
+### [H020](research/H020_multistep_nogo_and_lp_bridges/results.md) — Wall #7 Multi-Step Intra-Shell $`L^p`$ No-Go & $`L^p`$ Weakening Bridges (`T2-Lp`, `S3-Lp`) (`CLOSED`)
+
+* **Stage 0b Multi-Portal Non-Duplication Sweep (29 Dec 2026):** Audited `arXiv`, `HAL`, `OSF`, `ResearchGate`, `Zenodo`, `Preprints.org`, `rStation`, `Lean4Human`, `r/Collatz`, GitHub (`EvanOman/collatz-lean` @ `7817f37928`, `Wave 298`; `neljaouh/uniform-syracuse-atoms-lean` @ `e4a195f873`; `Abd0r/syracuse-tilted-fourier-decay` @ `1f23e11f3b`), and Tier-0 Principia Collatz (`0` hits), confirming `[NO PRIOR PROOF FOUND IN CHECKED VENUES]` across all three pillars.
+* **Track 1 — Pillars `W7`, `T2-Lp` & `S3-Lp` (`[PROVEN]` / `[CONDITIONAL]` in Lean 4 + `Mathlib4`):** Added [H020MultistepNoGoAndLpBridges.lean](formal_mathlib/CollatzAnalytic/H020MultistepNoGoAndLpBridges.lean) (`4,777` lines, `19` public theorems + `50` lemmas + `20` defs + `4` structures = `93` top-level public declarations, `0` errors, `0` warnings, `0` `sorry`, `89/89` callable public declarations `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`): (1) **Pillar `W7` (`[PROVEN]`, unconditional)** proves that for every odd integer $`q \ge 3`$, every $`\rho \in (0, 1)`$, every fixed step count $`m \ge 1`$, and every $`1 < p < \infty`$, the $`m`$-step tilted Syracuse transfer operator $`P_m : V_n^{(p)} \to V_{n+m}^{(p)}`$ satisfies $`\lim_{n \to \infty} \lVert P_m \rVert_{V_n^{(p)} \to V_{n+m}^{(p)}} = \lVert \pi_m \rVert_{L^p(\mathbb{Z}/q^m\mathbb{Z})} \ge \lVert \pi_1 \rVert_{L^p(\mathbb{Z}/q\mathbb{Z})} \ge (q / d_q)^{1 - 1/p} > 1`$ via an explicit real $`BS(1, 2)`$ Følner wave `folnerWave`, permanently closing all multi-step intra-shell operator-norm contraction routes; (2) **Pillar `T2-Lp` (`[PROVEN]` reduction / `[CONDITIONAL]` KL)** weakens `H019`'s `TailCollisionL2Q` to `TailCollisionLpQ` ($`1 < p \le 2`$, coupling $`c_{\mathrm{tail}} < 2(p - 1) c_F`$) via zero-slicing-penalty global output trimming `trimmedBallotTailQ` at cutoff $`\alpha_{\mathrm{cut}} = (2 c_F + c_{\mathrm{tail}}) / p`$, removing `E1`'s single-step $`L^2`$ blow-up ($`\alpha_2(5) \approx 1.1092 > 1`$) from Brick 1 at $`q = 5`$ for $`p \in (1, p^*(5) \approx 1.5363)`$; and (3) **Pillar `S3-Lp` (`[PROVEN]` reduction / `[CONDITIONAL]` KL)** formalizes one-sided `LowerCoreWitnessQ` and weakens `SparseWordKernelQ` ($`\max_{y,z}`$) to `SparseWordKernelLpQ` ($`\max_y \lVert K_N(y, \cdot) \rVert_{L^p(z)}`$ + `DensityLpQ` with $`p^{-1} + s^{-1} < 1`$), combining both bridges in `tendsto_lambdaK_q_of_fourier_tailLp_densityLp_and_sparseKernelLp` (while documenting the honest negative finding that naive $`L^\infty`$-free truncation `S3-Trunc` fails under `W3`).
+* **Exact Python Oracle, Non-Circular Tests & Figures:** Exact `Fraction` periodic-collapsed transfer matrices matching `H018.stepZMod` (`max float64 err = 8.88e-16`), `21` Helmert-basis SVD finite-depth intra-shell norm evaluations (`max leak = 1.53e-14`, illustrating small-depth dips below $`1`$ at $`q = 3`$ vs. asymptotic saturation above $`99.3\%`$ via `folnerWave` and monotone growth of $`\lVert \pi_m \rVert_{L^p}`$ in $`m`$), `5/5` non-circular unit tests (including verbatim `H018.stepZMod` word enumeration and direct `folnerWave` verification on $`\mathbb{Z}/5^8\mathbb{Z}`$) + `45/45` core tests, summarized in [research/H020_multistep_nogo_and_lp_bridges/results.md](research/H020_multistep_nogo_and_lp_bridges/results.md).
+
+```bash
+cd formal_mathlib && lake build
+PYTHONPATH=src python3 research/H020_multistep_nogo_and_lp_bridges/experiment.py
+PYTHONPATH=src python3 -m unittest research/H020_multistep_nogo_and_lp_bridges/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -466,7 +479,7 @@ PYTHONPATH=src python3 -m unittest research/H019_entropic_tail_l2_and_multia_ker
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H019` (`790` public + `28` private `Mathlib4` declarations across `q >= 5`): discharging the two remaining collision bricks of `H018`–`H019` inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionL2Q` (supercritical off-diagonal tail collision control where $`2^{S(v)} \gg q^n`$) and (ii) `SparseWordKernelQ` (multi-sum $`m \propto d`$ pointwise bound including $z \ne 0$), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside separately queued Rumbo A ($`S_{r-2}`$ cancellation below $`(1 - \alpha_2) / B_2`$ for $`q \ge 7`$), unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from `H014`–`H020` (`854` public + `37` private proved `Mathlib4` theorems/lemmas across `12` `q >= 5` modules): discharging the sharpened analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — (i) `TailCollisionLpQ` at $`1 < p < p^*(q)`$ ($`p^*(5) \approx 1.5363`$ bypassing `E1`'s single-step $`L^2`$ blow-up at $`q = 5`$; $`p = 2`$ for $`q \ge 7`$) and (ii) `SparseWordKernelLpQ` + `DensityLpQ` ($`p^{-1} + s^{-1} < 1`$, or direct `SparseWordKernelQ`), plus porting Tier-2 verified `Wave 252` (`v4.36.0 -> v4.37.1`) for an unconditional single-kernel proof of $`\lim_{k \to \infty} \lambda_k(q) = \lambda_{\mathrm{crit}}(q)`$ — alongside vector-specific (non-operator-norm, post-Wall #7) analysis of $`\widehat{\pi_\infty}\lvert_{S_{r-m}}`$ for $`q \ge 7`$, unbiased Rajchman decay for odd $`q \ge 5`$, and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

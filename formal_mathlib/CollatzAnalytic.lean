@@ -15,3 +15,4 @@ public import CollatzAnalytic.H018EntropicPhaseAndDarkBand
 public import CollatzAnalytic.H018DarkBandG3ANoGo
 public import CollatzAnalytic.H018SparseWordKernelAndCoreWitness
 public import CollatzAnalytic.H019Wall6AndTailL2Bridge
+public import CollatzAnalytic.H020MultistepNoGoAndLpBridges
