@@ -45,10 +45,10 @@ collatz-lab/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
-├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013+, v4.37.1)
+├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013–H022, v4.37.1) + Palomar v0.4 metadata
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
-├── papers/                     # Standalone arXiv-ready LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019)
-├── research/                   # Hypothesis-driven research log (H001–H021)
+├── papers/                     # Standalone arXiv/Hexagon LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019, h020_h022)
+├── research/                   # Hypothesis-driven research log (H001–H022)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -72,7 +72,8 @@ collatz-lab/
 │   ├── H018_entropic_phase_and_sparse_kernel/
 │   ├── H019_entropic_tail_l2_and_multia_kernel/
 │   ├── H020_multistep_nogo_and_lp_bridges/
-│   └── H021_exact_frontier_and_kl_deficit/
+│   ├── H021_exact_frontier_and_kl_deficit/
+│   └── H022_wall11_and_fekete_entropy/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -482,10 +483,27 @@ PYTHONPATH=src python3 research/H021_exact_frontier_and_kl_deficit/experiment.py
 PYTHONPATH=src python3 -m unittest research/H021_exact_frontier_and_kl_deficit/test_experiment.py -q
 ```
 
+### [H022](research/H022_wall11_and_fekete_entropy/results.md) — Wall #11 (`W11-a`/`W11-b`), Exact Multi-Scale Fekete Entropy Subadditivity & Cofinal Convergence Bridges (`CLOSED`)
+
+* **Stage 0b Updated Watchlist & Ronda 3 Front B Sieve (1 Jan 2027):** Expanded `research/WORKFLOW.md` watchlist with `hexagonmath.org`, `palomar-registry.org`, `proofatlas.ai`, `ccchallenge.org`, `alphaxiv.org`, `formal-conjectures`, Principia `news-agent`, `anotb/collatz-first-entrance` (`0b0ef107c7`, `v4.35.0-rc2`, Palomar `v0.4` format), and recent arXiv preprints (`2509.22042`, `2609.33018`, `2611.00962`, `2612.47507`), confirming `[NO PRIOR PROOF FOUND IN CHECKED VENUES]` across all four capstone pillars.
+* **Track 1 — Capstone Lean 4 + `Mathlib4` Module (`[PROVEN]` Walls, Fekete Subadditivity & Cofinal Bridges):** Added [H022Wall11AndFeketeEntropy.lean](formal_mathlib/CollatzAnalytic/H022Wall11AndFeketeEntropy.lean) (`2,596` lines, `21` public theorems + `24` public lemmas = `45` proved public theorems/lemmas plus `1` private lemma and `12` defs, `6,487` Lake jobs, `0` errors, `0` warnings, `0` `sorry`, `45/45` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`):
+  1. **Pillar 1 (Exact Multi-Scale Fekete Subadditivity):** Exact finite `wordLaw` affine coupling $`Y_{k+m} \equiv B_m + q^m 2^{-S_m} Y_k \pmod{q^{k+m}}`$, finite Shannon entropy concavity, exact superadditivity $`H(\pi_k) + H(\pi_m) \le H(\pi_{k+m})`$, Fekete subadditivity $`\mathcal{D}_{k+m} = \mathcal{D}_k + \mathcal{D}_m - \Delta_{\mathrm{mix}}(k, m) \le \mathcal{D}_k + \mathcal{D}_m`$, unconditional existence of $`\lim_{n \to \infty} \mathcal{D}_n / n \in [0, \log q]`$, and the exact dyadic doubling identity $`\mathcal{D}_{2k} - \mathcal{D}_k = \mathcal{D}_k - \Delta_{\mathrm{mix}}(k, k) = \sum_{j < k} \delta_{k+j}`$.
+  2. **Pillar 2 (Wall #11-b — Log-Fiber Barrier #68 & Zero-Wrapping Lift):** Exact closed-form DFT damping $`1 - \lvert \widehat{g}_n(\xi) \rvert^2 = \frac{4\theta\sin^2(\pi\xi/q^n)}{(1-\theta)^2 + 4\theta\sin^2(\pi\xi/q^n)}`$ collapsing at $`\xi = 1`$ as $`O(q^{-2n})`$, pure-real 3-line cyclic inversion proving strict positivity $`\delta_k > 0`$ for all $`k \ge 1`$, zero-wrapping marginal identity $`\sum_j g_n(r + j q^k) = g_k(r)`$, and exact fixed-depth invariance $`\delta_n(W_{n,k}^{\mathrm{per}}) = \delta_k > 0`$ for all $`n \ge k \ge 1`$.
+  3. **Pillar 3 (Wall #11-a — `E4` Absolute-Continuity Floor & 4-Atom Kakutani Martingale):** Radon--Nikodym $`L^1(\mu_q)`$ completeness proving that **both** `L1MixingQ` (for any $`A > 0`$) and bounded `ringKL` ($`\sup_n \mathcal{D}_n \le D_\infty < \infty`$, yielding $`f \log^+ f \in L^1(\mu_q)`$) force $`\pi_\infty^{(q, \rho)} \ll \mu_q`$ (`E4`), paired with an explicit 4-atom 2-level Kakutani--Hellinger martingale counterexample ($`a_n > 1/2`$, TV `= 1/4`, affinity drop $`(1 - 1/\sqrt{2})/\sqrt{2M} \to 0`$).
+  4. **Pillar 4 (Cofinal-Sequence Strengthening):** Weakens `H017`, `H018`, and `H021` master convergence bridges from universal $`\forall \lambda \in (1, \lambda_{\mathrm{crit}}(q))`$ to cofinal sequences $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$.
+* **Exact Python Oracle, Unit Tests & Figure:** Exact `Fraction` verification (`0/1` discrepancy) of `wordLaw` affine coupling, zero-wrapping marginal identity, and direct non-FFT periodic-lift convolution; `8.674e-18` FFT vs. `Fraction` parity; `W11-b` closed-form DFT and `periodicLiftDist` invariance (`<= 3.11e-15`); strict Fekete subadditivity across $`q \in \{5, 7, 3\}`$ (`max_subadd_gap <= -0.1852`); empirical super-polynomial decay $`\delta_n \approx \exp(-c\sqrt{n})`$ ($`R^2 \in [0.99978, 0.99998]`$); and `6/6` non-circular unit tests passing, summarized in [research/H022_wall11_and_fekete_entropy/results.md](research/H022_wall11_and_fekete_entropy/results.md).
+
+```bash
+cd formal_mathlib && lake build
+PYTHONPATH=src python3 research/H022_wall11_and_fekete_entropy/experiment.py
+PYTHONPATH=src python3 -m unittest research/H022_wall11_and_fekete_entropy/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
 | :--- | :--- | :--- |
+| **Eleven Unconditional Walls, Exact Asymptotic Frontier & Log-Fiber KL Dynamics (`H020`–`H022` Capstone)** | arXiv (`math.NT`, `math.DS`, `cs.LO`) & Hexagon (`hexagonmath.org`) capstone (`16` pp.) consolidating the full 11-Wall (`W1`–`W11`) `H014`–`H022` `q >= 5` arc (`16` modules, `38,217` lines, `1,026` public + `56` private proved decls; `5` new `H020`–`H022` modules, `14,964` lines, `241` public + `28` private proved decls, `0` `sorry`, Palomar `v0.4` bundle in [formal_mathlib/formalization.yaml](formal_mathlib/formalization.yaml)): `W7` $`BS(1, 2)`$ Følner no-go, `T2-Lp`/`S3-Lp`, `W8`–`W10` & `W4-Sharp`, 6-way `ColdPointExclusionQ` collapse, `DenseOrEmptyColdSet`, exact `M1` log-fiber KL deficit + Pinsker, exact multi-scale Fekete subadditivity of `ringKL`, `W11-a`/`W11-b`, 4-atom Kakutani martingale, and cofinal bridges | [main.pdf](papers/h020_h022/main.pdf) \| [LaTeX & README](papers/h020_h022/README.md) |
 | **Entropic Barriers & Conditional KL Convergence (`H017`–`H019`)** | Sequel strictly on `q >= 5`: non-Wieferich spine spreading & `CoreWitnessQ`, $`L^\infty`$ spike no-go (`1E`), `4`-threshold entropic phase chain & dark-band exponential `G3A`/`B_G3A` collapse ([H018DarkBandG3ANoGo.lean](formal_mathlib/CollatzAnalytic/H018DarkBandG3ANoGo.lean)), `ConcreteKernel` $`D_{\mathrm{KL}}`$-vise (`D3`), Wall #6 Archimedean-cut blow-up (`W6`), and conditional KL reduction to `(BiasedQuasipolyFourierDecayQ, TailCollisionL2Q, SparseWordKernelQ)` (`20` pp.; `5` Lean 4 + `Mathlib4` modules, `275` public + `2` private declarations, `0` `sorry`; `3` Rust crates; Tier-2 CI `Wave 252` Runs `52401867983` & `52438530028`) | [main.pdf](papers/h017_h019/main.pdf) \| [LaTeX & README](papers/h017_h019/README.md) |
 | **Generalized `q >= 5` Syracuse & KL Theory (`H014`–`H016`)** | Strictly `q >= 5` projective singularity & $d_q$-orthogonal Fourier shells, universal `q > 4` bifurcation & $`q_2 = 3 + 2\sqrt{2}`$ tilted duality, non-Wieferich KL hierarchy, Golden Bridge, and 2-step Fermat-quotient barrier (`25` pp.; `6` Lean 4 + `Mathlib4` modules, `515` public + `26` private declarations, `0` `sorry`; `3` Rust crates) | [main.pdf](papers/h014_h016/main.pdf) \| [LaTeX & README](papers/h014_h016/README.md) |
 | **Generalized `qn + c` KL Operators (`H013`)** | Orthogonal `qn + c` orbit structure (`T5c`), `q = 4` bifurcation (`T5d`), explicit spread bound, and multi-`q` scaling (`16` pp.; `4` Lean 4 + `Mathlib4` modules, `166` declarations; updated with full `q = 3` and Kontorovich–Lagarias 2010 attribution) | [main.pdf](papers/h013/main.pdf) \| [LaTeX & README](papers/h013/README.md) |
@@ -495,7 +513,7 @@ PYTHONPATH=src python3 -m unittest research/H021_exact_frontier_and_kl_deficit/t
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from `H014`–`H021` (`981` public + `55` private proved `Mathlib4` theorems/lemmas across `15` `q >= 5` modules): (i) directly proving `ColdPointExclusionQ` along a sequence $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$ (equivalently ruling out dense cold points in $`\mathbb{Z}_q`$ where $`\underline{d}(\pi_\infty, x) > 1`$, or proving $`\sup_L \gamma_L = 1`$); or (ii) discharging the information-theoretic `M1` / `T2-Lp` analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — polynomial tail summability of the cyclic log-convolution entropy deficit $`\delta_k = H(T_{k+1} \mid Z_k) - \Delta_H`$ (or `TailCollisionLpQ` at $`1 < p < p^*(q)`$) paired with `SparseWordKernelQ` (`A > hK.κ`) — alongside unbiased Rajchman decay for odd $`q \ge 5`$ and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers from the completed 11-Wall (`W1`–`W11`) `H014`–`H022` `q >= 5` arc (`1,026` public + `56` private proved `Mathlib4` theorems/lemmas across `16` `q >= 5` modules, `41,740` total `formal_mathlib/` lines across `20` modules): (i) directly proving `ColdPointExclusionQ` along a cofinal sequence $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$ (equivalently ruling out dense cold points in $`\mathbb{Z}_q`$ where $`\underline{d}(\pi_\infty, x) > 1`$, or proving $`\sup_L \gamma_L = 1`$); or (ii) discharging the multiscale additive-combinatorial `M1` / `T2-Lp` analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — polynomial tail summability of the cyclic log-convolution entropy deficit $`\delta_k = H(T_{k+1} \mid Z_k) - \Delta_H`$ (shown by `W11-a` to force fixed-parameter `E4` absolute continuity $`\pi_\infty \ll \mu_q`$ and by `W11-b` to require genuinely multiscale non-periodic structure) paired with `SparseWordKernelQ` (`A > hK.κ`) — alongside unbiased Rajchman decay for odd $`q \ge 5`$ and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License

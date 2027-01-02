@@ -1,0 +1,61 @@
+import CollatzAnalytic
+
+/-!
+Standalone Palomar Registry axiom-audit script covering all 50 headline theorems
+in `formal_mathlib/palomar/comparator.json` across the entire `H014`--`H022`
+11-Wall `q >= 5` arc.
+
+Run from repository root:
+  `lake --dir formal_mathlib env lean formal_mathlib/palomar/AxiomsAudit.lean`
+-/
+
+#print axioms CollatzAnalytic.exists_full_measure_dimH_le
+#print axioms CollatzAnalytic.shell_neumann_expansion
+#print axioms CollatzAnalytic.alpha2_rhoCrit_eq_one_iff
+#print axioms CollatzAnalytic.A_KL_q_rhoTilted_fixed
+#print axioms CollatzAnalytic.one_step_triangle_barrier_all_rho
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_subexp_atom_floor
+#print axioms CollatzAnalytic.fekete_supermult_obstruction
+#print axioms CollatzAnalytic.not_summable_tvInf_of_gt_q_div_pred
+#print axioms CollatzAnalytic.dark_band_no_go
+#print axioms CollatzAnalytic.not_B_G3A_dynamic_cylinder_in_dark_band
+#print axioms CollatzAnalytic.concreteKernel_dkl_vise_divergence
+#print axioms CollatzAnalytic.wall6_arbitrary_truncation_parseval_blowup
+#print axioms CollatzAnalytic.wall7_multistep_intrashell_lp_nogo
+#print axioms CollatzAnalytic.l1MixingQ_of_fourierDecay_and_tailCollisionLpQ
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_lowerCoreWitnessQ
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_fourier_tailLp_densityLp_and_sparseKernelLp
+#print axioms CollatzAnalytic.wall8_aep_linf_exponential_blowup
+#print axioms CollatzAnalytic.wall8_aep_lp_exponential_blowup
+#print axioms CollatzAnalytic.one_lt_alphaP_five_two
+#print axioms CollatzAnalytic.sparseWordKernelLpQ_implies_familyDensity_linf_bound
+#print axioms CollatzAnalytic.wall7_range_subspace_nogo
+#print axioms CollatzAnalytic.lowerCoreWitnessQ_iff_inf_minTiltedDensity_pos
+#print axioms CollatzAnalytic.wall9_necessity_of_tendsto_lambdaK_q
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_coldPointExclusion
+#print axioms CollatzAnalytic.lambdaPt_eq_lambdaUnif
+#print axioms CollatzAnalytic.lambdaUnif_eq_one_sub_sup_lowerLocalDim
+#print axioms CollatzAnalytic.sSup_log_bellmanRate_eq_lambdaUnif
+#print axioms CollatzAnalytic.tendsto_inv_mul_limsup_log_negMomentMean
+#print axioms CollatzAnalytic.wall4_sharp_lambdaUnif_le_neg_cramer
+#print axioms CollatzAnalytic.wall10_no_bounded_subsolution
+#print axioms CollatzAnalytic.wall10_clippedIter_mean_tendsto_zero
+#print axioms CollatzAnalytic.coldSet_empty_or_dense
+#print axioms CollatzAnalytic.pinsker_fin
+#print axioms CollatzAnalytic.piFinTilted_fiberCoord_eq_mul
+#print axioms CollatzAnalytic.ringKL_succ_sub_ringKL_eq_condEntropy_sub_excess
+#print axioms CollatzAnalytic.ringKL_subadd
+#print axioms CollatzAnalytic.tendsto_inv_mul_ringKL
+#print axioms CollatzAnalytic.ringKL_two_mul_sub_eq
+#print axioms CollatzAnalytic.wall11b_foldedGeom_fourierGap_eq
+#print axioms CollatzAnalytic.wall11b_foldedGeom_fourierGap_one_le
+#print axioms CollatzAnalytic.condEntropyTGivenZ_gt_excess
+#print axioms CollatzAnalytic.foldedGeomProb_sum_mod_pow
+#print axioms CollatzAnalytic.wall11b_periodicLift_deficit_eq
+#print axioms CollatzAnalytic.piInfTilted_eq_withDensity_of_cauchy_ringMeanQ
+#print axioms CollatzAnalytic.wall11a_l1MixingQ_implies_ac
+#print axioms CollatzAnalytic.wall11a_bounded_ringKL_implies_ac_and_LlogL
+#print axioms CollatzAnalytic.wall11a_kakutani_not_controlling_tv
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_cofinal_coreWitnessQ
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_cofinal_sparseWordKernelQ_and_l1MixingQ
+#print axioms CollatzAnalytic.tendsto_lambdaK_q_of_cofinal_sparseWordKernelQ_and_condEntropy_deficit

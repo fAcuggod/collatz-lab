@@ -1,0 +1,274 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: "Eleven Unconditional Obstructions, Exact Asymptotic Frontier, and Log-Fiber Entropy Dynamics for Generalized Prime Krasikov-Lagarias Convergence (q >= 5)"
+  description: >-
+    Machine-checked Lean 4 + Mathlib4 (v4.37.1) formalization of the complete
+    generalized Krasikov-Lagarias (KL) hierarchy and tilted q-adic Syracuse
+    measure theory for odd non-Wieferich primes q >= 5 (H014-H022: 16 modules,
+    38,217 lines, 1,026 public + 56 private proved declarations; full library
+    including H013: 20 modules, 41,740 lines, 1,192 public + 56 private proved
+    declarations, zero sorry, zero warnings). Establishes all 11 unconditional
+    obstructions (W1-W11), the universal q > 4 bifurcation and q_2 = 3 + 2*sqrt(2)
+    threshold, the 6-way exact asymptotic frontier collapse (ColdPointExclusionQ,
+    Bellman lower rates, supremum lower local dimension, negative moments),
+    DenseOrEmptyColdSet, self-contained finite Pinsker and exact q-adic log-fiber
+    KL deficit (M1), exact multi-scale Fekete subadditivity of ringKL, and
+    cofinal-sequence convergence reductions.
+  authors: [Facundo Antelo]
+  license: MIT
+  responsible_maintainers: [Facundo Antelo]
+classification:
+  arxiv: [math.NT, math.DS, cs.LO]
+  msc2020: ["11B83", "11S82", "28A80", "37A30", "42A38", "60F10", "68V20", "94A17"]
+sources:
+  - title: "Eleven Unconditional Obstructions, Exact Asymptotic Frontier, and Log-Fiber Entropy Dynamics for Generalized Prime Krasikov-Lagarias Convergence (q >= 5)"
+    authors: [Facundo Antelo]
+    type: research manuscript
+    location: "papers/h020_h022/main.tex in this repository (Sections 1-8)"
+    relationship: formalizes
+    note: >-
+      Capstone manuscript formalizing H020-H022 (Walls W7-W11, T2-Lp, S3-Lp,
+      6-way ColdPointExclusionQ collapse, W4-Sharp, DenseOrEmptyColdSet, finite
+      Pinsker and M1 log-fiber KL deficit, exact multi-scale Fekete subadditivity
+      of ringKL, Kakutani-Hellinger counterexample, and cofinal bridges).
+    license: MIT
+    author_endorsement: participated
+  - title: "Entropic Phase Barriers, Archimedean-Cut Obstructions, and Conditional Reductions for Generalized Prime Krasikov-Lagarias Convergence (q >= 5)"
+    authors: [Facundo Antelo]
+    type: research manuscript
+    location: "papers/h017_h019/main.tex in this repository"
+    relationship: formalizes
+    note: >-
+      Companion manuscript formalizing H017-H019 (Walls W2-W6, non-Wieferich
+      spine spreading, CoreWitnessQ, 4-threshold entropic chain, dark-band
+      no-go, ConcreteKernel D_KL-vise, and ballot-tail L^2 Parseval bridge).
+    license: MIT
+    author_endorsement: participated
+  - title: "Projective q-Adic Syracuse Measures, Non-Wieferich Krasikov-Lagarias Hierarchies, and Fermat-Quotient Fourier Barriers for q >= 5"
+    authors: [Facundo Antelo]
+    type: research manuscript
+    location: "papers/h014_h016/main.tex in this repository"
+    relationship: formalizes
+    note: >-
+      Companion manuscript formalizing H014-H016 (ZAdic q projective singularity
+      and Hausdorff dimension bound <= 2/log_2(q), universal d_q-orthogonal
+      Fourier shells, q > 4 bifurcation, non-Wieferich KL hierarchy, Golden
+      Bridge G1-G3C, Wall W1, and 2-step Fermat-quotient orthogonality).
+    license: MIT
+    author_endorsement: participated
+  - title: "Bounds for the 3x+1 problem using difference inequalities"
+    authors: [Ilia Krasikov, Jeffrey C. Lagarias]
+    id: "https://arxiv.org/abs/math/0205002"
+    location: "Section 6 (Krasikov-Lagarias difference-inequality hierarchy)"
+    relationship: generalizes
+    note: >-
+      Foundational q = 3 difference-inequality hierarchy generalized here to
+      odd non-Wieferich primes q >= 5 (c = +1) with exact tilted measure duality.
+    author_endorsement: not-contacted
+  - title: "Almost all orbits of the Collatz map attain almost bounded values"
+    authors: [Terence Tao]
+    id: "https://arxiv.org/abs/1909.03562"
+    location: "Section 6 (Syracuse random variables and Archimedean stopping-time cut)"
+    relationship: background
+    note: >-
+      Background on Syracuse random variables; Wall W6 proves an unconditional
+      exponential L^2 obstruction when importing Section 6's cut to rho != 1/2.
+    author_endorsement: not-contacted
+related_formalizations:
+  - title: "Uniform Collatz Predecessor Counts and Conditioned Residue Laws (q = 3)"
+    authors: [Naoufal El Jaouhari]
+    id: "https://doi.org/10.5281/zenodo.24143728"
+    relationship: prior_work
+    note: "Resolved q = 3 KL convergence and q = 3 L^p integrability in Lean 4; strictly disjoint from our q >= 5 non-Wieferich arc."
+  - title: "Collatz.Wave252.UniversalBiasedFourierAndReloadBarrier"
+    authors: [Evan Oman]
+    id: "https://github.com/EvanOman/collatz-lean"
+    relationship: interface_reference
+    note: "Lean 4.36.0 biased Fourier decay theorem independently kernel-verified via CI Runs 52401867983 and 52438530028 and matched as the explicit interface BiasedQuasipolyFourierDecayQ."
+status:
+  scope: >-
+    20 compiled Lean 4 + Mathlib4 v4.37.1 modules under CollatzAnalytic/
+    (41,740 lines, 475 public theorems + 717 public lemmas = 1,192 proved
+    public declarations plus 56 private lemmas and 261 defs/structs).
+    All 11 obstructions (W1-W11), the 6-way exact frontier equivalence,
+    DenseOrEmptyColdSet, finite Pinsker and M1 identity, exact multi-scale
+    Fekete subadditivity of ringKL, Kakutani counterexample, and all cofinal
+    convergence reductions are unconditionally proved. The remaining analytic
+    inputs (ColdPointExclusionQ along a cofinal sequence, or multiscale M1
+    deficit summability + SparseWordKernelQ) are stated cleanly as explicit
+    open hypotheses rather than assumed as axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["Antigravity / Gemini"]
+      framework: Antigravity
+      tool_setup: >-
+        Human-directed dual-track research workflow (research/WORKFLOW.md)
+        pairing blackboard falsification sieves, exact Fraction/float64 Python
+        oracles, native Rust scaling engines, and Lean 4 + Mathlib4 v4.37.1
+        proof development with adversarial self-audit.
+      prompting_notes: >-
+        Strict epistemic tagging ([PROVEN] vs [EMPIRICAL] vs [OPEN]), zero sorry,
+        zero custom axioms, non-circular Python oracle verification, and
+        exhaustive #print axioms audits on H022 (45/45 public declarations) plus
+        the 50 headline theorems in palomar/AxiomsAudit.lean.
+  spend_usd: not tracked
+  notes: >-
+    Facundo Antelo conceived and directed the entire research program, gates,
+    and publication standards. No AI model or external heuristic is trusted by
+    the Lean 4.37.1 proof kernel.
+fidelity:
+  divergences: >-
+    All theorem statements in papers/h014_h016, papers/h017_h019, and
+    papers/h020_h022 match their exact Lean 4 counterparts listed in the
+    alignment section below and audited in palomar/AxiomsAudit.lean.
+    Empirical stretched-exponential fits of delta_n and finite-depth SVD
+    diagnostics are explicitly separated as [EMPIRICAL] Python oracle outputs
+    and are never used inside any Lean proof.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    Full local lake build CollatzAnalytic (6,487 jobs, 0 errors, 0 warnings),
+    forbidden-token grep (0 hits), exhaustive #print axioms audit
+    (palomar/AxiomsAudit.lean, strictly [propext, Classical.choice, Quot.sound]),
+    and independent adversarial-critic reviews passed. No claim of external
+    human peer review or Palomar CI rebuild yet.
+alignment:
+  namespace: CollatzAnalytic
+  statements:
+    - source: "H014 Theorem A1: q >= 5 projective singularity and Hausdorff dimension <= 2/log2(q)"
+      lean: CollatzAnalytic.exists_full_measure_dimH_le
+      module: CollatzAnalytic.H014ProjectiveSingularity
+      status: proved
+      note: "First Lean 4 formalization of Chronopoulos (q, 2) singularity for all odd q >= 5."
+    - source: "H014 Lemma A3: universal d_q-orthogonal Fourier shell Neumann expansion"
+      lean: CollatzAnalytic.shell_neumann_expansion
+      module: CollatzAnalytic.H014FourierShells
+      status: proved
+      note: "Exact S_{r-1} Neumann reduction and unconditional shell growth for all odd q >= 5."
+    - source: "H015 Theorem B4: closed-form diagonal L^2 threshold q_2 = 3 + 2*sqrt(2)"
+      lean: CollatzAnalytic.alpha2_rhoCrit_eq_one_iff
+      module: CollatzAnalytic.H015BifurcationAndTiltedDual
+      status: proved
+      note: "Exact boundary separating q = 5 (alpha_2 > 1) from all primes q >= 7 (alpha_2 < 1)."
+    - source: "H015 Theorem K3: non-Wieferich prime KL hierarchy and tilted A-duality"
+      lean: CollatzAnalytic.A_KL_q_rhoTilted_fixed
+      module: CollatzAnalytic.H015PrimeKLHierarchy
+      status: proved
+      note: "Unique critical fixed point coincides with base-coset tilted Syracuse law."
+    - source: "H016 Wall #1: universal 1-step L^2 barrier > q/d_q > 1"
+      lean: CollatzAnalytic.one_step_triangle_barrier_all_rho
+      module: CollatzAnalytic.H016GoldenBridgeAndBarrier
+      status: proved
+      note: "Unconditional for every odd q >= 3 and rho in (0, 1)."
+    - source: "H016 Corollary G3A: multiscale Golden Bridge reduction"
+      lean: CollatzAnalytic.tendsto_lambdaK_q_of_subexp_atom_floor
+      module: CollatzAnalytic.H016GoldenBridgeAndBarrier
+      status: proved
+      note: "Sub-exponential tilted atom floors imply lim_{k -> infty} lambda_k(q) = lambda_crit(q)."
+    - source: "H017 Wall #2: Fekete-C1 supermultiplicativity obstruction"
+      lean: CollatzAnalytic.fekete_supermult_obstruction
+      module: CollatzAnalytic.H017SpineSpreadingAndCoreWitness
+      status: proved
+      note: "Rules out pure a_1^k certification of G3A for every q >= 5."
+    - source: "H017 Wall #3: unconditional L^inf spike blow-up no-go above q/(q-1)"
+      lean: CollatzAnalytic.not_summable_tvInf_of_gt_q_div_pred
+      module: CollatzAnalytic.H017SpineSpreadingAndCoreWitness
+      status: proved
+      note: "Rules out direct L^inf TV shortcuts on (q/(q-1), lambda_crit(q)]."
+    - source: "H018 Wall #4: universal 4-threshold entropic chain and dark-band no-go"
+      lean: CollatzAnalytic.dark_band_no_go
+      module: CollatzAnalytic.H018EntropicPhaseAndDarkBand
+      status: proved
+      note: "Mutual singularity refutes L^1 mixing and CoreWitnessQ on (rho_H(q), log_q 2)."
+    - source: "H018 Wall #4+: dark-band exponential collapse of G3A and B_G3A"
+      lean: CollatzAnalytic.not_B_G3A_dynamic_cylinder_in_dark_band
+      module: CollatzAnalytic.H018DarkBandG3ANoGo
+      status: proved
+      note: "Every sub-linear dynamic cylinder floor collapses exponentially in the dark band."
+    - source: "H018 Wall #5: ConcreteKernel D_KL-vise divergence"
+      lean: CollatzAnalytic.concreteKernel_dkl_vise_divergence
+      module: CollatzAnalytic.H018EntropicPhaseAndDarkBand
+      status: proved
+      note: "Rules out 2^A interval-count kernels for every q >= 5 and rho in (0, 1/2)."
+    - source: "H019 Wall #6: Archimedean-cut L^2 blow-up for all rho != 1/2"
+      lean: CollatzAnalytic.wall6_arbitrary_truncation_parseval_blowup
+      module: CollatzAnalytic.H019Wall6AndTailL2Bridge
+      status: proved
+      note: "Exponential L^2 blow-up under any mass-delta truncation and any residue map."
+    - source: "H020 Theorem 2.1 (Wall #7): multi-step intra-shell L^p no-go via BS(1,2) Folner waves"
+      lean: CollatzAnalytic.wall7_multistep_intrashell_lp_nogo
+      module: CollatzAnalytic.H020MultistepNoGoAndLpBridges
+      status: proved
+      note: "Limit norm equals ||pi_m||_{L^p} >= (q/d_q)^{1-1/p} > 1 for all odd q >= 3, m >= 1, 1 < p < infty."
+    - source: "H020 Theorem 2.2 (T2-Lp): output-trimmed L^p collision bridge"
+      lean: CollatzAnalytic.l1MixingQ_of_fourierDecay_and_tailCollisionLpQ
+      module: CollatzAnalytic.H020MultistepNoGoAndLpBridges
+      status: proved
+      note: "Weakens TailCollisionL2Q to any 1 < p <= 2 with c_tail < 2(p - 1) c_F."
+    - source: "H021 Theorem 3.1 (Wall #8): AEP-band L^inf and L^p exponential blow-up"
+      lean: CollatzAnalytic.wall8_aep_lp_exponential_blowup
+      module: CollatzAnalytic.H021WallsAndCollapse
+      status: proved
+      note: "Paired with wall8_aep_linf_exponential_blowup and one_lt_alphaP_five_two."
+    - source: "H021 Theorem 3.1 (S3-Lp collapse & W7 range no-go)"
+      lean: CollatzAnalytic.wall7_range_subspace_nogo
+      module: CollatzAnalytic.H021WallsAndCollapse
+      status: proved
+      note: "Strict monotonicity ||pi_n||_{L^p} < ||pi_{n+1}||_{L^p} when q*rho > 1."
+    - source: "H021 Theorem 3.2 (Wall #9): necessity of limsup lambda_unif = 0"
+      lean: CollatzAnalytic.wall9_necessity_of_tendsto_lambdaK_q
+      module: CollatzAnalytic.H021ExactFrontierAndColdPoints
+      status: proved
+      note: "KL convergence necessarily forces limsup_{lambda -> lambda_crit} lambda_unif = 0."
+    - source: "H021 Theorem 3.2: 6-way exact frontier collapse (pointwise, uniform, Bellman, local dim, negative moments)"
+      lean: CollatzAnalytic.lambdaPt_eq_lambdaUnif
+      module: CollatzAnalytic.H021ExactFrontierAndColdPoints
+      status: proved
+      note: "Paired with sSup_log_bellmanRate_eq_lambdaUnif, lambdaUnif_eq_one_sub_sup_lowerLocalDim, and tendsto_inv_mul_limsup_log_negMomentMean."
+    - source: "H021 Theorem 3.3 (Wall #4 Sharp): exact Cramer ceiling for rho > rho_H(q)"
+      lean: CollatzAnalytic.wall4_sharp_lambdaUnif_le_neg_cramer
+      module: CollatzAnalytic.H021ExactFrontierAndColdPoints
+      status: proved
+      note: "Sharp negative upper bound across the dark band and subcritical-entropy regime."
+    - source: "H021 Theorem 3.3 (Wall #10): clipped-cone mean collapse and no bounded subsolutions"
+      lean: CollatzAnalytic.wall10_clippedIter_mean_tendsto_zero
+      module: CollatzAnalytic.H021ExactFrontierAndColdPoints
+      status: proved
+      note: "Paired with wall10_no_bounded_subsolution when q*rho > 1."
+    - source: "H021 Theorem 3.3: DenseOrEmptyColdSet topological dichotomy"
+      lean: CollatzAnalytic.coldSet_empty_or_dense
+      module: CollatzAnalytic.H021ExactFrontierAndColdPoints
+      status: proved
+      note: "Cold-point sets in Z_q are either empty or dense via single-cycle transitivity of shiftZAdic."
+    - source: "H021 Theorem 4.1: self-contained finite Pinsker and Master M1 log-fiber KL identity"
+      lean: CollatzAnalytic.ringKL_succ_sub_ringKL_eq_condEntropy_sub_excess
+      module: CollatzAnalytic.H021LogFiberKLDeficit
+      status: proved
+      note: "Exact delta_n = H(T_{n+1} | Z_n) - (H(Geom(rho)) - log q) >= 0 wired via pinsker_fin to L1MixingQ."
+    - source: "H022 Theorem 4.2: exact multi-scale Fekete subadditivity of ringKL"
+      lean: CollatzAnalytic.ringKL_subadd
+      module: CollatzAnalytic.H022Wall11AndFeketeEntropy
+      status: proved
+      note: "Exact D_{k+m} = D_k + D_m - Delta_mix(k, m) <= D_k + D_m with unconditional limit tendsto_inv_mul_ringKL."
+    - source: "H022 Theorem 5.1 (Wall #11-b): exact O(q^{-2n}) log-fiber DFT collapse and zero-wrapping periodic lift"
+      lean: CollatzAnalytic.wall11b_periodicLift_deficit_eq
+      module: CollatzAnalytic.H022Wall11AndFeketeEntropy
+      status: proved
+      note: "Paired with wall11b_foldedGeom_fourierGap_eq, wall11b_foldedGeom_fourierGap_one_le, and condEntropyTGivenZ_gt_excess."
+    - source: "H022 Theorem 5.2 (Wall #11-a): L1MixingQ and bounded ringKL force pi_infty << mu_q (plus Kakutani counterexample)"
+      lean: CollatzAnalytic.wall11a_bounded_ringKL_implies_ac_and_LlogL
+      module: CollatzAnalytic.H022Wall11AndFeketeEntropy
+      status: proved
+      note: "Paired with wall11a_l1MixingQ_implies_ac and wall11a_kakutani_not_controlling_tv."
+    - source: "H022 Theorem 5.3: cofinal-sequence master convergence bridges"
+      lean: CollatzAnalytic.tendsto_lambdaK_q_of_cofinal_sparseWordKernelQ_and_condEntropy_deficit
+      module: CollatzAnalytic.H022Wall11AndFeketeEntropy
+      status: proved
+      note: "Paired with tendsto_lambdaK_q_of_cofinal_coreWitnessQ and tendsto_lambdaK_q_of_cofinal_sparseWordKernelQ_and_l1MixingQ."
+acknowledgements: Lean 4, Mathlib4, and Palomar Registry maintainers.

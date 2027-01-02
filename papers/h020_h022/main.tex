@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\emergencystretch=1.5em
+\newcommand{\ul}{\_\allowbreak}
+\newcommand{\sym}[1]{\textup{\texttt{\small #1}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\lamcrit}{\lambda_{\mathrm{crit}}}
+\newcommand{\gamcrit}{\gamma_{\mathrm{crit}}}
+\newcommand{\rhocrit}{\rho_{\mathrm{crit}}}
+\newcommand{\laminf}{\lambda_{\infty}}
+\newcommand{\rhoH}{\rho_H}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\lamunif}{\lambda_{\mathrm{unif}}}
+\newcommand{\lampt}{\lambda_{\mathrm{pt}}}
+\newcommand{\Dmix}{\Delta_{\mathrm{mix}}}
+
+\title{\textbf{Eleven Unconditional Obstructions, Exact Asymptotic\\
+Frontier, and Log-Fiber Entropy Dynamics for\\
+Generalized Prime Krasikov--Lagarias Convergence ($q \ge 5$)}}
+
+\author{Facundo Antelo\thanks{All Lean~4 + Mathlib4 formalizations (\texttt{formal\_mathlib/CollatzAnalytic/H013*.lean} through \texttt{H022*.lean}), Palomar Registry \texttt{v0.4} metadata (\texttt{formal\_mathlib/formalization.yaml}), exact rational Python oracles, and manuscript sources are available at \url{https://github.com/fAcuggod/collatz-lab}.} \\
+\small Department of Computer Science, Universidad de Buenos Aires (UBA)}
+
+\date{January 2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This capstone manuscript completes a three-part, machine-checked study~\cite{Antelo2026a,Antelo2026b} of generalized Krasikov--Lagarias (KL) convergence $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ for odd non-Wieferich primes $q \ge 5$. Across five new Lean~4 + Mathlib4 (\texttt{v4.37.1}) modules (\texttt{H020}--\texttt{H022}: $14{,}964$ lines, $95$ public theorems, $146$ public lemmas, $28$ private lemmas, zero \texttt{sorry}, zero warnings, strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound})---bringing the $q \ge 5$ arc (\texttt{H014}--\texttt{H022}) to $16$ modules, $38{,}217$ lines, and $1{,}026$ public plus $56$ private proved declarations---we establish the complete eleven-wall (\textbf{W1}--\textbf{W11}) obstruction ledger. First (\textbf{H020}), we prove unconditional \textbf{Wall~\#7}: for every odd $q \ge 3$, $\rho \in (0, 1)$, fixed $m \ge 1$, and $1 < p < \infty$, the intra-shell $L^p$ operator norm satisfies $\lim_{n\to\infty}\|P_m\|_{V_n^{(p)}\to V_{n+m}^{(p)}} = \|\pi_m\|_{L^p} \ge (q/d_q)^{1-1/p} > 1$, saturated by real $BS(1, 2)$ Folner waves; we also prove $L^p$-weakened bridges (\textbf{T2-Lp}, \textbf{S3-Lp}) and \texttt{LowerCoreWitnessQ}. Second (\textbf{H021}), we prove \textbf{Wall~\#8} (exponential $L^\infty$/$L^p$ blow-up on every AEP word band, including $\alpha_2(5, \rhocrit(5)) > 1$), \textbf{S3-Lp} Jensen collapse along \texttt{fixedSpike\_q}, strict monotonicity $\|\pi_n\|_{L^p} < \|\pi_{n+1}\|_{L^p}$ ($q\rho > 1$), and the $0$--$1$ law for \texttt{LowerCoreWitnessQ}. We pin down the exact frontier via Fekete supermultiplicativity of $C_1^{-1} m_n$ (\textbf{Wall~\#9}: $\limsup_{\lambda \uparrow \lamcrit} \lamunif = 0$), a six-way equivalence unifying \texttt{ColdPointExclusionQ}, Bellman rates, local dimension, and negative moments, \textbf{Wall~\#4 Sharp} (exact Cramer ceiling for $\rho > \rhoH(q)$), \textbf{Wall~\#10} (no nontrivial finite-level cylinder subsolutions and $\E[R_0^k(1)] \to 0$), and \texttt{DenseOrEmptyColdSet}. Third (\textbf{H021}--\textbf{H022}), bypassing $L^p$ ($p > 1$) via finite Pinsker and $q$-adic log-fiber factorization, we prove the Master \textbf{M1} KL identity $\mathcal{D}_{n+1} - \mathcal{D}_n = \delta_n = H(T_{n+1} \mid Z_n) - \Delta_H \ge 0$, exact multi-scale Fekete subadditivity $\mathcal{D}_{k+m} = \mathcal{D}_k + \mathcal{D}_m - \Dmix(k, m) \le \mathcal{D}_k + \mathcal{D}_m$, and \textbf{Wall~\#11}: (\textbf{W11-b}) exact $O(q^{-2n})$ log-fiber DFT collapse, strict $\delta_k > 0$, and zero-wrapping lifts $\delta_n(W_{n,k}^{\mathrm{per}}) \equiv \delta_k > 0$; (\textbf{W11-a}) \texttt{L1MixingQ} and bounded \texttt{ringKL} both force $\pi_\infty^{(q,\rho)} \ll \mu_q$ ($f \log^+ f \in L^1$), alongside a Kakutani--Hellinger counterexample. We conclude with cofinal-sequence ($\lambda_j \uparrow \lamcrit(q)$) convergence bridges and exact \texttt{Fraction}/\texttt{float64} oracles ($16/16$ tests, parity $\le 5.11 \times 10^{-15}$), strictly separating proved theorems from empirical diagnostics ($\delta_n \approx \exp(-c\sqrt{n})$) and the open frontier.
+\end{abstract}
+
+\medskip
+\noindent\textbf{MSC 2020:} 11B83 (Primary); 11S82, 28A80, 37A30, 42A38, 60F10, 68V20, 94A17 (Secondary). \\
+\noindent\textbf{Keywords:} generalized Collatz maps, $qn+1$ dynamics, Krasikov--Lagarias inequalities, tilted $q$-adic Syracuse measures, Folner waves, Fekete subadditivity, Kullback--Leibler divergence, Pinsker inequality, non-Wieferich primes, Lean~4 formalization.
+
+\section{Introduction, Trilogy Context, and the Eleven-Wall Ledger}\label{sec:intro}
+
+For an odd prime $q \ge 5$, the generalized Collatz map $T_q(n) = (qn + 1)/2$ ($n$ odd), $T_q(n) = n/2$ ($n$ even)~\cite{Crandall1978,Lagarias1985} lives in the supercritical regime $q > 4$, where forward trajectories drift upward while backward preimage trees grow with fractional exponent governed by the balance equation $q^{\gamma - 1} = 2^\gamma - 1$~\cite{KontorovichLagarias2010}. Extending the classical $q = 3$ Krasikov--Lagarias difference-inequality hierarchy~\cite{Krasikov1989,KrasikovLagarias2003} and its late-2026 resolution via $3$-adic Syracuse measures~\cite{Tao2022,FourierWren2026,ElJaouhari2026,Ali2026} alongside Wieferich criteria and $q$-adic fractal geometry~\cite{Silverman1988,FrancoPomerance1995,DoraisKlyve2011,Hochman2014,Shmerkin2019,Varju2019,HareVavra2024,Chronopoulos2026}, our two companion manuscripts established:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Foundational $q \ge 5$ theory (\cite{Antelo2026a}, \texttt{H014}--\texttt{H016}):} Projective singularity $\pi_\infty^{(q)} \perp \mu_q$ with $\dim_H \le 2/\log_2 q < 1$, universal $d_q$-orthogonal Fourier shells, the universal real $q > 4$ transcritical bifurcation $\lamcrit(q) = 2^{\gamcrit(q)} \in (1, 2)$ with diagonal $L^2$ threshold $q_2 = 3 + 2\sqrt{2}$ ($\alpha_2(5, \rhocrit(5)) > 1$, $\alpha_2(q, \rhocrit(q)) < 1$ for $q \ge 7$), the all-$k$ non-Wieferich prime KL hierarchy $\lambda_k(q) < \lamcrit(q)$ linearized by the tilted base-coset law $\rho_k^{\mathrm{tilted}}$ (total mass $C_1(q, \lambda) = (1 - \lambda^{-1})/(1 - \lambda^{-d_q})$), the multiscale Golden Bridge (\textbf{G3A}) reducing $\lambda_k(q) \to \lamcrit(q)$ to sub-exponential tilted atom floors $\min_i f_k^{(\lambda)}(i) \ge e^{-\delta k}$ for each fixed $\lambda \in (1, \lamcrit(q))$, and the universal $1$-step $L^2$ barrier (\textbf{W1}) plus $2$-step Fermat-quotient orthogonality.
+    \item \textbf{Entropic phase barriers and $L^2$ ballot reductions (\cite{Antelo2026b}, \texttt{H017}--\texttt{H019}):} Non-Wieferich spine spreading, the Fekete--$C_1$ obstruction (\textbf{W2}), the unconditional $L^\infty$ spike blow-up no-go above $\laminf(q) = q/(q - 1) < \lamcrit(q)$ (\textbf{W3}), the universal $4$-threshold entropic chain $1/q < \rhocrit(q) < \rhoH(q) < \log 2 / \log q < 1/2$ with dark-band singularity and exponential collapse of \textbf{G3A}/\textbf{B\_G3A} (\textbf{W4}), universal divergence of El Jaouhari's \texttt{ConcreteKernel} for all $q \ge 5$ (\textbf{W5}), Wall~\#6 exponential $L^2$ blow-up of Tao's Section~6 Archimedean cut for every $\rho \ne 1/2$ (\textbf{W6}), and the conditional \texttt{ZMod} smoothing reduction from (\texttt{BiasedQuasipolyFourierDecayQ}~\cite{OmanWave252}, \texttt{TailCollisionL2Q}, \texttt{SparseWordKernelQ}) to $\lambda_k(q) \to \lamcrit(q)$.
+\end{enumerate}
+
+\subsection{Why Five Further Unconditional Walls Emerge (\texttt{H020}--\texttt{H022})}
+
+After~\cite{Antelo2026b}, four concrete routes appeared viable to bypass \textbf{W1}--\textbf{W6}: (i) replacing $1$-step $L^2$ norms (\textbf{W1}) with $m$-step intra-shell $L^p$ operator norms; (ii) replacing $L^2$ collision bounds (\texttt{TailCollisionL2Q}, blocked at $q = 5$ by $\alpha_2(5, \rhocrit(5)) > 1$) and pointwise kernel bounds (\texttt{SparseWordKernelQ}) with $L^p$ / AEP-band / one-sided weakenings; (iii) bypassing mixing completely via Bellman lower subsolutions, clipped cones, or pointwise cold-point bounds; and (iv) working strictly at $p = 1^+$ via Kullback--Leibler (KL) divergence, Pinsker's inequality, or Kakutani--Hellinger affinity.
+
+In this capstone paper we resolve the exact scope of all four routes in Lean~4 + Mathlib4. Five new unconditional obstructions (\textbf{W7}--\textbf{W11}, plus the sharp quantitative upgrade \textbf{W4-Sharp}) systematically close every spectral, operator-norm, AEP-truncation, finite-level subsolution, fixed-depth log-fiber, and $L^1$-without-AC shortcut, while the positive theory pins down both the exact six-way asymptotic frontier (\textbf{Front A}) and the exact log-fiber conditional-entropy identity plus multi-scale Fekete subadditivity (\textbf{Front B}). Table~\ref{tab:eleven_walls} consolidates the complete eleven-wall ledger across all three papers.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $11$-Wall obstruction ledger (\textbf{W1}--\textbf{W11}) for generalized prime $q \ge 5$ Krasikov--Lagarias convergence across~\cite{Antelo2026a} (\textbf{W1}), \cite{Antelo2026b} (\textbf{W2}--\textbf{W6}), and the present capstone (\textbf{W7}--\textbf{W11}, $0$ \texttt{sorry}, standard Lean axioms only).}
+\label{tab:eleven_walls}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+Wall & Name (Module) & Formal Theorem (\texttt{CollatzAnalytic.*}) & Mechanism Permanently Closed \\
+\midrule
+\textbf{W1} & $1$-step $L^2$ barrier (\texttt{H016}) & \texttt{one\ul step\ul triangle\ul barrier\ul all\ul rho} & $1$-step $L^2$ contraction ($> q/d_q > 1$, all odd $q \ge 3$) \\
+\textbf{W2} & Fekete--$C_1$ obstruction (\texttt{H017}) & \texttt{fekete\ul supermult\ul obstruction} & Pure $a_1^k$ floor ($a_1 \le C_1(q,\lambda) < 1$, all $q \ge 5$) \\
+\textbf{W3} & $L^\infty$ spike blow-up (\texttt{H017}) & \texttt{not\ul summable\ul tvInf\ul of\ul gt\ul q\ul div\ul pred} & Direct $\TV_1^{(\infty)}$ shortcut on $(q/(q-1), \lamcrit]$ \\
+\textbf{W4} & Dark-band no-go + Sharp (\texttt{H018}, \texttt{H021}) & \texttt{dark\ul band\ul no\ul go}, \texttt{wall4\ul sharp\ul lambdaUnif\ul le\ul neg\ul cramer} & Fourier-only proofs on $(\rhoH, \log_q 2)$; exact Cramer ceiling for $\rho > \rhoH$ \\
+\textbf{W5} & \texttt{ConcreteKernel} $\DKL$-vise (\texttt{H018}) & \texttt{concreteKernel\ul dkl\ul vise\ul divergence} & El Jaouhari $2^A$ interval-count kernel for all $q \ge 5$ \\
+\textbf{W6} & Archimedean-cut $L^2$ blow-up (\texttt{H019}) & \texttt{wall6\ul arbitrary\ul truncation\ul parseval\ul blowup} & Tao~\S6 stopping-time cut $l_n = \lfloor n\log_2 q\rfloor$, all $\rho \ne 1/2$ \\
+\textbf{W7} & Multi-step intra-shell $L^p$ \& range (\texttt{H020}, \texttt{H021}) & \texttt{wall7\ul multistep\ul intrashell\ul lp\ul nogo}, \texttt{wall7\ul range\ul subspace\ul nogo} & All $m$-step $V_n^{(p)} \to V_{n+m}^{(p)}$ norms ($BS(1,2)$ Folner waves) \& range norms \\
+\textbf{W8} & AEP-band $L^\infty$/$L^p$ blow-up (\texttt{H021}) & \texttt{wall8\ul aep\ul linf\ul exponential\ul blowup}, \texttt{wall8\ul aep\ul lp\ul exponential\ul blowup} & AEP-typical word truncation; $\alpha_2(5, \rhocrit) > 1$; \textbf{S3-Lp} Jensen collapse \\
+\textbf{W9} & Necessity of $\lamunif = 0$ (\texttt{H021}) & \texttt{wall9\ul necessity\ul of\ul tendsto\ul lambdaK\ul q} & Any convergence proof bypassing $\limsup_{\lambda \uparrow \lamcrit} \lamunif = 0$ \\
+\textbf{W10} & Finite subsolution / clipped cone (\texttt{H021}) & \texttt{wall10\ul no\ul bounded\ul subsolution}, \texttt{wall10\ul clippedIter\ul mean\ul tendsto\ul zero} & Nontrivial nonnegative finite-level subsolutions \& clipped-cone floors ($q\rho > 1$) \\
+\textbf{W11} & \texttt{E4} AC floor \& Barrier \#68 (\texttt{H022}) & \texttt{wall11a\ul l1MixingQ\ul implies\ul ac}, \texttt{wall11b\ul periodicLift\ul deficit\ul eq} & \texttt{L1MixingQ}/bounded \texttt{ringKL} without $\pi_\infty \ll \mu_q$; fixed-depth $\delta_n \to 0$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Conventions and Epistemic Discipline}
+
+Throughout this paper, $q \ge 3$ denotes an odd integer (and for KL hierarchy statements, an odd non-Wieferich prime $q \ge 5$, i.e., $q^2 \nmid (2^{d_q} - 1)$ with $d_q := \ord_q(2)$). Matching \texttt{H018.stepZMod}, the $1$-step backward Syracuse map on $\Z/q^n\Z$ with valuation $a \ge 0$ uses exponent $a + 1 \ge 1$ ($2^{a+1} y \equiv 1 \pmod{q}$, preimage $b = (2^{a+1} y - 1)/q \bmod q^{n-1}$) with geometric probability weight $\rho(1 - \rho)^a$, where $\rho = 1 - \lambda^{-1} \in (0, 1)$. All ring densities are normalized against Haar mean $\E_n[f] := q^{-n} \sum_{y \in \Z/q^n\Z} f(y)$, so $D_n(y) := q^n \pi_n^{(q,\rho)}(y)$ has $\E_n[D_n] = 1$. Every statement below is explicitly tagged as \textbf{[PROVEN]} (machine-checked in Lean~4 + Mathlib4), \textbf{[EMPIRICAL]} (computed by our exact Python oracles), or \textbf{[OPEN]} (an unproved analytic hypothesis).
+
+\section{Wall \#7: Multi-Step Intra-Shell \texorpdfstring{$L^p$}{Lp} No-Go and \texorpdfstring{$L^p$}{Lp} Bridges (\texttt{H020})}\label{sec:h020}
+
+\subsection{Exact Operator-Norm Saturation by \texorpdfstring{$BS(1, 2)$}{BS(1,2)} Folner Waves}
+
+In \texttt{H016}~\cite{Antelo2026a}, we showed that the $1$-step $L^2$ triangle factor exceeds $q/d_q > 1$ for every odd $q \ge 3$ and $\rho \in (0, 1)$ (\textbf{W1}), raising the natural question of whether iterating $m \ge 2$ steps of the tilted Syracuse transfer operator $P_m$ on the zero-conditional-mean intra-shell subspaces
+\[
+V_n^{(p)} := \Bigl\{ g : \Z/q^n\Z \to \R \;\Big|\; \forall x \in \Z/q^{n-1}\Z,\; \sum_{\mathrm{proj}(y)=x} g(y) = 0 \Bigr\}
+\]
+(equipped with normalized Haar $L^p$ norm $\|g\|_{L^p} := (\E_n[|g|^p])^{1/p}$) could produce contraction $\|P_m\|_{V_n^{(p)} \to V_{n+m}^{(p)}} < 1$ for large $n$ and $m$. Wall~\#7 (\texttt{H020MultistepNoGoAndLpBridges.lean}) refutes this unconditionally for every fixed $m \ge 1$ and every $1 < p < \infty$.
+
+\begin{theorem}[Wall~\#7: Multi-Step Intra-Shell $L^p$ No-Go, \textbf{[PROVEN]}]\label{thm:wall7}
+Let $q \ge 3$ be odd, $\rho \in (0, 1)$, $m \ge 1$, and $1 < p < \infty$. Then the $m$-step tilted Syracuse transfer operator $P_m : V_n^{(p)} \to V_{n+m}^{(p)}$ (\texttt{syracuseTransferZMod}) maps $V_n^{(p)}$ into $V_{n+m}^{(p)}$ and satisfies
+\begin{equation}\label{eq:wall7_limit}
+\lim_{n \to \infty} \|P_m\|_{V_n^{(p)} \to V_{n+m}^{(p)}}
+= \|\pi_m^{(q,\rho)}\|_{L^p(\Z/q^m\Z)}
+\ge \|\pi_1^{(q,\rho)}\|_{L^p(\Z/q\Z)}
+\ge \Bigl(\frac{q}{d_q}\Bigr)^{1 - 1/p} > 1.
+\end{equation}
+Moreover, $\|\pi_m^{(q,\rho)}\|_{L^p(\Z/q^m\Z)}$ is nondecreasing in $m$, and for $p = 2$, $\|P_m\|_{V_n^{(2)} \to V_{n+m}^{(2)}}$ equals the spectral norm on primitive Fourier shells.
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+In Lean~4 (\sym{tendsto\ul intraShellOpNorm\ul syracuseTransferZMod} and \sym{wall7\ul multistep\ul intrashell\ul lp\ul nogo}), the upper bound $\|P_m g\|_{L^p} \le \|\pi_m\|_{L^p} \|g\|_{L^p}$ follows from exact affine-word decomposition of $P_m$, Minkowski's inequality, and the discrete Holder--Jensen inequality on fibers. For the matching asymptotic lower bound, we construct an explicit real-valued intra-shell test function \sym{folnerWave} supported on a multiplicative-additive Baumslag--Solitar $BS(1, 2)$ Folner box of parameters $(B, K, L)$ inside $\Z/q^{n-1}\Z$ ($B = m(M+1)$, $K \ge 2B+1$, $L \ge 2K+B+1$) modulated by a zero-sum top-digit sign pattern on $\Z/q^n\Z$. On the interior of the Folner box, every length-$m$ Syracuse word with valuation sum $\le B$ shifts the box into itself with boundary loss $O(B/K + K/L)$, so $P_m(\mathrm{folnerWave})$ concentrates on disjoint translated copies whose $L^p$ norm converges to $\|\pi_m\|_{L^p}\|\mathrm{folnerWave}\|_{L^p}$ as $n, K, L, M \to \infty$. Monotonicity in $m$ follows from the conditional-expectation contraction $\| \E[D_{m+1} \mid \Z/q^m\Z] \|_{L^p} \le \|D_{m+1}\|_{L^p}$ (\sym{ringLpPow\ul condExpZMod\ul le}), and at $m = 1$ the support of $\pi_1$ has size at most $d_q < q$, yielding $\|\pi_1\|_{L^p} \ge (q/d_q)^{1-1/p} > 1$ by Holder's inequality.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig1_h020_wall7_intrashell_nogo.png}
+\caption{Wall~\#7 verification (\texttt{H020}): finite-depth intra-shell $L^2$ operator norms via exact Helmert SVD vs.\ the asymptotic limit $\|\pi_m\|_{L^2}$ and constructive $BS(1, 2)$ Folner wave saturation ($> 99.3\%$), showing transient small-depth dips below $1$ at $q = 3$ followed by inevitable divergence above $(q/d_q)^{1-1/p} > 1$ and monotone growth in $m$.}
+\label{fig:h020_wall7}
+\end{figure}
+
+\subsection{Output-Trimmed \texorpdfstring{$L^p$}{Lp} Collision Bridge (\textbf{T2-Lp}) and \texorpdfstring{$L^p_z$}{Lpz} Kernel Weakening (\textbf{S3-Lp})}
+
+At $q = 5$, $\alpha_2(5, \rhocrit(5)) \approx 1.1092 > 1$ blocks single-step $L^2$ diagonal bounds, whereas the critical $L^p$ moment exponent $p^*(5) \approx 1.5363$ satisfies $\alpha_p(5, \rhocrit(5)) < 1$ for $1 < p < p^*(5)$. Module \texttt{H020} establishes two formal weakenings of \texttt{H018}--\texttt{H019}~\cite{Antelo2026b}.
+
+\begin{theorem}[\textbf{T2-Lp} and \textbf{S3-Lp} Reduction Bridges, \textbf{[PROVEN]} reduction / \textbf{[CONDITIONAL]} KL]\label{thm:h020_bridges}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda \in (1, \lamcrit(q))$ with $\rho = 1 - \lambda^{-1}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Output-trimmed $L^p$ Parseval bridge} (\sym{l1MixingQ\ul of\ul fourierDecay\ul and\ul tailCollisionLpQ}): If \sym{BiasedQuasipoly\allowbreak FourierDecayQ} holds with constant $c_F > 0$ (matched to~\cite{OmanWave252}) and \sym{TailCollisionLpQ} holds for some $1 < p \le 2$ with tail-growth exponent $c_{\mathrm{tail}} < 2(p - 1) c_F$, then global output trimming \sym{trimmedBallotTailQ} at cutoff $\alpha_{\mathrm{cut}} = (2c_F + c_{\mathrm{tail}})/p$ yields \sym{L1MixingQ} for every real exponent $A > 0$, with zero slicing penalty and balanced rate $c_{\mathrm{eff}} = (2(p-1)c_F - c_{\mathrm{tail}})/p > 0$.
+    \item \textbf{One-sided \textup{\texttt{LowerCoreWitnessQ}} and Holder kernel bridge} (\sym{tendsto\ul lambdaK\ul q\ul of\ul lowerCoreWitnessQ}, \sym{tendsto\ul lambdaK\ul q\ul of\ul fourier\ul tailLp\ul densityLp\ul and\ul sparseKernelLp}): One-sided downward-drop bounds \sym{LowerCoreWitnessQ} suffice for $\lambda_k(q) \to \lamcrit(q)$. Moreover, if \sym{SparseWordKernelLpQ} holds in $L^{p_{\mathrm{ker}}}_z$ and \sym{DensityLpQ} holds in $L^{s_{\mathrm{den}}}$ with $p_{\mathrm{ker}}^{-1} + s_{\mathrm{den}}^{-1} < 1$, then combining with \sym{L1MixingQ} (of sufficient exponent $A$, automatically supplied by item~1) implies \sym{CoreWitnessQ} and hence $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Critical $L^p$ moment thresholds $p^*(q)$, \textbf{T2-Lp} coupling caps, \textbf{S3-Lp} Holder pairs, and exact $W7$ saturation witnesses across non-Wieferich primes $q \ge 5$ (\texttt{H020} Python oracle, parity $\le 8.88 \times 10^{-16}$).}
+\label{tab:h020_thresholds}
+\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$q$ & $d_q$ & $\lamcrit(q)$ & $\rhocrit(q)$ & $\alpha_2(q, \rhocrit)$ & $p^*(q)$ & $q\rhocrit$ & $\|\pi_1\|_{L^2}$ & $\|\pi_2\|_{L^2}$ & Folner sat.\ \\
+\midrule
+$5$ & $4$ & $1.570168$ & $0.363125$ & $1.10920$ & $1.53629$ & $1.81563$ & $1.24340$ & $1.42371$ & $99.50\%$ \\
+$7$ & $3$ & $1.295493$ & $0.228093$ & $0.90109$ & $2.67737$ & $1.59665$ & $1.56073$ & $1.81612$ & $99.48\%$ \\
+$11$ & $10$ & $1.145401$ & $0.126943$ & $0.74551$ & $5.10588$ & $1.39637$ & $1.07728$ & --- & --- \\
+$13$ & $12$ & $1.115127$ & $0.103241$ & $0.70759$ & $6.36099$ & $1.34214$ & $1.06319$ & --- & --- \\
+$17$ & $8$ & $1.080819$ & $0.074776$ & $0.66028$ & $8.91858$ & $1.27119$ & $1.46489$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig2_h020_lp_bridges_phase_diagram.png}
+\caption{Phase diagram of \textbf{T2-Lp} and \textbf{S3-Lp} across $q \ge 5$ (\texttt{H020}): critical $L^p$ moment boundary $p^*(q)$ freeing $q = 5$ from single-step $L^2$ blow-up via $p \in (1, 1.5363)$, Holder exponent regions $p_{\mathrm{ker}}^{-1} + s_{\mathrm{den}}^{-1} < 1$, and empirical refutation of naive $L^\infty$-free truncation \texttt{S3-Trunc} under \textbf{W3}.}
+\label{fig:h020_phase}
+\end{figure}
+
+\begin{remark}[Honest refutation of naive \texttt{S3-Trunc} and limitation of \textbf{T2-Lp}/\textbf{S3-Lp}]
+At $q = 5$, $\rhocrit(5) \approx 0.363125$, so $q\rhocrit(5) \approx 1.81563 > 1$ forces $D_\infty \notin L^\infty$ along \texttt{fixedSpike\_q} (\textbf{W3}). Naive truncation of $D_m$ at level $L = q^k$ using only polynomial \texttt{L1MixingQ} ($A = 10, p_{\mathrm{ker}} = 4$) dips transiently to $5.46 \times 10^{-7}$ at $k = 20$ before exploding to $2.68 \times 10^{11}$ at $k = 160$. Even more sharply, exact evaluation at $q = 5, p = 1.45 < p^*(5)$ shows $\|\pi_m\|_{L^{1.45}}$ still rising across $m = 1, \dots, 4$ ($1.1274 \to 1.2040 \to 1.2700 \to 1.3284$), foreshadowing the structural barriers proved in Section~\ref{sec:h021}.
+\end{remark}
+
+\section{Walls \#8--\#10, Wall \#4 Sharp, and the Six-Way Exact Frontier (\texttt{H021} Parts 1--2)}\label{sec:h021}
+
+\subsection{Wall \#8, \textbf{S3-Lp} Jensen Collapse, Range No-Go, and \texttt{LowerCoreWitnessQ} \texorpdfstring{$0$--$1$}{0-1} Law}
+
+Module \texttt{H021WallsAndCollapse.lean} closes every remaining $L^p$-band, $L^p_z$-averaging, range-subspace, and one-sided loophole left open after \texttt{H020}.
+
+\begin{theorem}[Wall~\#8 and Structural Collapses, \textbf{[PROVEN]}]\label{thm:wall8}
+Let $q \ge 5$ be an odd prime (non-Wieferich for KL statements), $\rho \in (0, 1)$, and $1 < p < \infty$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Wall~\#8 (AEP-band $L^\infty$ and $L^p$ blow-up)} (\sym{wall8\ul aep\ul linf\ul exponential\ul blowup}, \sym{wall8\ul aep\ul lp\ul exponential\ul blowup}, \sym{one\ul lt\ul alphaP\ul five\ul two}): Every asymptotically equipartitioned (AEP) word band \sym{aepBandWords} suffers exponential blow-up in $L^\infty$ whenever $q\rho > 1$ and in $L^p$ whenever the $1$-step affine moment $\alpha_p(q, \rho) := q^{p-1}\rho^p / (1 - (1-\rho)^p) > 1$. In particular, we kernel-verify $\alpha_2(5, \rhocrit(5)) > 1$, so the optimal $L^2$ slice grows exponentially at rate $\frac{1}{2}\log \alpha_2(5, \rhocrit(5)) \approx +0.05182$.
+    \item \textbf{S3-Lp Jensen collapse:} Any \sym{SparseWordKernelLpQ} bound automatically forces a pointwise $L^\infty$ bound on the family density via Jensen's inequality on the uniform average over $z$, colliding with $D_n(\mathrm{fixedSpike}_q) \ge (q\rho)^n$ (\sym{sparseWordKernelLpQ\ul implies\ul familyDensity\ul linf\ul bound}, \sym{ringDensityQ\ul fixedSpike\ul ge}).
+    \item \textbf{Wall~\#7 range-subspace no-go} (\sym{ringLpNorm\ul ringDensityQ\ul strict\ul mono}, \sym{wall7\ul range\ul subspace\ul nogo}): Whenever $q\rho > 1$ and $1 < p < \infty$, the stationary norms satisfy strict monotonicity $\|\pi_n^{(q,\rho)}\|_{L^p} < \|\pi_{n+1}^{(q,\rho)}\|_{L^p}$ for every $n \ge 1$, eliminating contraction even when restricted to the exact dynamical range subspace.
+    \item \textbf{\textup{\texttt{LowerCoreWitnessQ}} $0$--$1$ dichotomy} (\sym{lowerCoreWitnessQ\ul iff\ul inf\ul minTiltedDensity\ul pos}): One-sided \sym{LowerCoreWitnessQ} holds if and only if the uniform minimum density floor $\inf_{n \ge 1} m_n(q, \lambda) > 0$ holds (equivalent to \textbf{G3B} uniform persistence).
+\end{enumerate}
+\end{theorem}
+
+\subsection{The Six-Way Exact Asymptotic Frontier, Wall \#9, Wall \#4 Sharp, Wall \#10, and \texttt{DenseOrEmptyColdSet}}
+
+For a fixed non-Wieferich prime $q \ge 5$ and $\lambda \in (1, \lamcrit(q))$, let $m_n := \min_{i \in \mathrm{Fin}(q^{n-1})} f_n^{(\lambda)}(i)$ be the minimum normalized base-coset density, and define the normalized minimum density $a_n := C_1(q, \lambda)^{-1} m_{n+1} \in (0, 1]$. Module \texttt{H021ExactFrontierAndColdPoints.lean} establishes the exact asymptotic frontier of Krasikov--Lagarias convergence.
+
+\begin{theorem}[Fekete Limit $\lamunif$, Wall~\#9 Necessity, and Six-Way Exact Collapse, \textbf{[PROVEN]}]\label{thm:frontier}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda \in (1, \lamcrit(q))$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Supermultiplicativity and Fekete limit} (\sym{tendsto\ul inv\ul mul\ul log\ul normMinDens}): The sequence $a_n = C_1(q, \lambda)^{-1} m_{n+1}$ is supermultiplicative ($a_{m+n} \ge a_m a_n$); hence by Fekete's lemma~\cite{Fekete1923} the uniform exponential decay rate
+    \[
+    \lamunif(q, \lambda) := \lim_{n \to \infty} \frac{1}{n} \log a_n = \sup_{n \ge 1} \frac{1}{n} \log a_n \le 0
+    \]
+    exists unconditionally.
+    \item \textbf{Wall~\#9 necessity and \textup{\texttt{ColdPointExclusionQ}} sufficiency} (\sym{wall9\ul necessity\ul of\ul tendsto\ul lambdaK\ul q}, \sym{tendsto\ul lambdaK\ul q\ul of\ul coldPointExclusion}): Convergence $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$ \emph{necessarily} implies $\limsup_{\lambda \uparrow \lamcrit(q)} \lamunif(q, \lambda) = 0$. Conversely, if $\log \Phi_q(\lambda_j) < \lampt^{\limsup}(q, \lambda_j)$ along any cofinal sequence $\lambda_j \uparrow \lamcrit(q)$ (\sym{ColdPointExclusionQ}; in particular $\lamunif(q, \lambda_j) = 0$ suffices since $\Phi_q(\lambda_j) < 1$), then $\lim_{k\to\infty}\lambda_k(q) = \lamcrit(q)$.
+    \item \textbf{Six-way exact frontier collapse} (\sym{lambdaPt\ul eq\ul lambdaUnif}, \sym{lambdaUnif\ul eq\ul one\ul sub\ul sup\ul lowerLocalDim}, \sym{sSup\ul log\ul bellmanRate\ul eq\ul lambdaUnif}, \sym{tendsto\ul inv\ul mul\ul limsup\ul log\ul neg\allowbreak MomentMean}): The following six quantities are \emph{identically equal} for every $\lambda \in (1, \lamcrit(q))$:
+    \begin{align}\label{eq:six_way}
+    \lamunif(q, \lambda)
+    &= \inf_{x \in \Z_q} \liminf_{n \to \infty} \frac{1}{n} \log f_n^{(\lambda)}(x \bmod q^{n-1})
+    = \inf_{x \in \Z_q} \limsup_{n \to \infty} \frac{1}{n} \log f_n^{(\lambda)}(x \bmod q^{n-1}) \nonumber\\
+    &= \sup_{L \ge 1} \log \gamma_L(q, \lambda)
+    = \Bigl(1 - \sup_{x \in \Z_q} \underline{d}(\pi_\infty^{(q,\rho)}, x)\Bigr)\log q \nonumber\\
+    &= -\lim_{p \to \infty} \frac{1}{p} \limsup_{n \to \infty} \frac{1}{n} \log \E\bigl[(f_n^{(\lambda)})^{-p}\bigr],
+    \end{align}
+    where $\gamma_L(q, \lambda)$ is the $L$-step Bellman lower spectral rate and $\underline{d}(\pi_\infty^{(q,\rho)}, x)$ is the lower $q$-adic local dimension of $\pi_\infty^{(q,\rho)}$ at $x$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Wall~\#4 Sharp, Wall~\#10, and \texttt{DenseOrEmptyColdSet}, \textbf{[PROVEN]}]\label{thm:wall4s_wall10}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda \in (1, 2)$ with $\rho = 1 - \lambda^{-1}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Wall~\#4 Sharp} (\sym{wall4\ul sharp\ul lambdaUnif\ul le\ul neg\ul cramer}): For every $\rho > \rhoH(q)$ (across the entire dark band and subcritical-entropy regime),
+    \[
+    \lamunif(q, \lambda) \le -\frac{1}{\rhoH(q)}\,\DKL^{\mathrm{bin}}(\rhoH(q) \,\|\, \rho) < 0.
+    \]
+    \item \textbf{Wall~\#10} (\sym{wall10\ul no\ul bounded\ul subsolution}, \sym{wall10\ul clippedIter\ul mean\ul tendsto\ul zero}): No nontrivial nonnegative finite-level cylinder subsolution exists for the backward base transfer when $q\rho > 1$; moreover, iterating the clipped operator $R_0(u) := \min(1, P_{\mathrm{base}} u)$ drives the Haar mean monotonically to zero: $\lim_{k\to\infty} \E[R_0^k(1)] = 0$.
+    \item \textbf{Topological \textup{\texttt{DenseOrEmptyColdSet}} dichotomy} (\sym{dense\ul shiftZAdic\ul orbit}, \sym{coldSet\ul empty\ul or\ul dense}): Because the affine $q$-adic shift \sym{shiftZAdic} acts transitively as a single $q^r$-cycle at every finite depth $r$ (by non-Wieferich LTE), every cold-point set $\{x \in \Z_q : \limsup_n n^{-1}\log f_n(x) < 0\}$ (and its $\liminf$ and threshold variants) is either \emph{empty} or \emph{topologically dense} in $\Z_q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig1_h021_exact_frontier_and_walls.png}
+\caption{Exact asymptotic frontier and Walls~\#4 Sharp and \#10 (\texttt{H021}): left, supermultiplicative convergence of $n^{-1}\log a_n$ vs.\ the exact Wall~\#4 Sharp Cramer ceiling across $\rhoH(q)$; right, monotone collapse of the clipped-cone mean $\E[R_0^k(1)] \to 0$ across $q \in \{5, 7\}$ whenever $q\rho > 1$.}
+\label{fig:h021_frontier}
+\end{figure}
+
+\section{Log-Fiber KL Deficit (\textbf{M1}), Finite Pinsker, and Multi-Scale Fekete Subadditivity (\texttt{H021} Part 3 \& \texttt{H022} Pillar 1)}\label{sec:m1_fekete}
+
+Because Walls~\#1, \#6, \#7, and \#8 obstruct every $L^p$ ($p > 1$) route, the natural information-theoretic pivot works strictly at $p = 1^+$ using the finite-level Kullback--Leibler divergence against Haar measure:
+\[
+\mathcal{D}_n(q, \rho) := \DKL\bigl(\pi_n^{(q,\rho)} \,\|\, \mathrm{Unif}(\Z/q^n\Z)\bigr) = n\log q - H(\pi_n^{(q,\rho)}) \ge 0.
+\]
+Here $H(\mu) := -\sum_x \mu(x)\log \mu(x)$ denotes finite Shannon entropy in nats~\cite{CoverThomas2006}. Module \sym{H021\allowbreak LogFiber\allowbreak KLDeficit.lean} proves the exact $p = 1^+$ Pinsker bridge and the Master \textbf{M1} cyclic log-convolution identity, while \sym{H022\allowbreak Wall11And\allowbreak FeketeEntropy.lean} proves exact multi-scale Fekete subadditivity of $\mathcal{D}_n$.
+
+\subsection{Finite Pinsker and the Exact \textbf{M1} Log-Fiber KL-Increment Identity}
+
+For any non-Wieferich odd prime $q \ge 5$, the unit subgroup $\langle 2 \rangle \le (\Z/q^{n+1}\Z)^\times$ has exact order $d_q q^n$, partitioning the active residue classes into $d_q$ cosets parametrized by a discrete-log coordinate $t \in \mathrm{Fin}(q^n)$ (\texttt{expToLift}) and coset index $j \in \mathrm{Fin}(d_q)$. Under the geometric step law $a = j + d_q t_0$, the $1$-step Syracuse transition factorizes as a product of the mod-$q$ coset distribution \texttt{cosetWeight} and a cyclic convolution on $\Z/q^n\Z$ with the folded geometric kernel
+\begin{equation}\label{eq:folded_geom}
+g_n(t_0) := \frac{(1 - \theta)\theta^{t_0}}{1 - \theta^{q^n}}, \qquad \theta := (1 - \rho)^{d_q} \in (0, 1), \quad t_0 \in \{0, 1, \dots, q^n - 1\}.
+\end{equation}
+
+\begin{theorem}[Finite Pinsker, Log-Fiber Factorization, and Master \textbf{M1} Identity, \textbf{[PROVEN]}]\label{thm:m1}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\rho \in (0, 1)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Self-contained finite Pinsker and $p = 1^+$ mixing bridge} (\sym{pinsker\ul fin}, \sym{l1MixingQ\ul of\ul ringKL\ul tail\ul decay}): For any two probability distributions $P, Q$ on a finite type $\alpha$, $\sum_x |P(x) - Q(x)| \le \sqrt{2\,\DKL(P \,\|\, Q)}$~\cite{Csiszar1967}. Consequently, for every $m \le n$,
+    \[
+    \E_n\bigl[\lvert D_n - D_m \circ \mathrm{proj}\rvert\bigr] \le \sqrt{2\bigl(\mathcal{D}_n - \mathcal{D}_m\bigr)},
+    \]
+    and polynomial tail decay $\sum_{j \ge 0} \delta_{m+j} \le C m^{-2A}$ yields \sym{L1MixingQ q lam A} with zero $L^p$ ($p > 1$) moment requirements.
+    \item \textbf{Exact product factorization and Master \textbf{M1} identity} (\sym{piFinTilted\ul fiberCoord\ul eq\ul mul}, \sym{ringKL\ul succ\ul sub\ul ringKL\ul eq\ul condEntropy\ul sub\ul excess}): The map \sym{fiberCoord} is injective, $\pi_{n+1}^{(q,\rho)}$ vanishes identically outside its image, and on its image $\pi_{n+1}^{(q,\rho)}$ factors as \sym{cosetWeight} $\times$ $(p_n \ast g_n)$, where $p_n$ is the log-fiber distribution \sym{logBaseProb q n $\rho$}. Consequently, for every $n \ge 0$,
+    \begin{equation}\label{eq:m1_identity}
+    \delta_n := \mathcal{D}_{n+1} - \mathcal{D}_n
+    = H(T_{n+1} \mid Z_n) - \bigl(H(\mathrm{Geom}(\rho)) - \log q\bigr) \ge 0,
+    \end{equation}
+    where $H(T_{n+1} \mid Z_n)$ is the conditional Shannon entropy of the cyclic convolution $p_n \ast g_n$ given $p_n$ and $\Delta_H(\rho) := H(\mathrm{Geom}(\rho)) - \log q > 0$ on $(0, \rhoH(q))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig2_h021_log_fiber_kl_deficit.png}
+\caption{Master \textbf{M1} log-fiber KL deficit (\texttt{H021}): left, cumulative $\mathcal{D}_n$ and per-step deficit $\delta_n$ across supercritical ($\Delta_H > 0$), entropic-boundary ($\rho = \rhoH$), and subcritical ($\Delta_H < 0$) regimes for $q \in \{5, 7, 11\}$ (exact machine-precision parity $\le 5.11 \times 10^{-15}$); right, tightness of the finite Pinsker bound $\Delta L^1_n / \sqrt{2\delta_n} \in [0.702, 0.879]$.}
+\label{fig:h021_m1}
+\end{figure}
+
+\subsection{Exact Multi-Scale Fekete Subadditivity of \texttt{ringKL} (\texttt{H022} Pillar 1)}
+
+Iterating the $1$-step Syracuse pullback $m$ times produces an exact finite affine carry-scaling law \texttt{wordLaw} on $\Z/q^{k+m}\Z \times (\Z/q^k\Z)^\times$ governing the random pair $(B_m, U_m)$ in the multi-scale coupling $Y_{k+m} \equiv B_m + q^m U_m^{-1} Y_k \pmod{q^{k+m}}$ with $(B_m, U_m) \perp Y_k$. Conditioning on the low $m$ digits $r = B_m \bmod q^m \sim \pi_m$ and applying concavity of finite Shannon entropy proves exact Fekete subadditivity of $\mathcal{D}_n$.
+
+\begin{theorem}[Exact Multi-Scale Fekete Subadditivity of \texttt{ringKL}, \textbf{[PROVEN]}]\label{thm:fekete_kl}
+Let $q \ge 3$ be odd and $\rho \in (0, 1)$. For all $k, m \ge 0$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Exact affine coupling} (\sym{sum\ul wordLaw\ul proj}, \sym{piFinTilted\ul add\ul eq\ul wordLaw\ul avg}): The low-digit marginal of \sym{wordLaw} equals $\pi_m^{(q,\rho)}$, and for every $r \in \Z/q^m\Z$ and $v \in \Z/q^k\Z$,
+    \[
+    \pi_{k+m}^{(q,\rho)}(r + q^m v) = \sum_{\mathrm{proj}(b) = r,\, u \in (\Z/q^k\Z)^\times} \mathrm{wordLaw}(b, u)\,\pi_k^{(q,\rho)}\bigl(u^{-1}(v - \mathrm{carry}_m(b))\bigr).
+    \]
+    \item \textbf{Entropy superadditivity and Fekete KL subadditivity} (\sym{shannonEntropy\ul piFinTilted\ul superadd}, \sym{ringKL\ul subadd}, \sym{tendsto\ul inv\ul mul\ul ringKL}): Finite Shannon entropy is superadditive, $H(\pi_k) + H(\pi_m) \le H(\pi_{k+m})$, so the KL divergence satisfies
+    \begin{equation}\label{eq:fekete_subadd}
+    \mathcal{D}_{k+m} = \mathcal{D}_k + \mathcal{D}_m - \Dmix(k, m) \le \mathcal{D}_k + \mathcal{D}_m, \qquad \Dmix(k, m) \ge 0.
+    \end{equation}
+    Hence the asymptotic per-digit entropy-deficit rate $\lim_{n\to\infty} \mathcal{D}_n / n = \inf_{n \ge 1} \mathcal{D}_n / n \in [0, \log q]$ exists unconditionally, and for every $k \ge 1$ the dyadic doubling identity holds:
+    \[
+    \mathcal{D}_{2k} - \mathcal{D}_k = \mathcal{D}_k - \Dmix(k, k) = \sum_{j = 0}^{k - 1} \delta_{k + j} \qquad (\text{\texttt{ringKL\ul two\ul mul\ul sub\ul eq}}).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-scale Fekete subadditivity, dyadic doubling cancellation $\Dmix(k, k)/\mathcal{D}_k$, and empirical stretched-exponential fits of $\delta_n$ on $n \ge 4$ (\texttt{H022} Python oracle, FFT vs.\ \texttt{Fraction} parity $8.674 \times 10^{-18}$; note that $q = 7$ fits $4$ points $n = 4\dots 7$).}
+\label{tab:h022_fekete}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime & Depth $N$ ($\delta_n$, $n < N$) & $\delta_1 \to \delta_{N-1}$ & $\mathcal{D}_N$ & $\max(\mathcal{D}_{k+m}-\mathcal{D}_k-\mathcal{D}_m)$ & $\Dmix(k,k)/\mathcal{D}_k$ & Fit ($n \ge 4$) \textbf{[EMPIRICAL]} & $R^2$ (RMSE) \\
+\midrule
+$q = 5, \rhocrit$ ($E_{10} = 7.072$) & $N = 10$ ($n = 0 \dots 9$) & $0.15505 \to 0.04539$ & $1.08914$ & $-0.18520$ & $0.5443 \to 0.6364$ & $\exp(-0.6209\sqrt{n} - 1.2270)$ & $0.99981$ ($0.00288$) \\
+$q = 7, \rhocrit$ ($L^2$ finite) & $N = 8$ ($n = 0 \dots 7$) & $0.19986 \to 0.02770$ & $1.46660$ & $-0.66941$ & $0.7701 \to 0.8649$ & $\exp(-1.2950\sqrt{n} - 0.1591)$ & $0.99998$ ($0.00126$) \\
+$q = 3, \rho = 0.5$ (ref.) & $N = 13$ ($n = 0 \dots 12$) & $0.16831 \to 0.01603$ & $1.11685$ & $-0.29379$ & $0.6358 \to 0.8227$ & $\exp(-0.9182\sqrt{n} - 0.9585)$ & $0.99978$ ($0.00639$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Wall \#11 (\textbf{W11-a}/\textbf{W11-b}), Kakutani Counterexample, and Cofinal Bridges (\texttt{H022} Pillars 2--4)}\label{sec:wall11}
+
+Equation~\eqref{eq:m1_identity} and Table~\ref{tab:h022_fekete} show that $\delta_n$ decays rapidly even at $q = 5, \rhocrit(5)$ where $L^2$ energy diverges ($E_{10} = 7.0724$). Can one prove $\delta_n \to 0$ (or bypass fixed-parameter absolute continuity) via a single-step, fixed-depth mod-$q^k$, or Kakutani--Hellinger argument? Wall~\#11 proves unconditionally that the answer is \emph{no}.
+
+\subsection{Wall \#11-b: Log-Fiber Barrier \#68 and Zero-Wrapping Fixed-Depth Obstruction}
+
+\begin{theorem}[Wall~\#11-b: Log-Fiber Barrier \#68 \& Zero-Wrapping Lift, \textbf{[PROVEN]}]\label{thm:wall11b}
+Let $q \ge 5$ be a non-Wieferich odd prime, $\rho \in (0, 1)$, and $\theta = (1 - \rho)^{d_q} \in (0, 1)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Exact closed-form DFT damping} (\sym{foldedGeomDFT\ul eq}, \sym{wall11b\ul foldedGeom\ul fourierGap\ul eq}, \sym{wall11b\ul foldedGeom\ul fourierGap\ul one\ul le}): In the discrete Fourier transform $\widehat{g}_n(\xi)$ of the folded geometric kernel~\eqref{eq:folded_geom} on $\Z/q^n\Z$, the wrapping factor $1 - \theta^{q^n}$ cancels identically, yielding $\widehat{g}_n(\xi) = (1 - \theta)/(1 - \theta e^{-2\pi i \xi / q^n})$ and
+    \begin{equation}\label{eq:w11b_dft}
+    1 - |\widehat{g}_n(\xi)|^2 = \frac{4\theta \sin^2(\pi \xi / q^n)}{(1 - \theta)^2 + 4\theta \sin^2(\pi \xi / q^n)}.
+    \end{equation}
+    In particular, at the fundamental mode $\xi = 1$, the spectral gap collapses exponentially as
+    \[
+    1 - |\widehat{g}_n(1)|^2 \le \frac{4\pi^2 \theta}{(1 - \theta)^2}\, q^{-2n} \longrightarrow 0.
+    \]
+    \item \textbf{Strict positivity of every \textbf{M1} deficit} (\sym{logConv\ul diff\ul identity}, \sym{ringKL\ul lt\ul succ}, \sym{condEntropy\allowbreak TGivenZ\ul gt\ul excess}): By the pure-real cyclic inversion identity $(h \ast g_k)(z) - \theta (h \ast g_k)(z + 1) = (1 - \theta) h(z)$, $p_k \ast g_k$ cannot be uniform when $p_k$ is non-uniform; hence $\delta_k = \mathcal{D}_{k+1} - \mathcal{D}_k > 0$ strictly for every $k \ge 1$.
+    \item \textbf{Zero-wrapping marginal identity and fixed-depth obstruction} (\sym{foldedGeomProb\ul sum\ul mod\ul pow}, \sym{wall11b\ul periodicLift\ul deficit\ul eq}): For every $1 \le k \le n$ and $r \in \mathrm{Fin}(q^k)$, summing $g_n$ over the $q^{n-k}$ lifts $r + j q^k$ cancels $1 - \theta^{q^n}$ identically with \emph{zero wrapping error}: $\sum_{j = 0}^{q^{n-k}-1} g_n(r + j q^k) = g_k(r)$. Consequently, the $q^k$-periodic lift $W_{n,k}^{\mathrm{per}}(w) := q^{-(n-k)} p_k(w \bmod q^k)$ matches $p_k$ exactly modulo $q^k$ yet yields single-step \textbf{M1} deficit identically frozen at
+    \[
+    \delta_n\bigl(W_{n,k}^{\mathrm{per}}\bigr) = \delta_k > 0 \qquad (\forall\, n \ge k \ge 1).
+    \]
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:wall11b} is the exact multiplicative log-fiber twin of additive carry-hole Barrier~\#68: no argument that sees only single-step kernel smoothing or fixed-depth mod-$q^k$ marginals can ever prove $\delta_n \to 0$. Any proof of $\delta_n \to 0$ must exploit genuinely multiscale non-periodic spreading of the exact Syracuse law $p_n$ across all scales $k \to \infty$.
+
+\begin{table}[htbp]
+\centering
+\caption{Wall~\#11-b verification for $q = 5, \rhocrit = 0.363125$ ($\mathcal{D}_1 = 0.340242$, max DFT err $1.126 \times 10^{-15}$, max periodic-lift err $3.109 \times 10^{-15}$; $\delta_n(\text{interval})$ uses the uniform macro-interval of width $M_n = \max(1, \lfloor q^n e^{-0.8}\rfloor)$).}
+\label{tab:h022_w11b}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$n$ & $q^n$ & $1 - |\widehat{g}_n(1)|^2$ & Lean UB $\frac{4\pi^2\theta}{(1-\theta)^2} q^{-2n}$ & $\delta_n(\text{interval})$ & $\delta_n(W_{n,1}^{\mathrm{per}})$ & $\delta_n(W_{n,2}^{\mathrm{per}})$ & $\delta_n(W_{n,3}^{\mathrm{per}})$ \\
+\midrule
+$1$ & $5$ & $2.4569 \times 10^{-1}$ & $3.7219 \times 10^{-1}$ & $0.045833$ & $0.155045$ & --- & --- \\
+$2$ & $25$ & $1.4593 \times 10^{-2}$ & $1.4888 \times 10^{-2}$ & $0.285010$ & $0.155045$ & $0.120649$ & --- \\
+$3$ & $125$ & $5.9502 \times 10^{-4}$ & $5.9550 \times 10^{-4}$ & $0.329393$ & $0.155045$ & $0.120649$ & $0.098488$ \\
+$4$ & $625$ & $2.3819 \times 10^{-5}$ & $2.3820 \times 10^{-5}$ & $0.338072$ & $0.155045$ & $0.120649$ & $0.098488$ \\
+$5$ & $3125$ & $9.5280 \times 10^{-7}$ & $9.5280 \times 10^{-7}$ & $0.339809$ & $0.155045$ & $0.120649$ & $0.098488$ \\
+$6$ & $15625$ & $3.8112 \times 10^{-8}$ & $3.8112 \times 10^{-8}$ & $0.340155$ & $0.155045$ & $0.120649$ & $0.098488$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Wall \#11-a: \texttt{L1MixingQ} and Bounded \texttt{ringKL} Force \texttt{E4} Absolute Continuity, Plus Kakutani Counterexample}
+
+\begin{theorem}[Wall~\#11-a and Kakutani--Hellinger Counterexample, \textbf{[PROVEN]}]\label{thm:wall11a}
+Let $q \ge 5$ be a non-Wieferich odd prime and $\lambda > 1$ with $\rho = 1 - \lambda^{-1} \in (0, 1)$ (in particular, every $\lambda \in (1, \lamcrit(q))$).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{$L^1$-Cauchy implies absolute continuity:} Whenever the cylinder densities $f_n(x) := D_n(x \bmod q^n)$ are Cauchy in $L^1(\Z_q, \mu_q)$, their $L^1$ limit $f \ge 0$ is a Radon--Nikodym density for the projective Syracuse measure: $\pi_\infty^{(q,\rho)} = f\,d\mu_q \ll \mu_q$ (\sym{piInfTilted\ul eq\ul withDensity\ul of\ul cauchy\ul ringMeanQ}).
+    \item \textbf{Both \textup{\texttt{L1MixingQ}} and bounded \textup{\texttt{ringKL}} force $\pi_\infty^{(q,\rho)} \ll \mu_q$} (\sym{wall11a\ul l1MixingQ\ul implies\ul ac}, \sym{wall11a\ul bounded\ul ringKL\ul implies\ul ac\ul and\ul LlogL}): Either \sym{L1MixingQ q lam A} (for any $A > 0$, even without \sym{SparseWordKernelQ}) or any uniform KL ceiling $\sup_n \mathcal{D}_n \le D_\infty < \infty$ forces $\pi_\infty^{(q,\rho)} \ll \mu_q$. Moreover, under $\sup_n \mathcal{D}_n \le D_\infty$, Fatou's lemma yields the sharp Zygmund bound $f \log^+ f \in L^1(\mu_q)$ with $\int_{\Z_q} f \log^+ f\,d\mu_q \le D_\infty + e^{-1}$.
+    \item \textbf{Kakutani--Hellinger counterexample} (\sym{wall11a\ul kakutani\ul not\ul controlling\ul tv}): For every real $M \ge 2$, there exists an explicit $4$-atom probability space $(\mu, f_m, f_n)$ on $\mathrm{Fin}(4)$ ($\mu \ge 0$, $\sum \mu = 1$, $f_m, f_n \ge 0$, $\sum \mu f_m = \sum \mu f_n = 1$) forming an exact $2$-level martingale with respect to the coarse partition $\{\{0\}, \{1, 2\}, \{3\}\}$ whose Kakutani--Hellinger affinity~\cite{Kakutani1948} stays strictly above $1/2$ ($a_n = \sum \mu \sqrt{f_n} > 1/2$) and whose total-variation jump is fixed at $\TV = \frac{1}{2}\sum \mu |f_n - f_m| = 1/4$, yet whose affinity drop shrinks arbitrarily to zero:
+    \[
+    a_m - a_n = \frac{1 - 1/\sqrt{2}}{\sqrt{2M}} \longrightarrow 0 \qquad (M \to \infty).
+    \]
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:wall11a} proves that every Front~B route passing through \texttt{L1MixingQ} or bounded $\mathcal{D}_n$ strictly entails solving the open fixed-parameter absolute-continuity problem $\pi_\infty^{(q,\rho)} \ll \mu_q$ (comparable in depth to the $q$-adic Bernoulli-convolution problem of Hochman, Shmerkin, Varju, and Hare--Vavra~\cite{Hochman2014,Shmerkin2019,Varju2019,HareVavra2024}), and that monitoring $p = 1/2$ affinity $a_n = \E[\sqrt{f_n}]$ cannot quantitatively substitute for Pinsker's $p = 1^+$ bound.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig1_h022_wall11_and_fekete_entropy.png}
+\caption{Wall~\#11 and multi-scale Fekete entropy subadditivity (\texttt{H022}): top-left, super-polynomial empirical decay $\delta_n \approx \exp(-c\sqrt{n})$ ($R^2 \ge 0.99978$) across $q \in \{5, 7, 3\}$ vs.\ Wall~\#11-b fixed-depth floors; top-right, Wall~\#11-b $O(q^{-2n})$ DFT collapse at $\xi = 1$; bottom-left, multi-scale Fekete doubling cancellation $\Dmix(k,k)/\mathcal{D}_k$; bottom-right, stable $p = 1/2$ Kakutani--Hellinger affinity $a_n$ across $q \in \{5, 7, 3\}$ contrasted with $L^2$ excess blow-up $E_n$ at $q = 5$.}
+\label{fig:h022_wall11}
+\end{figure}
+
+\subsection{Cofinal-Sequence Strengthening (\texttt{H022} Pillar 4)}
+
+In~\cite{Antelo2026b} and \texttt{H021}, the master bridges for \texttt{CoreWitnessQ}, \texttt{SparseWordKernelQ} + \texttt{L1MixingQ}, and \texttt{SparseWordKernelQ} + \textbf{M1} required hypotheses uniformly for \emph{all} $\lambda \in (1, \lamcrit(q))$. Module \texttt{H022} weakens every bridge to an arbitrary cofinal sequence $\lambda_j \uparrow \lamcrit(q)$:
+
+\begin{theorem}[Cofinal-Sequence Master Convergence Bridges, \textbf{[PROVEN]}]\label{thm:cofinal}
+Let $q \ge 5$ be a non-Wieferich odd prime and let $(\lambda_j)_{j \in \N} \subset (1, \lamcrit(q))$ satisfy $\lim_{j\to\infty} \lambda_j = \lamcrit(q)$. Then $\lim_{k\to\infty} \lambda_k(q) = \lamcrit(q)$ follows if, for every $j \in \N$, any one of the following holds at $\lambda = \lambda_j$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \sym{CoreWitnessQ q $\lambda_j$} (\sym{tendsto\ul lambdaK\ul q\ul of\ul cofinal\ul coreWitnessQ});
+    \item $\exists S \ge 4$ such that every $b_0 \ge 4S$ admits \sym{SparseWordKernelQ q $\lambda_j$ S $b_0$} ($h_K$) paired with \sym{L1MixingQ q $\lambda_j$ A} for some $A > h_K.\kappa$ (\sym{tendsto\ul lambdaK\ul q\ul of\ul cofinal\ul sparseWord\allowbreak KernelQ\ul and\ul l1MixingQ});
+    \item the same \sym{SparseWordKernelQ} witness paired with polynomial tail summability $\sum_{i \ge 0} \delta_{m+i}(q, 1 - \lambda_j^{-1}) \le C m^{-2A}$ at $A > h_K.\kappa$ (\sym{tendsto\ul lambdaK\ul q\ul of\ul cofinal\ul sparseWord\allowbreak KernelQ\ul and\ul condEntropy\ul deficit}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[No automatic geometric transversality in $\rho$]
+Weakening $\forall \lambda$ to a cofinal sequence $\lambda_j \uparrow \lamcrit(q)$ closes the formal quantifier slack identified during adversarial review. We stress honestly, however, that varying $\lambda$ (equivalently $\rho = 1 - \lambda^{-1}$) varies only the probability weights of the $q$-adic Syracuse IFS, leaving the underlying affine contractions $y \mapsto 2^{-(a+1)}(1 + qy)$ unchanged; thus Theorem~\ref{thm:cofinal} does \emph{not} by itself generate geometric Solomyak-type parameter transversality.
+\end{remark}
+
+\section{Exact Python Oracles and Honest Epistemic Frontier}\label{sec:oracles}
+
+Every theorem family in \texttt{H020}--\texttt{H022} is accompanied by a standalone pure-Python exact rational (\texttt{fractions.Fraction}) and double-precision oracle plus non-circular unit tests ($16/16$ tests passing across \texttt{H020}, \texttt{H021}, and \texttt{H022}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{\texttt{H020} oracle:} Periodic-collapsed \texttt{Fraction} transfer matrices matching \texttt{H018.stepZMod} (parity $8.882 \times 10^{-16}$), $21$ Helmert-basis SVD checks (leak $\le 1.53 \times 10^{-14}$), direct \texttt{folnerWave} test on $\Z/5^8\Z$, and quantitative \texttt{S3-Trunc} divergence check.
+    \item \textbf{\texttt{H021} oracle:} Exact $0/1$ rational checks of \texttt{expToLift}, \texttt{fiberCoord}, and product factorization; \texttt{baseTransferStep} Haar mean error $3.331 \times 10^{-16}$; \texttt{M1} identity parity $5.107 \times 10^{-15}$ across $39$ depth transitions; exact $q^r$-cycle verification of \texttt{shiftQ} up to $q = 5, r = 4$ ($625$ states).
+    \item \textbf{\texttt{H022} oracle:} Exact $0/1$ rational checks of \texttt{wordLaw} coupling, zero-wrapping marginal identity, and direct non-FFT periodic-lift convolution; FFT vs.\ \texttt{Fraction} parity $8.674 \times 10^{-18}$; \textbf{W11-b} DFT and \texttt{periodicLiftDist} error $\le 3.109 \times 10^{-15}$; explicit $4$-atom Kakutani martingale test (error $\le 8.03 \times 10^{-17}$); cofinal sequence check; strict Fekete subadditivity across $q \in \{5, 7, 3\}$.
+\end{itemize}
+
+\paragraph{Irreducible \textbf{[OPEN]} Frontier.}
+The completed $11$-wall structure cleanly isolates two sharply stated open analytical targets for proving $\lim_{k\to\infty} \lambda_k(q) = \lamcrit(q)$ for non-Wieferich primes $q \ge 5$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Front~A (Direct Frontier, bypassing $\pi_\infty \ll \mu_q$):} Prove \texttt{ColdPointExclusionQ} along a cofinal sequence $\lambda_j \uparrow \lamcrit(q)$---equivalently (by Theorem~\ref{thm:frontier} and Theorem~\ref{thm:wall4s_wall10}), rule out a dense set of cold points $x \in \Z_q$ with lower local dimension $\underline{d}(\pi_\infty^{(q,\rho)}, x) > 1$, or prove $\sup_L \gamma_L(q, \lambda_j) = 1$.
+    \item \textbf{Front~B (Multiscale Information-Theoretic Route):} Prove polynomial tail summability of the cyclic log-convolution deficit $\delta_k = H(T_{k+1} \mid Z_k) - \Delta_H$ (which by \textbf{W11-a} forces $\pi_\infty^{(q,\rho)} \ll \mu_q$ and by \textbf{W11-b} must use genuinely multiscale non-periodic additive combinatorics in $\Z/q^n\Z$) paired with \texttt{SparseWordKernelQ} ($A > h_K.\kappa$) along a cofinal sequence $\lambda_j \uparrow \lamcrit(q)$.
+\end{enumerate}
+
+\section{Lean 4 Formalization Inventory and Palomar Alignment}\label{sec:lean}
+
+The entire \texttt{formal\_mathlib/} package compiles under \texttt{leanprover/lean4:v4.37.1} and \texttt{Mathlib4 v4.37.1} via \texttt{lake build CollatzAnalytic} ($6{,}487$ jobs, $0$ errors, $0$ warnings, $0$ \texttt{sorry}, $0$ forbidden tokens). Exhaustive \texttt{\#print axioms} verification across every audited theorem and lemma confirms strict reliance on Lean's standard classical foundations \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean_modules} summarizes the five new capstone modules and cumulative library totals. Machine-readable Palomar Registry \texttt{v0.4} metadata, headline-theorem alignment, and a runnable standalone axiom-audit script are provided in \texttt{formal\_mathlib/formalization.yaml} and \texttt{formal\_mathlib/palomar/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact module inventory of \texttt{H020}--\texttt{H022} and cumulative totals for the $q \ge 5$ arc (\texttt{H014}--\texttt{H022}) and complete \texttt{CollatzAnalytic} library (\texttt{H013}--\texttt{H022}, \texttt{Mathlib4 v4.37.1}, $0$ \texttt{sorry}, $0$ warnings).}
+\label{tab:lean_modules}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Module (\texttt{CollatzAnalytic.*}) & Lines & Pub.\ Thms & Pub.\ Lems & Priv.\ Lems & Defs & Main Results Formalized \\
+\midrule
+\texttt{H020MultistepNoGoAndLpBridges} & $4{,}777$ & $19$ & $50$ & $9$ & $24$ & \textbf{W7} ($BS(1,2)$ Folner), \textbf{T2-Lp}, \textbf{S3-Lp} \\
+\texttt{H021WallsAndCollapse} & $2{,}465$ & $19$ & $12$ & $9$ & $8$ & \textbf{W8}, \textbf{S3-Lp} collapse, \textbf{W7} range, $0$--$1$ law \\
+\texttt{H021ExactFrontierAndColdPoints} & $3{,}492$ & $24$ & $41$ & $4$ & $17$ & \textbf{W9}, 6-way frontier, \textbf{W4-Sharp}, \textbf{W10}, dense/empty \\
+\texttt{H021LogFiberKLDeficit} & $1{,}634$ & $12$ & $19$ & $5$ & $12$ & Finite Pinsker, log-fiber product, Master \textbf{M1} \\
+\texttt{H022Wall11AndFeketeEntropy} & $2{,}596$ & $21$ & $24$ & $1$ & $12$ & Fekete \texttt{ringKL}, \textbf{W11-a}/\textbf{W11-b}, Kakutani, cofinal \\
+\midrule
+\textbf{Capstone Subtotal (\texttt{H020}--\texttt{H022}, 5 mods.)} & $\mathbf{14{,}964}$ & $\mathbf{95}$ & $\mathbf{146}$ & $\mathbf{28}$ & $\mathbf{73}$ & \textbf{241 pub.\ + 28 priv.\ proved decls} \\
+\textbf{Full $q \ge 5$ Arc (\texttt{H014}--\texttt{H022}, 16 mods.)} & $\mathbf{38{,}217}$ & $\mathbf{380}$ & $\mathbf{646}$ & $\mathbf{56}$ & $\mathbf{228}$ & \textbf{1,026 pub.\ + 56 priv.\ proved decls} \\
+\textbf{\texttt{CollatzAnalytic} Total (\texttt{H013}--\texttt{H022}, 20 mods.)} & $\mathbf{41{,}740}$ & $\mathbf{475}$ & $\mathbf{717}$ & $\mathbf{56}$ & $\mathbf{261}$ & \textbf{1,192 pub.\ + 56 priv.\ proved decls} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Provenance, Mechanical Verification, and AI Disclosure}\label{sec:disclosure}
+
+In accordance with open formal-mathematics and Hexagon publication standards, we state the authorship and verification provenance explicitly. Facundo Antelo conceived the research program, set the mathematical hypotheses, enforced the dual-track falsification and epistemic-tagging protocol, and directed all formalization gates. AI-assisted research and formalization agents were used to explore candidate obstructions, write Lean~4 proofs, construct exact Python oracles, and draft manuscript exposition under adversarial self-critique. No AI model, heuristic, or external oracle is trusted by the proof kernel: every formal theorem listed in Table~\ref{tab:eleven_walls} and Table~\ref{tab:lean_modules} is independently type-checked from scratch by the Lean~4.37.1 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and full reproducibility via the public repository and Palomar metadata bundle.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
