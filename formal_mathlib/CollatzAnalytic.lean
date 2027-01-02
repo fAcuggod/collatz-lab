@@ -20,3 +20,5 @@ public import CollatzAnalytic.H021WallsAndCollapse
 public import CollatzAnalytic.H021ExactFrontierAndColdPoints
 public import CollatzAnalytic.H021LogFiberKLDeficit
 public import CollatzAnalytic.H022Wall11AndFeketeEntropy
+public import CollatzAnalytic.H023FixedSumESCAndHarnack
+public import CollatzAnalytic.H023TiltedEntropyDimension

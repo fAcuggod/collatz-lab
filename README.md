@@ -45,10 +45,10 @@ collatz-lab/
 │   ├── 01_verify_notes.py      # Reproduces core algebraic & binary identities
 │   └── 02_generate_figures.py  # Regenerates all figures in assets/
 ├── formal/                     # Pure Lean 4 verification (H003, H005–H012, Init-only v4.36.0)
-├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013–H022, v4.37.1) + Palomar v0.4 metadata
+├── formal_mathlib/             # Phase 2 Lean 4 + Mathlib4 verification (H013–H023, v4.37.1) + Palomar v0.4 metadata
 ├── native/                     # Zero-dependency Rust workspace (collatz-core, h002..h004, h006..h019)
 ├── papers/                     # Standalone arXiv/Hexagon LaTeX preprints & compiled PDFs (h005_h009, h010_h012, h013, h014_h016, h017_h019, h020_h022)
-├── research/                   # Hypothesis-driven research log (H001–H022)
+├── research/                   # Hypothesis-driven research log (H001–H023)
 │   ├── INDEX.md                # Master index of hypotheses & verdicts
 │   ├── WORKFLOW.md             # Dual-track scientific workflow v2 & resource caps
 │   ├── ROADMAP.md              # Hybrid roadmap & paper barrier registry
@@ -73,7 +73,8 @@ collatz-lab/
 │   ├── H019_entropic_tail_l2_and_multia_kernel/
 │   ├── H020_multistep_nogo_and_lp_bridges/
 │   ├── H021_exact_frontier_and_kl_deficit/
-│   └── H022_wall11_and_fekete_entropy/
+│   ├── H022_wall11_and_fekete_entropy/
+│   └── H023_tilted_fekete_entropy_and_harnack/
 ├── src/collatz_lab/
 │   ├── core/                   # Maps (C, T, S), v2(x), iterative orbit metrics
 │   ├── binary/                 # Trailing 1s/0s, ending classes, fuse prediction, bit traces
@@ -499,6 +500,21 @@ PYTHONPATH=src python3 research/H022_wall11_and_fekete_entropy/experiment.py
 PYTHONPATH=src python3 -m unittest research/H022_wall11_and_fekete_entropy/test_experiment.py -q
 ```
 
+### [H023](research/H023_tilted_fekete_entropy_and_harnack/results.md) — Unconditional Tilted Fekete Entropy Rate, Pointwise `M1` $`\delta_n \to 0`$ & Log-Fiber Harnack Good-Set Crossover (`CLOSED`)
+
+* **Stage 0b Domain-Blind Sweep & Section 6 Anti-Slop Protocol (2 Jan 2027):** First hypothesis designed under `WORKFLOW.md` §6 (domain-blind fractal-geometry imports Hare--Vávra `arXiv:2307.07375`, Hare `2201.12196`, Kittle--Kogler `2610.10511`, Shmerkin--Usuki `2611.00962`; Habit 1 worst-case cold-arc falsification of naive fixed-threshold Harnack; Stage 1 anti-slop rejection of disguised finite `k` Bellman certificates), confirming `[NO PRIOR PROOF FOUND IN CHECKED VENUES]` and verifying zero overlap with `EvanOman/collatz-lean` `Wave246`--`Wave249` (unbiased $`\rho = 1/2`$ only) and `Wave251`/`Wave261`/`Wave292` ($`q = 3`$ only).
+* **Track 1 — Self-Contained Lean 4 + `Mathlib4` Modules (`[PROVEN]` Breaking `Wall #11-b` Across Scales):** Added [H023FixedSumESCAndHarnack.lean](formal_mathlib/CollatzAnalytic/H023FixedSumESCAndHarnack.lean) (`2,184` lines, `51` public + `5` private) and [H023TiltedEntropyDimension.lean](formal_mathlib/CollatzAnalytic/H023TiltedEntropyDimension.lean) (`2,453` lines, `41` public + `2` private) — `4,637` lines, `38` public theorems + `54` public lemmas = `92` public proved theorems/lemmas plus `7` private lemmas and `19` pub / `1` priv defs, `6,491` Lake jobs, `0` errors, `0` warnings, `0` `sorry`, `92/92` `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`, zero external Tier-0 imports:
+  1. **Pillar 1 (Monotone `M1` Deficit & Exact Fixed-Sum $`q`$-Adic `ESC`):** Unconditional 1-step KL convexity proving $`\delta_{n+1} \le \delta_n`$ (`ringKL_succ_sub_antitone`) and $`H(\pi_n) \le n \min(\log q, H(\mathrm{Geom}(\rho)))`$ for all odd $`q \ge 3`$, $`\rho \in (0, 1)`$; 5-line fixed-sum $`q`$-adic `ESC` ($`v_q(N(u) - N(v)) < L + (S+L)\log_q 2`$), exact fixed-sum disintegration (uniform simplex weights + frozen unit rotation $`2^{-(S+L)}`$), $`H(S_L) = O(\log L)`$, and Chebyshev typicality.
+  2. **Pillar 2 (Master Theorem — Exact Tilted Entropy Dimension & Pointwise $`\delta_n \to 0`$):** Prime $`\mathbb{Z}/q\mathbb{Z}`$ compactness + multiscale zero-carry digit convolution resolving unconditionally for every odd prime $`q \ge 3`$ and every $`\rho \in (0, 1)`$ that $`\lim_{n \to \infty} \mathcal{D}_n(q, \rho) / n = \lim_{n \to \infty} \delta_n(q, \rho) = \max(0, \log q - H(\mathrm{Geom}(\rho)))`$ (`tendsto_inv_mul_ringKL_eq_max`, `tendsto_ringKL_step_deficit_eq_max`, `tendsto_entropy_dim_tilted_eq_min`), yielding **pointwise $`\delta_n \to 0`$** across the entire supercritical phase $`\rho \in (0, \rho_H(q)]`$ including $`\rho_{\mathrm{crit}}(q)`$ (`tendsto_condEntropy_deficit_zero_rhoCrit`).
+  3. **Pillar 3 (Front B $`\to`$ Front A Crossover):** Exact discrete log-fiber Harnack $`p_Z(z + t) \le \theta^{-t} p_Z(z)`$ (zero wrap-around error), corrected arc-to-point constant $`q \rho (1 - \rho)^{d_q - 1}`$, and unconditional supercritical full-dimension good-set coverage $`\frac{1}{n}\log \mu_n(\{D_n \ge e^{-\varepsilon n}\}) \to 0`$ (`typical_coldPoint_exclusion_supercritical`).
+* **Exact Python Oracle, Habit 1 Cold-Arc Probe & Figure:** Zero-discrepancy (`0/1`) exact `Fraction` checks of `ESC`, disintegration, and discrete Harnack; `8.674e-18` FFT vs. `Fraction` parity; `0` monotonicity violations in $`\delta_{n+1} \le \delta_n`$ across all `9` trajectories (`q = 3, 5, 7, 11`); `10/10` non-circular unit tests passing (`H023-a` `SUPPORTED_EMPIRICALLY`); and Habit 1 sub-exponential cold-arc gap probe (`H023-b` `INCONCLUSIVE` as $`\delta \to 0^+`$), summarized in [research/H023_tilted_fekete_entropy_and_harnack/results.md](research/H023_tilted_fekete_entropy_and_harnack/results.md).
+
+```bash
+cd formal_mathlib && lake build
+PYTHONPATH=src python3 research/H023_tilted_fekete_entropy_and_harnack/experiment.py
+PYTHONPATH=src python3 -m unittest research/H023_tilted_fekete_entropy_and_harnack/test_experiment.py -q
+```
+
 ## Standalone Preprints (PDF & LaTeX)
 
 | Manuscript | Scope & Verification | PDF / Source |
@@ -513,7 +529,7 @@ PYTHONPATH=src python3 -m unittest research/H022_wall11_and_fekete_entropy/test_
 ## Open Directions & Future Research
 
 * Search over semiconvergents of `log2(3)` and modular divisibility filters for `(2^k - 3^m) | C(v)` across the `12` remaining certified prime cofactors at `56 <= k <= 96`, `13` unfactored cofactors, and `3+`-prime composite divisors above `k > 35` via hybrid lattice or higher-split MitM methods.
-* Remaining open frontiers from the completed 11-Wall (`W1`–`W11`) `H014`–`H022` `q >= 5` arc (`1,026` public + `56` private proved `Mathlib4` theorems/lemmas across `16` `q >= 5` modules, `41,740` total `formal_mathlib/` lines across `20` modules): (i) directly proving `ColdPointExclusionQ` along a cofinal sequence $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$ (equivalently ruling out dense cold points in $`\mathbb{Z}_q`$ where $`\underline{d}(\pi_\infty, x) > 1`$, or proving $`\sup_L \gamma_L = 1`$); or (ii) discharging the multiscale additive-combinatorial `M1` / `T2-Lp` analytic bricks inside $`\rho < \rho_{\mathrm{crit}}(q) < \rho_H(q)`$ — polynomial tail summability of the cyclic log-convolution entropy deficit $`\delta_k = H(T_{k+1} \mid Z_k) - \Delta_H`$ (shown by `W11-a` to force fixed-parameter `E4` absolute continuity $`\pi_\infty \ll \mu_q`$ and by `W11-b` to require genuinely multiscale non-periodic structure) paired with `SparseWordKernelQ` (`A > hK.κ`) — alongside unbiased Rajchman decay for odd $`q \ge 5`$ and Wieferich/composite multi-orbit extensions.
+* Remaining open frontiers after the 11-Wall (`W1`–`W11`) `H014`–`H022` arc and the unconditional `H023` multiscale breakthrough (`1,118` public + `63` private proved `Mathlib4` theorems/lemmas across `18` `q >= 5` modules; `46,377` total `formal_mathlib/` lines across `22` modules): (i) upgrading `H023`'s unconditional typical cold-point exclusion ($`\frac{1}{n}\log\mu_n(\{D_n \ge e^{-\varepsilon n}\}) \to 0`$) to pointwise everywhere `ColdPointExclusionQ` along a cofinal sequence $`\lambda_j \uparrow \lambda_{\mathrm{crit}}(q)`$ (ruling out sparse contiguous $`\Theta(n)`$ cold arcs in `expToLift` order / dense cold points in $`\mathbb{Z}_q`$); or (ii) upgrading `H023`'s unconditional pointwise $`\delta_n \to 0`$ to quantitative polynomial tail summability $`\sum_{j \ge m} \delta_j \le C m^{-2A}`$ (forcing `E4` absolute continuity $`\pi_\infty \ll \mu_q`$ via `W11-a`, with tilted $`L^k`$ dimension for $`1 < k < p^\ast`$ and $`q \ge 7`$ $`L^2`$ finiteness as next rungs) paired with `SparseWordKernelQ` (`A > hK.κ`) — alongside unbiased Rajchman decay for odd $`q \ge 5`$ and Wieferich/composite multi-orbit extensions.
 * Phase 4 Lean-certified additive/combinatorial problems in a dedicated repository.
 
 ## License
